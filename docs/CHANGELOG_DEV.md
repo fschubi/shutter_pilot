@@ -4,6 +4,26 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-11-22 – 2.40.1: Frostschutz-Umkehr, Frostschutz vs. Frostsperre (eurofinder, simon42 #262)
+
+Seit 2.40.0 vier Beiträge (#259–#262); nur #262 mit Arbeit. eurofinder fragte, wozu es im
+Bereich noch „Frostschutz" gibt, wenn die Frostsperre schon unter Einstellungen steht, und wozu
+dort „Bedeutung umkehren" dient. **Zwei getrennte Funktionen:** Frostschutz (Bereichs-Slot
+`frost`, Rolle `closed_frost`) kürzt nur die Abendfahrt, Frostsperre (`cold`, `frost_lock`) hält
+alles an. **Fehler:** Der Umkehr-Haken war bei Zahlensensoren an `frost` (Bereich) und `ice`
+(Markise) noch abwählbar – abgewählt = Wärmeschalter, dieselbe Falle wie 2.38.2 bei `cold`.
+Neu `FORCED_BELOW_SLOTS` (frost, ice, cold) und `helpers.numeric_inverted(cfg, slot)`, das
+`_slot_reading` **und** der Export (3 Stellen) benutzen – der Export las bei `cold` vorher noch
+den gespeicherten Haken. Panel: `FORCED_BELOW_SLOTS`-Spiegel, `_condInverted` gibt dort im
+Zahlenzweig immer true, Haken ausgeblendet (Bereich und Schutz-Slot). Bei eurofinder war der
+Haken gesetzt, es wirkte also richtig – nur verwirrend. **Texte** ×11: `sec_frost` „Frostschutz
+beim Schließen", `sec_frost_sub`, `f_frost_cond_hint` (verweist auf die Frostsperre),
+`f_pos_closed_frost_val` „Frostschutz-Position (abends)" – vorher hießen beide Positionen
+„Position bei Frost". README: Gegenüberstellungstabelle. Panel-Test `guard_slot.mjs` stellte das
+alte Eis-Verhalten fest und ist umgestellt. **Verifiziert:** `pytest` 1109 grün
+(`tests/test_frost_invert_forced.py`, 7); Gegenprobe: mit nur der alten `cold`-Regel fallen 4.
+Nicht im Browser und nicht im echten Home Assistant geprüft. Keine neuen Schlüssel (je 575).
+
 ### 2026-11-15 – 2.40.0: Einfache Ansicht, Experten-Ansicht, geführter Einstieg
 
 Wunsch von Schubi nach dem Urlaub: neue Nutzer sehen zu viel. **Der Modus blendet nur aus** –

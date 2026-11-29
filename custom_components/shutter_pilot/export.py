@@ -114,6 +114,7 @@ from .helpers import (
     manual_position_is_a_close,
     resolve_shade_position,
     has_shade_level,
+    privacy2_active,
     privacy_active,
     position_kept,
     shading_enabled,
@@ -1019,8 +1020,9 @@ def _shade_position_note(
             "Bedingung dafür – sie wird nie gefahren."
         )
     if privacy_active(hass, shutter):
+        stage = " (zweite Stufe)" if privacy2_active(hass, shutter) else ""
         out.append(
-            "> ℹ️ Sichtschutz **aktiv** – der Rollladen steht auf der "
+            f"> ℹ️ Sichtschutz **aktiv**{stage} – der Rollladen steht auf der "
             "Sichtschutz-Position; Hochfahren, Beschattung und Lüften warten."
         )
     for level in SHADE_LEVELS:

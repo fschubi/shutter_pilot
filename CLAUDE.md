@@ -53,7 +53,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1173 Tests)
+tests/               pytest-Suite (1185 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -274,7 +274,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.42.0: je 594 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.43.0: je 598 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -304,7 +304,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1173 Tests, ~55 s
+.venv/bin/pytest            # 1185 Tests, ~55 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -333,12 +333,23 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.42.1**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.43.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-11-29 – 2.43.0: Zweite Sichtschutz-Stufe (Claus #276)
+
+`privacy2_entity`/`_invert`, `position_privacy2`/`tilt_privacy2` (Rückfall 0/0), `keep_*`, Rolle
+`ROLE_PRIVACY2`. `privacy_active()` = Stufe 1 **oder** 2 (alle Sperren erben das), `privacy_role()`
+gibt Stufe 2 Vorrang (auch vor Sonne). `_switch_role`: Einschalten der Stufe 2 ist ein neuer Wunsch
+und fährt auch nach Abendfahrt/Handfahrt, Rückfahrziel wird dabei neu gemerkt; beim Wechsel auf
+„unverändert“ kommen Höhe **und** Winkel von vorher zurück (`record["tilted"]`). Panel `_adv`,
+4 Schlüssel ×11 (je 598). Lamellen „unverändert“ hat wie bei Stufe 1 keinen Haken im Panel.
+**Verifiziert:** `tests/test_privacy_stage2.py` (11), `tests/panel/privacy2.mjs`, Gegenproben je
+≥1 Test. Nicht im Browser, nicht im echten HA geprüft.
 
 ### 2026-11-29 – 2.42.1: Sichtschutz-Ende hebt neuere Entscheidungen nicht mehr auf (Claus #276)
 
@@ -350,7 +361,7 @@ löscht den Merker. Wartet die Fahrt noch aufs Fenster (`drive_after_close_pendi
 Rückfahrt. Mitgefunden: Sonnen-Rollenwechsel überfuhr das Schließen; Wechsel auf „Höhe
 unverändert“ ließ die Höhe hängen; Frostsperren-Ende öffnete über den Sichtschutz; Nachholen
 über Nacht scheiterte an abweichender Höhe. **Neuer Fahrweg, der schließt → Merker setzen.**
-**Offen:** zweite Sichtschutz-Stufe (Claus). Nicht im echten HA geprüft.
+Nicht im echten HA geprüft.
 **Verifiziert:** `tests/test_privacy_superseded.py` (11), Gegenproben je Korrektur.
 
 ### 2026-11-26 – 2.42.0: Insektenschutz (Claus #267), Frostschutz beim Öffnen (MartyBr #268)
@@ -413,26 +424,6 @@ Warnung jetzt nur bei sich überschneidenden Fenstern (`luxWindowsOverlap`, Woch
 Schließstufe abends) und 3 (Wespenschutz-Fahrt):** nicht gebaut, offen. **Verifiziert:** `pytest`
 1111 grün (`tests/panel/slider_fallback.mjs` + Drift-Test); Gegenprobe altes Panel: 6 FAIL. Nicht
 im Browser, nicht im echten HA geprüft. Keine neuen i18n-Schlüssel.
-
-### 2026-11-22 – 2.40.1: Frostschutz-Umkehr, Frostschutz vs. Frostsperre (eurofinder, simon42 #262)
-
-Seit 2.40.0 vier Beiträge (#259–#262); nur #262 mit Arbeit. eurofinder fragte, wozu es im
-Bereich noch „Frostschutz" gibt, wenn die Frostsperre schon unter Einstellungen steht, und wozu
-dort „Bedeutung umkehren" dient. **Zwei getrennte Funktionen:** Frostschutz (Bereichs-Slot
-`frost`, Rolle `closed_frost`) kürzt nur die Abendfahrt, Frostsperre (`cold`, `frost_lock`) hält
-alles an. **Fehler:** Der Umkehr-Haken war bei Zahlensensoren an `frost` (Bereich) und `ice`
-(Markise) noch abwählbar – abgewählt = Wärmeschalter, dieselbe Falle wie 2.38.2 bei `cold`.
-Neu `FORCED_BELOW_SLOTS` (frost, ice, cold) und `helpers.numeric_inverted(cfg, slot)`, das
-`_slot_reading` **und** der Export (3 Stellen) benutzen – der Export las bei `cold` vorher noch
-den gespeicherten Haken. Panel: `FORCED_BELOW_SLOTS`-Spiegel, `_condInverted` gibt dort im
-Zahlenzweig immer true, Haken ausgeblendet (Bereich und Schutz-Slot). Bei eurofinder war der
-Haken gesetzt, es wirkte also richtig – nur verwirrend. **Texte** ×11: `sec_frost` „Frostschutz
-beim Schließen", `sec_frost_sub`, `f_frost_cond_hint` (verweist auf die Frostsperre),
-`f_pos_closed_frost_val` „Frostschutz-Position (abends)" – vorher hießen beide Positionen
-„Position bei Frost". README: Gegenüberstellungstabelle. Panel-Test `guard_slot.mjs` stellte das
-alte Eis-Verhalten fest und ist umgestellt. **Verifiziert:** `pytest` 1109 grün
-(`tests/test_frost_invert_forced.py`, 7); Gegenprobe: mit nur der alten `cold`-Regel fallen 4.
-Nicht im Browser und nicht im echten Home Assistant geprüft. Keine neuen Schlüssel (je 575).
 
 ## graphify
 

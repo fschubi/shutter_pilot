@@ -4,6 +4,16 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.43.0]
+
+### Neu
+- **Zweite Sichtschutz-Stufe** (Claus, simon42 #276). Eine zweite Entität mit eigener Höhe und
+  eigenem Lamellenwinkel hat Vorrang vor der ersten, z. B. Licht an: nur Lamellen zu, Baden: ganz
+  herunter. Geht sie aus und die erste ist noch an, gilt wieder die erste samt der ursprünglichen
+  Höhe. Wird sie erst nach der Abendfahrt oder einer Handfahrt eingeschaltet, fährt sie trotzdem
+  und danach dorthin zurück, wo der Rollladen davor stand. Funktioniert auch ohne erste Stufe.
+  Opt-in, Experten-Ansicht.
+
 ## [2.42.1]
 
 ### Behoben

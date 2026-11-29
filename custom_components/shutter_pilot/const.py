@@ -202,6 +202,7 @@ CONF_KEEP_TILT_SUN_PROTECT_LEVELS = tuple(
 # laeuft weiter. Opt-in je Rollladen.
 ROLE_PRIVACY = "privacy"
 ROLE_PRIVACY_SUN = "privacy_sun"
+ROLE_PRIVACY2 = "privacy2"
 ROLE_OPEN_STAGE2 = "open_stage2"
 CONF_OPEN_STAGE2 = "open_stage2"
 CONF_OPEN_STAGE2_TIME = "open_stage2_time"
@@ -255,6 +256,16 @@ CONF_KEEP_POSITION_PRIVACY = "keep_position_privacy"
 CONF_KEEP_TILT_PRIVACY = "keep_tilt_privacy"
 DEFAULT_POSITION_PRIVACY = 30
 DEFAULT_TILT_PRIVACY = 50
+# Second privacy stage (Claus, simon42 #276): light on closes only the slats,
+# bathing takes the blind all the way down. Its own entity, outranks the first.
+CONF_PRIVACY2_ENTITY = "privacy2_entity"
+CONF_PRIVACY2_INVERT = "privacy2_invert"
+CONF_POSITION_PRIVACY2 = "position_privacy2"
+CONF_TILT_PRIVACY2 = "tilt_privacy2"
+CONF_KEEP_POSITION_PRIVACY2 = "keep_position_privacy2"
+CONF_KEEP_TILT_PRIVACY2 = "keep_tilt_privacy2"
+DEFAULT_POSITION_PRIVACY2 = 0
+DEFAULT_TILT_PRIVACY2 = 0
 # Referenzfahrt (Stufe 7): ein Raffstore verliert ueber Monate den Bezug zwischen
 # gezaehlter und echter Position und Lamellenwinkel. Opt-in je Rollladen: in
 # festem Abstand einmal auf die konfigurierte "auf"- und "zu"-Position und
@@ -785,6 +796,12 @@ AWNING_UNUSED_KEYS = (
     CONF_TILT_PRIVACY,
     CONF_KEEP_POSITION_PRIVACY,
     CONF_KEEP_TILT_PRIVACY,
+    CONF_PRIVACY2_ENTITY,
+    CONF_PRIVACY2_INVERT,
+    CONF_POSITION_PRIVACY2,
+    CONF_TILT_PRIVACY2,
+    CONF_KEEP_POSITION_PRIVACY2,
+    CONF_KEEP_TILT_PRIVACY2,
     CONF_PRIVACY_SUN,
     CONF_POSITION_PRIVACY_SUN,
     CONF_TILT_PRIVACY_SUN,
@@ -877,6 +894,12 @@ WINDOW_UNUSED_KEYS = (
     CONF_TILT_PRIVACY,
     CONF_KEEP_POSITION_PRIVACY,
     CONF_KEEP_TILT_PRIVACY,
+    CONF_PRIVACY2_ENTITY,
+    CONF_PRIVACY2_INVERT,
+    CONF_POSITION_PRIVACY2,
+    CONF_TILT_PRIVACY2,
+    CONF_KEEP_POSITION_PRIVACY2,
+    CONF_KEEP_TILT_PRIVACY2,
     CONF_PRIVACY_SUN,
     CONF_POSITION_PRIVACY_SUN,
     CONF_TILT_PRIVACY_SUN,

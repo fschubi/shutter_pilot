@@ -67,6 +67,15 @@ from .const import (
     CONF_AREA_SHADE_LEVEL_HOLD,
     CONF_PRIVACY_ENTITY,
     CONF_PRIVACY_INVERT,
+    CONF_PRIVACY2_ENTITY,
+    CONF_PRIVACY2_INVERT,
+    CONF_POSITION_PRIVACY2,
+    CONF_TILT_PRIVACY2,
+    CONF_KEEP_POSITION_PRIVACY2,
+    CONF_KEEP_TILT_PRIVACY2,
+    DEFAULT_POSITION_PRIVACY2,
+    DEFAULT_TILT_PRIVACY2,
+    ROLE_PRIVACY2,
     CONF_POSITION_PRIVACY,
     CONF_TILT_PRIVACY,
     CONF_KEEP_POSITION_PRIVACY,
@@ -294,21 +303,35 @@ def is_shutter_locked(hass: HomeAssistant, shutter: dict) -> bool:
     return state is not None and str(state.state).lower() in ("on", "true", "1")
 
 
-def privacy_active(hass: HomeAssistant, shutter: dict[str, Any]) -> bool:
-    """True while this shutter's privacy entity says "occupied".
+def _privacy_entity_on(
+    hass: HomeAssistant, shutter: dict[str, Any], key: str, invert_key: str
+) -> bool:
+    """One privacy entity says "occupied".
 
     Fails open like the lock entity: a missing or unavailable entity must not
     hold the shutter, the usual case is a feature that was never configured.
     "Invert" turns the meaning round for a sensor that reads "free".
     """
-    entity_id = str(shutter.get(CONF_PRIVACY_ENTITY) or "").strip()
+    entity_id = str(shutter.get(key) or "").strip()
     if not entity_id or not is_shutter(shutter):
         return False
     state = hass.states.get(entity_id)
     if state is None or str(state.state).lower() in ("unavailable", "unknown"):
         return False
     on = str(state.state).lower() in ("on", "true", "1", "home", "occupied")
-    return on != bool(shutter.get(CONF_PRIVACY_INVERT, False))
+    return on != bool(shutter.get(invert_key, False))
+
+
+def privacy2_active(hass: HomeAssistant, shutter: dict[str, Any]) -> bool:
+    """True while the second, stronger privacy stage is on."""
+    return _privacy_entity_on(hass, shutter, CONF_PRIVACY2_ENTITY, CONF_PRIVACY2_INVERT)
+
+
+def privacy_active(hass: HomeAssistant, shutter: dict[str, Any]) -> bool:
+    """True while either privacy stage holds this shutter."""
+    return _privacy_entity_on(
+        hass, shutter, CONF_PRIVACY_ENTITY, CONF_PRIVACY_INVERT
+    ) or privacy2_active(hass, shutter)
 
 
 def privacy_role(
@@ -316,13 +339,17 @@ def privacy_role(
     shutter: dict[str, Any],
     area: dict[str, Any] | None,
 ) -> str:
-    """Which privacy position applies now: the plain one or the "sun in front" one.
+    """Which privacy position applies now: second stage, plain, or "sun in front".
+
+    The second stage outranks both others.
 
     The second stands for a glare problem (TV on, sun on the screen): same
     privacy, other slat angle. Only the sun's geometry is asked – height and
     compass direction of the shading config – not the shading conditions, the
     season or the clock window, which describe the household and not the sun.
     """
+    if privacy2_active(hass, shutter):
+        return ROLE_PRIVACY2
     if not shutter.get(CONF_PRIVACY_SUN, False) or area is None:
         return ROLE_PRIVACY
     elevation, azimuth = get_sun_angles(hass)
@@ -1372,6 +1399,7 @@ _ROLE_POSITION_KEYS = {
     ROLE_SUN_PROTECT_ALT: (CONF_POSITION_SUN_PROTECT_ALT, 30),
     ROLE_PRIVACY: (CONF_POSITION_PRIVACY, DEFAULT_POSITION_PRIVACY),
     ROLE_PRIVACY_SUN: (CONF_POSITION_PRIVACY_SUN, DEFAULT_POSITION_PRIVACY),
+    ROLE_PRIVACY2: (CONF_POSITION_PRIVACY2, DEFAULT_POSITION_PRIVACY2),
     **{
         role: (key, 50)
         for role, key in zip(ROLE_SUN_PROTECT_LEVELS, CONF_POSITION_SUN_PROTECT_LEVELS)
@@ -1672,6 +1700,7 @@ _ROLE_TILT_KEYS = {
     ROLE_SUN_PROTECT_ALT: (CONF_TILT_SUN_PROTECT, DEFAULT_TILT_SUN_PROTECT),
     ROLE_PRIVACY: (CONF_TILT_PRIVACY, DEFAULT_TILT_PRIVACY),
     ROLE_PRIVACY_SUN: (CONF_TILT_PRIVACY_SUN, DEFAULT_TILT_PRIVACY_SUN),
+    ROLE_PRIVACY2: (CONF_TILT_PRIVACY2, DEFAULT_TILT_PRIVACY2),
     # Eine Stufe ohne eigenen Winkel faehrt den der normalen Beschattung; siehe
     # get_tilt_for_role().
     **{
@@ -1788,6 +1817,7 @@ _ROLE_KEEP_POSITION_KEYS = {
     ROLE_SUN_PROTECT: CONF_KEEP_POSITION_SUN_PROTECT,
     ROLE_PRIVACY: CONF_KEEP_POSITION_PRIVACY,
     ROLE_PRIVACY_SUN: CONF_KEEP_POSITION_PRIVACY_SUN,
+    ROLE_PRIVACY2: CONF_KEEP_POSITION_PRIVACY2,
     **dict(zip(ROLE_SUN_PROTECT_LEVELS, CONF_KEEP_POSITION_SUN_PROTECT_LEVELS)),
 }
 # Follows _ROLE_TILT_KEYS: the roles that read the closed angle also read its
@@ -1805,6 +1835,7 @@ _ROLE_KEEP_TILT_KEYS = {
     ROLE_SUN_PROTECT_ALT: CONF_KEEP_TILT_SUN_PROTECT,
     ROLE_PRIVACY: CONF_KEEP_TILT_PRIVACY,
     ROLE_PRIVACY_SUN: CONF_KEEP_TILT_PRIVACY_SUN,
+    ROLE_PRIVACY2: CONF_KEEP_TILT_PRIVACY2,
     **dict(zip(ROLE_SUN_PROTECT_LEVELS, CONF_KEEP_TILT_SUN_PROTECT_LEVELS)),
 }
 

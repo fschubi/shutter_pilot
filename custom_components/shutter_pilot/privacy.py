@@ -1,6 +1,9 @@
 """Privacy position: a helper entity (bathroom occupied, light on) pulls the
 shutter to its own height and slat angle for as long as it says "on".
 
+A second entity with its own height and angle outranks the first (Claus,
+simon42 #276): light on closes the slats, bathing takes the blind down.
+
 Asked for by Claus (simon42 #172): the bathroom blind must not open in the
 morning while someone is in the room, and the sun protection must not drive
 it away from the privacy angle either. So it outranks the opening drive,
@@ -30,6 +33,8 @@ from .const import (
     CONF_AREAS,
     CONF_COVER_ENTITY_ID,
     CONF_PRIVACY_ENTITY,
+    CONF_PRIVACY2_ENTITY,
+    ROLE_PRIVACY2,
     CONF_SHUTTERS,
     DOMAIN,
     ROLE_OPEN,
@@ -78,11 +83,14 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
     shutters = entry.options.get(CONF_SHUTTERS, [])
     if not isinstance(shutters, list):
         shutters = []
+    def _entities(shutter: dict) -> set[str]:
+        keys = (CONF_PRIVACY_ENTITY, CONF_PRIVACY2_ENTITY)
+        return {str(shutter.get(k) or "").strip() for k in keys} - {""}
+
     watched = [
         s
         for s in only_shutters(shutters)
-        if str(s.get(CONF_PRIVACY_ENTITY) or "").strip()
-        and str(s.get(CONF_COVER_ENTITY_ID) or "").strip()
+        if _entities(s) and str(s.get(CONF_COVER_ENTITY_ID) or "").strip()
     ]
     if not watched:
         register_minute_callback(data, "privacy", None)
@@ -91,9 +99,8 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
     state: dict[str, dict[str, Any]] = data.setdefault("_privacy", {})
     by_entity: dict[str, list[dict]] = {}
     for shutter in watched:
-        by_entity.setdefault(str(shutter[CONF_PRIVACY_ENTITY]).strip(), []).append(
-            shutter
-        )
+        for entity_id in _entities(shutter):
+            by_entity.setdefault(entity_id, []).append(shutter)
 
     def _role(shutter: dict) -> str:
         areas = entry.options.get(CONF_AREAS, [])
@@ -119,6 +126,7 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
             "pos": resting_position(hass, data, shutter, cover),
             "tilt": _current_tilt(hass, cover),
             "sent": pos,
+            "tilted": tilt is not None,
             "role": role,
             "at": time.monotonic(),
         }
@@ -128,26 +136,44 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         )
 
     async def _switch_role(shutter: dict, cover: str, role: str) -> None:
-        """The sun moved in front of (or away from) the window while privacy holds."""
+        """Another privacy position applies while privacy holds.
+
+        The sun moved in front of (or away from) the window, or the second
+        stage came on or went off.
+        """
         record = state[cover]
         if not (is_system_enabled(hass, entry) and automation_allowed(hass, entry, shutter)):
             return
-        # A hand move since our last privacy drive is a newer decision: leave it.
-        if data.get("_hand_moved_at", {}).get(cover, float("-inf")) > record["at"]:
-            return
-        if _superseded(cover):
+        newer = _superseded(cover) or (
+            data.get("_hand_moved_at", {}).get(cover, float("-inf")) > record["at"]
+        )
+        if role == ROLE_PRIVACY2:
+            # Switching the second stage on is a fresh request, so it drives even
+            # after a close or a hand move - and returns to where that left it.
+            if newer:
+                record.update(
+                    pos=resting_position(hass, data, shutter, cover),
+                    tilt=_current_tilt(hass, cover),
+                    sent=None,
+                    tilted=False,
+                )
+                data.get("_privacy_superseded", set()).discard(cover)
+        elif newer:
             return
         pos = role_position(shutter, role)
         tilt = get_tilt_for_role(shutter, role)
         sent = pos
-        # The new role keeps the height, but the old one had moved it: that
-        # height goes back, or nothing would ever bring it back.
+        # The new role keeps height or angle, but the old one had moved it: the
+        # original goes back, or nothing would ever bring it back.
         if pos is None and record["sent"] is not None:
             if record["pos"] is None:
                 sent = record["sent"]
             else:
                 pos = record["pos"]
-        record.update(role=role, sent=sent, at=time.monotonic())
+        tilted = tilt is not None
+        if tilt is None and record["tilted"]:
+            tilt = record["tilt"]
+        record.update(role=role, sent=sent, tilted=tilted, at=time.monotonic())
         _LOGGER.info("%s: privacy position -> %s", cover, role)
         await set_cover_position(
             hass, entry, cover, pos, "Privacy", tilt_position=tilt
