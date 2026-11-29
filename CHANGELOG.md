@@ -16,6 +16,18 @@ Neu: `window_open_delay` (0–60 s, Vorgabe 0 = wie bisher), in den Rolladeneins
   eine ausgeschaltete Rollladen-Automatik verwerfen eine laufende Wartezeit. Bei Markisen und
   Dachfenstern wird der Wert wie die Schließ-Entprellung nicht verwendet.
 
+- **Notfallöffnung.** Meldet ein Auslöser, z. B. ein Rauchmelder, „an“, fahren sofort alle
+  Rollläden ganz auf, und ihre Automatik hält an, bis quittiert wird.
+  Handfahrten bleiben möglich, Markisen und Dachfenster nehmen nicht teil. Die Notfallöffnung
+  bleibt auch bestehen, wenn der Melder wieder „an“ ist. Mit der Option „Automatisch quittieren“ endet sie, sobald alle Auslöser zurückgesetzt sind. Ohne diese Option quittierst du von Hand:
+  Schalter „Shutter Pilot Notfallöffnung ausgelöst“ (`switch.shutter_pilot_notfalloffnung_ausgelost`)
+  ausschalten oder Button „Shutter Pilot Notfallöffnung quittieren“
+  (`button.shutter_pilot_notfalloffnung_quittieren`) drücken – beide lassen sich in ein Dashboard legen –, alternativ im Panel oder mit dem Dienst `shutter_pilot.emergency_reset`. 
+  Einzelne Rollläden können mit der Option „Notfallöffnung ignorieren“ ausgenommen werden. Einrichtung und Einzelheiten: README, Abschnitt „Emergency open“.
+
+### Geändert
+- **Der Abschnitt „Frostsperre“ am Rollladen heißt jetzt „Verriegelungen“** und enthält zusätzlich
+  „Notfallöffnung ignorieren“. In allen elf Sprachen.
 
 
 ## [2.42.0]

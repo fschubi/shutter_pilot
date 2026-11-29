@@ -629,6 +629,27 @@ CONF_MIN_DRIVE_GAP = "min_drive_gap"
 DEFAULT_MIN_DRIVE_GAP = 0.0
 MAX_MIN_DRIVE_GAP = 10.0
 
+# Notfallöffnung (emergency open). Ein Alarm – etwa ein Rauchmelder – öffnet
+# alle Rollläden und hält ihre Automatik an, bis jemand quittiert. Global: die
+# Auslöser-Entitäten, ob automatisch quittiert wird und was danach geschieht.
+# Je Rollladen nur ein Haken „Notfallöffnung ignorieren" (Vorgabe: aus), im
+# Abschnitt „Verriegelungen". Markisen und Dachfenster nehmen nicht teil –
+# eine Markise soll im Brandfall nicht ausfahren, ein Dachfenster ruht
+# geschlossen.
+CONF_EMERGENCY_ENTITIES = "emergency_entities"
+CONF_EMERGENCY_AUTO_RESET = "emergency_auto_reset"
+CONF_EMERGENCY_RESUME = "emergency_resume_after_reset"
+CONF_EMERGENCY_IGNORE = "emergency_ignore"
+EMERGENCY_STORAGE_VERSION = 1
+EMERGENCY_POSITION = 100.0
+EMERGENCY_REASON = "Notfallöffnung"
+EVENT_EMERGENCY = "shutter_pilot_emergency"
+# Wie oft und in welchem Abstand die Notfallöffnung nachprüft, ob ein Rollladen
+# angekommen ist. Die allgemeine Fahrtkontrolle ist standardmäßig aus – hier
+# darf das nicht vom Haken abhängen.
+EMERGENCY_RETRY_DELAY = 20.0
+EMERGENCY_RETRIES = 3
+
 # How long shading is held after it is no longer needed, in minutes. Values and
 # hysteresis already stop the shading from chattering on sensor noise, but a
 # cloud drifting past ends the condition outright – and the shutters went up
@@ -845,6 +866,7 @@ AWNING_UNUSED_KEYS = (
     CONF_TILT_OPEN,
     CONF_TILT_CLOSED,
     CONF_TILT_SUN_PROTECT,
+    CONF_EMERGENCY_IGNORE,
 )
 
 # Keys that mean nothing on a roof window. It has no schedule, so the upward
@@ -937,6 +959,7 @@ WINDOW_UNUSED_KEYS = (
     CONF_TILT_OPEN,
     CONF_TILT_CLOSED,
     CONF_TILT_SUN_PROTECT,
+    CONF_EMERGENCY_IGNORE,
 )
 
 # How long after the last exceedance the awning stays in, in minutes. Value
