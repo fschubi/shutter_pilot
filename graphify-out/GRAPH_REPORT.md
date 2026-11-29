@@ -1,28 +1,28 @@
 # Graph Report - shutter_pilot  (2026-11-29)
 
 ## Corpus Check
-- 156 files · ~306,122 words
+- 161 files · ~316,954 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 4010 nodes · 9620 edges · 160 communities (146 shown, 10 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 78 edges (avg confidence: 0.85)
+- 4178 nodes · 10111 edges · 176 communities (162 shown, 11 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 80 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `68b224aa`
+- Built from commit: `1d8bdc0a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - test_brightness_lux_hold.py
 - evaluate_guard
-- HomeAssistant
-- __init__.py
-- get_position_for_role
+- emergency.py
+- cover_tracker.py
+- reference_run.py
 - _area_window
-- switch.py
-- _ForecastSensorBase
+- Any
+- sensor.py
 - test_raffstore_storm_and_lock.py
 - cover_verify.py
 - test_forum_2_18.py
@@ -57,17 +57,18 @@
 - manual_position_is_a_close
 - test_init.py
 - test_tilt_hand_detect.py
-- get_elevation_bounds
-- _area
+- sun_protect_conditions_met
+- is_weekend_schedule
 - test_area_mode_none.py
 - test_min_drive_gap.py
+- ._renderSettings
 - test_reorder_shutters.py
 - TestDriveVerdictInExport
 - Bereichs-Karte (Area Card)
 - test_keep_position_and_tilt.py
 - _setup
 - i18n_parity.mjs
-- test_cover_no_position.py
+- set_cover_position
 - test_sensor_names.py
 - CLAUDE.md Project Doc
 - Shutter List Table (Name, Cover-Entity, Bereich Hoch/Runter, Fenster)
@@ -82,31 +83,31 @@
 - README.md
 - _set
 - Catch-up Drive Bookkeeping (heinzie)
-- sun_condition_invert_key
+- _condition_note
 - test_services.py
 - TestHelperEntities
-- test_forum_2_15.py
+- setup_elevation_listener
 - _setup
 - note_manual_position
-- export.py
-- test_frost_lock.py
 - async_build_export
+- test_frost_lock.py
+- TestAwningReport
 - set_cover_sun_protected
 - test_door_lock_raffstore.py
 - ._setup
 - _apply_shutter_automation_state
 - Shutter Pilot Sidebar Panel
 - Sonnenschutz / Beschattung
-- .t
+- ._renderShutterForm
 - test_lock_replay_restore.py
-- test_shared_automation_switch.py
+- _ws_set_shutter_automation
 - test_elevation_log_disabled.py
 - test_services_forget_window_cycle.py
 - resolve_open_role
 - helpers.py
 - CHANGELOG.md
-- TestSeason
-- get_next_action
+- test_geometry_and_season.py
+- schedule_times.py
 - insect_guard.py
 - test_brightness_pending_evening.py
 - Antworten auf die offenen GitHub-Issues (Entwurf, Stand 2026-10-27)
@@ -118,70 +119,86 @@
 - TestPerShutterOverride
 - test_sun_conditions.py
 - Sondertage-Sensor (Workday-Sensor)
-- _cfg
-- TestHeinziesSetup
+- sun_condition_invert_key
+- test_emergency.py
 - test_reference_run.py
-- sun_protect_conditions_met
+- resolve_sun_geometry
 - test_window_parked_and_late_report.py
 - TestSecondWindowContact
 - TestSwitchEntity
 - test_my_position_blind_drive.py
 - services.yaml Service Definitions
-- TestHelpers
+- test_awning_guard.py
 - Fensterkontakt-Zustände (offen/gekippt/zu, 2- vs 3-wertig)
 - Bug Report Issue Template
 - test_window_trigger_shaded_manual_reopen.py
 - HomeAssistant
 - Shutter Pilot Integration (Brand/Concept)
 - sun_condition_keys
-- test_sun_bounds.py
+- clamp_to_bounds
 - test_manual_move_clears_pending_drive.py
 - frost_condition_met
 - is_cover_ventilating
 - Tests GitHub Workflow
 - _shutter
-- test_frost_protection.py
-- TestGuardGateAppliesByHasGuardNotByAwning
-- _condition_slot_met
+- make_entry
+- __init__.py
+- ShutterPilotNextActionSensor
 - _shutter
 - get_window_state
-- test_awning_excluded.py
+- get_position_for_role
+- guard_status
+- switch.py
 - TestWebSocketToggle
 - .test_neighbour_in_the_same_area_is_not
 - TestNextActionWithoutASchedule
 - TestTheExportExplainsAQuietWindow
 - close_condition_met
-- close_stage2.mjs
+- render
 - drive_delay.mjs
 - copy_from.mjs
 - sorting.mjs
 - guard_slot.mjs
-- _Connection
+- opening_follows_soon
 - reorder.mjs
-- TestShadeReleaseIsImplied
+- .make_guard_entry
 - resolve_shade_position
 - insect_frost.mjs
 - _canonical_state
 - tilt_buttons.mjs
-- no_up_condition_blocks
+- TestNoUpCondition
 - slider_fallback.mjs
 - TestHysteresis
 - _setup
 - .test_scheduler_skips_disabled_shutter
 - _ws_delete_shutter
+- async_setup_entry
 - privacy2.mjs
-- set_cover_position
+- get_elevation_bounds
+- async_setup_entry
+- _three_state
+- awning_guard.py
+- ._renderCondDetail
+- TestElevationCanBeSwitchedOff
+- TestDriveCommandNote
+- test_switch_restore.py
+- TestReloadIsNotAFinding
+- TestDuskRow
+- async_setup_emergency_services
+- _condition_met
+- TestClamp
+- _local_timezone
 
 ## God Nodes (most connected - your core abstractions)
-1. `ShutterPilotPanel` - 141 edges
+1. `ShutterPilotPanel` - 145 edges
 2. `async_build_export()` - 124 edges
 3. `sun_condition_keys()` - 102 edges
-4. `CLAUDE.md – Fortschritts-Log (Archiv)` - 80 edges
-5. `set_cover_position()` - 69 edges
+4. `CLAUDE.md – Fortschritts-Log (Archiv)` - 81 edges
+5. `set_cover_position()` - 75 edges
 6. `is_cover_sun_protected()` - 58 edges
-7. `get_position_store()` - 56 edges
+7. `get_position_store()` - 58 edges
 8. `setup_elevation_listener()` - 52 edges
-9. `get_position_for_role()` - 48 edges
+9. `get_position_for_role()` - 49 edges
 10. `get_window_state()` - 47 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -204,47 +221,47 @@
 - **Geräteart-Polymorphie: Rollladen / Markise / Dachfenster teilen sich einen Fahrweg** — concept_sun_protection, concept_awning, concept_roof_window, concept_awning_guard [INFERRED 0.85]
 - **Drei Antworten eines toten/unlesbaren Sensors je Kontext (fail open / fail closed / fail danger)** — concept_sun_protection, concept_drive_after_close, concept_frost_protection, concept_awning_guard, concept_automatic_ventilation [INFERRED 0.85]
 
-## Communities (160 total, 10 thin omitted)
+## Communities (176 total, 11 thin omitted)
 
 ### Community 0 - "test_brightness_lux_hold.py"
 Cohesion: 0.21
 Nodes (15): _area(), clock(), drive(), _lux(), _positions(), fixture, Mindestdauer an der Lux-Schwelle im Helligkeitsmodus. bjoerg (community-…, Monotone Uhr von Hand: die Frist rechnet in Sekunden seit der ersten… (+7 more)
 
 ### Community 1 - "evaluate_guard"
-Cohesion: 0.05
-Nodes (51): async_enforce_guard(), evaluate_guard(), _lockout_seconds(), Merge the global protection settings with this awning's overrides. Most…, Decide whether this awning may be out, and say why not. `fail_open` is for the…, Evaluate every awning and pull in the ones that must not be out., resolve_guard_config(), awning_lockout_key() (+43 more)
+Cohesion: 0.10
+Nodes (23): evaluate_guard(), _grace_seconds(), _lockout_seconds(), Any, Decide whether this awning may be out, and say why not. `fail_open` is for the…, _awning(), _data(), Einfahren ab `on_above`, Freigabe erst unter `off_below`. (+15 more)
 
-### Community 2 - "HomeAssistant"
-Cohesion: 0.06
-Nodes (43): _cover_is_travelling(), frost_barred(), get_cover_current_position(), get_tracked_position(), _persisted_position(), _position_reached(), _press_my_position(), HomeAssistant (+35 more)
+### Community 2 - "emergency.py"
+Cohesion: 0.12
+Nodes (49): _announce(), _arrived(), async_load_emergency(), async_maybe_auto_reset(), async_reset_emergency(), async_setup_emergency(), async_trigger_emergency(), _check_and_retry() (+41 more)
 
-### Community 3 - "__init__.py"
-Cohesion: 0.05
-Nodes (60): ConfigEntry, HomeAssistant, Watch every awning's own dusk condition, if it has one configured., setup_awning_dusk(), async_restore_positions_on_startup(), _collect_cover_entity_ids(), ConfigEntry, HomeAssistant (+52 more)
+### Community 3 - "cover_tracker.py"
+Cohesion: 0.10
+Nodes (28): async_restore_positions_on_startup(), _collect_cover_entity_ids(), ConfigEntry, HomeAssistant, Track cover positions and restore after Home Assistant restart., After HA start, restore persisted positions if cover integration restored wrong…, Listen to cover state changes and persist positions., setup_cover_position_tracker() (+20 more)
 
-### Community 4 - "get_position_for_role"
-Cohesion: 0.09
-Nodes (20): get_position_for_role(), Return the configured cover position for open/closed/sun_protect., The height to drive to for a role, or None for "leave it where it is".…, role_position(), _current_tilt(), _end_positions(), _interval_days(), _monthday() (+12 more)
+### Community 4 - "reference_run.py"
+Cohesion: 0.25
+Nodes (10): _current_tilt(), _end_positions(), _interval_days(), _monthday(), Any, HomeAssistant, Reference run for venetian blinds: up, down, back - once every N days. Asked…, Where the run drives to for "open" and "closed". The shutter's own positions by… (+2 more)
 
 ### Community 5 - "_area_window"
 Cohesion: 0.08
 Nodes (36): _area_window(), datetime, HomeAssistant, True unless a sun-relative bound still blocks this direction. The clock windows…, True if `now` lies inside the allowed window. direction: 'up' or 'down'., _sun_bound_ok(), _area(), _at() (+28 more)
 
-### Community 6 - "switch.py"
-Cohesion: 0.07
-Nodes (28): async_setup_entry(), _kind_label(), AddEntitiesCallback, Any, ConfigEntry, HomeAssistant, Auto-Mode and master switches for Shutter Pilot., The German word this switch is named after. (+20 more)
+### Community 6 - "Any"
+Cohesion: 0.10
+Nodes (15): Any, Global switch to enable/disable all Shutter Pilot automation., Switch to enable/disable automation for an area., Switch to enable/disable the sun protection of one area. Separate from the…, Mirror state and entity id into runtime data. Deliberately *not* written back…, Switch to enable/disable automation for a single shutter. For a shutter that…, Mirror the state into runtime data, keyed by cover entity id., Return the restored switch state, defaulting to on. (+7 more)
 
-### Community 7 - "_ForecastSensorBase"
-Cohesion: 0.07
-Nodes (23): async_setup_entry(), _ForecastSensorBase, AddEntitiesCallback, Any, callback, ConfigEntry, datetime, HomeAssistant (+15 more)
+### Community 7 - "sensor.py"
+Cohesion: 0.09
+Nodes (20): async_setup_entry(), _ForecastSensorBase, AddEntitiesCallback, Any, ConfigEntry, HomeAssistant, Sensor entities exposing the next scheduled movement per area., Today's forecast high, ready to use as a shading condition. (+12 more)
 
 ### Community 8 - "test_raffstore_storm_and_lock.py"
 Cohesion: 0.14
 Nodes (17): _blind(), calls(), _morning_tick(), _positions(), fixture, Wind protection for venetian blinds and a lock entity (simon42 #193, #196,…, Die Markisen-Windeinstellung gehoert den Markisen., Fail open wie der Rollladenschalter. (+9 more)
 
 ### Community 9 - "cover_verify.py"
-Cohesion: 0.07
-Nodes (36): cancel_all(), cancel_verification(), _current_position(), is_enabled(), _opt_int(), Any, ConfigEntry, HomeAssistant (+28 more)
+Cohesion: 0.08
+Nodes (32): cancel_verification(), _current_position(), is_enabled(), _opt_int(), Any, ConfigEntry, HomeAssistant, Check that a cover actually reached the requested position. Radio-driven… (+24 more)
 
 ### Community 10 - "test_forum_2_18.py"
 Cohesion: 0.07
@@ -260,7 +277,7 @@ Nodes (27): True when every configured ventilation condition holds. All conditio
 
 ### Community 13 - "const.py"
 Cohesion: 0.04
-Nodes (99): ConfigEntry, Brightness sensor logic - per area (brightness mode)., Set up brightness sensor listener., setup_brightness_listener(), ConfigEntry, Second closing stage: the evening drive first, later a night position. Asked…, Watch the shutters that asked for a second closing stage., setup_close_stage2() (+91 more)
+Nodes (113): ConfigEntry, HomeAssistant, Dusk retract for awnings: drive in once, never back out on its own. Asked for…, Watch every awning's own dusk condition, if it has one configured., setup_awning_dusk(), async_frost_release(), The cold is over: catch up the drive the lock swallowed, if wanted. Driven from…, ConfigEntry (+105 more)
 
 ### Community 14 - "is_cover_sun_protected"
 Cohesion: 0.10
@@ -268,15 +285,15 @@ Nodes (21): is_cover_sun_protected(), True if shading currently holds this speci
 
 ### Community 15 - "get_weather_data"
 Cohesion: 0.10
-Nodes (25): async_fetch_forecast(), _configured_entity(), get_weather_data(), _peak_today(), Any, ConfigEntry, HomeAssistant, Register the periodic forecast fetch on the shared minute ticker. (+17 more)
+Nodes (26): async_fetch_forecast(), _configured_entity(), get_weather_data(), _peak_today(), Any, ConfigEntry, HomeAssistant, Fetch today's weather forecast for use as a shading condition. Since Home… (+18 more)
 
 ### Community 16 - "test_hand_lift_new_episode.py"
 Cohesion: 0.13
 Nodes (29): _area(), clock(), drive(), _drives(), _hand_open(), _lux(), fixture, Ein von Hand geoeffneter Rollladen bleibt im Helligkeitsmodus abends offen.… (+21 more)
 
 ### Community 17 - "_positions"
-Cohesion: 0.07
-Nodes (60): _close_delay_seconds(), _debounce_seconds(), Debounce plus the configured "I'll be right back" wait, in seconds., How long "closed" has to hold before we act on it., _door(), parametrize, Rueckfahrt nach dem Schliessen verzoegern (heinzel, #252). Im Winter abends…, Tuer auf (hier: gekippt), der Rollladen steht danach auf 50 %. (+52 more)
+Cohesion: 0.05
+Nodes (74): _close_delay_seconds(), _debounce_seconds(), How long "closed" has to hold before we act on it., Debounce plus the configured "I'll be right back" wait, in seconds., _door(), parametrize, Rueckfahrt nach dem Schliessen verzoegern (heinzel, #252). Im Winter abends…, Tuer auf (hier: gekippt), der Rollladen steht danach auf 50 %. (+66 more)
 
 ### Community 20 - "harness.mjs"
 Cohesion: 0.13
@@ -295,28 +312,28 @@ Cohesion: 0.16
 Nodes (14): True if the clock allows shading right now. Elevation, azimuth, conditions and…, shading_time_window_ok(), _at(), cover_calls(), _fast_startup_restore(), datetime, fixture, Beschattung nur innerhalb bestimmter Uhrzeiten. Aus GitHub-Diskussion #5… (+6 more)
 
 ### Community 24 - "get_sun_mode_triggers"
-Cohesion: 0.17
-Nodes (17): get_sun_mode_triggers(), Return (up, down) datetimes for a sun-mode area, jitter and bounds included.…, _area(), _hm(), parametrize, Midsummer: the sun is up at 05:10, the shutters wait until 07:30., Midwinter: sunrise at 08:40 would be too late, so 09:00 caps it., Existing setups must not shift at all. (+9 more)
+Cohesion: 0.13
+Nodes (22): get_sun_mode_triggers(), Return (up, down) datetimes for a sun-mode area, jitter and bounds included.…, _area(), _hm(), parametrize, Tests for the earliest/latest clock bounds in sun mode. MartyBr's case from the…, Midsummer: the sun is up at 05:10, the shutters wait until 07:30., Midwinter: sunrise at 08:40 would be too late, so 09:00 caps it. (+14 more)
 
 ### Community 25 - "test_awning_shading.py"
 Cohesion: 0.15
 Nodes (19): _area(), _awning(), cover_calls(), _fast_startup_restore(), _positions(), fixture, Die Markise an der vorhandenen Beschattung. Der Kern des Umbaus ist, dass es…, Dieselbe Maschine, nur andere Zahlen: 0 ist Ruhe, 100 Beschattung. (+11 more)
 
 ### Community 26 - "test_sun_protect_areas.py"
-Cohesion: 0.12
-Nodes (27): is_sun_protect_active(), Runtime flag: sun protection currently active for an area., _area(), cover_calls(), _fast_startup_restore(), _positions(), fixture, Beschattung bei getrennten Hoch- und Runter-Bereichen (GitHub #4). Gemeldet als… (+19 more)
+Cohesion: 0.13
+Nodes (25): _area(), cover_calls(), _fast_startup_restore(), _positions(), fixture, Beschattung bei getrennten Hoch- und Runter-Bereichen (GitHub #4). Gemeldet als…, Den gemeinsamen Minutentakt so auslösen, wie Home Assistant es tut., Der gemeldete Fall: Hoch- und Runter-Bereich widersprechen sich. Der Hoch-… (+17 more)
 
 ### Community 27 - "ShutterPilotAwningGuardSensor"
 Cohesion: 0.11
 Nodes (13): BinarySensorEntity, async_setup_entry(), AddEntitiesCallback, Any, callback, ConfigEntry, datetime, HomeAssistant (+5 more)
 
 ### Community 28 - "test_resume_automation.py"
-Cohesion: 0.07
-Nodes (31): cover_calls(), _drive_from_outside(), _fast_startup(), _in(), fixture, Die Automatik nach einem Eingriff von aussen wieder uebernehmen lassen. pcsv17…, Was pcsv17s eigener Schalter tut: den Cover von aussen verstellen., Genau sein Ablauf, gegen die echte Beschattung gefahren. (+23 more)
+Cohesion: 0.10
+Nodes (26): cover_calls(), _drive_from_outside(), _fast_startup(), _in(), fixture, Die Automatik nach einem Eingriff von aussen wieder uebernehmen lassen. pcsv17…, Was pcsv17s eigener Schalter tut: den Cover von aussen verstellen., Genau sein Ablauf, gegen die echte Beschattung gefahren. (+18 more)
 
 ### Community 29 - "get_position_store"
-Cohesion: 0.08
-Nodes (33): Diagnostics support for Shutter Pilot., find_shutter_by_cover(), ConfigEntry, Note a drive that waits for the window, in memory and on disk. The shutter…, Bring remembered catch-up drives back after a restart. Only covers that still…, The configured entry for one cover entity, or None. Looked up rather than…, remember_drive_after_close(), restore_drive_after_close() (+25 more)
+Cohesion: 0.06
+Nodes (42): Diagnostics support for Shutter Pilot., Note a drive that waits for the window, in memory and on disk. The shutter…, Bring remembered catch-up drives back after a restart. Only covers that still…, remember_drive_after_close(), restore_drive_after_close(), get_position_store(), Persistent cover position storage across Home Assistant restarts., Return or create the position store for a config entry. (+34 more)
 
 ### Community 30 - "test_forum_2_21_3.py"
 Cohesion: 0.14
@@ -324,7 +341,7 @@ Nodes (23): cover_calls(), _gated_sleep(), _moving(), _positions(), fixture, c.r
 
 ### Community 31 - "test_close_stage2.py"
 Cohesion: 0.09
-Nodes (44): _at_closed_position(), _condition_met(), has_trigger(), _lux_dark(), _night_minutes(), _number(), Any, datetime (+36 more)
+Nodes (42): _condition_met(), has_trigger(), _lux_dark(), _night_minutes(), _number(), Any, datetime, HomeAssistant (+34 more)
 
 ### Community 32 - "_status"
 Cohesion: 0.14
@@ -332,7 +349,7 @@ Nodes (16): _berlin_offset(), _options(), date, Tests for the area_triggers bloc
 
 ### Community 33 - "shutter-pilot-panel.js"
 Cohesion: 0.07
-Nodes (30): AWNING_GUARD_SLOTS, AWNING_UNUSED_KEYS, BOOL_COND_DOMAINS, COMPASS_PRESETS, COND_DOMAINS, COND_SLOTS, FORCED_BELOW_SLOTS, hasGuard() (+22 more)
+Nodes (28): AWNING_GUARD_SLOTS, AWNING_UNUSED_KEYS, BOOL_COND_DOMAINS, COMPASS_PRESETS, COND_DOMAINS, COND_SLOTS, FORCED_BELOW_SLOTS, HINTS (+20 more)
 
 ### Community 34 - "resolve_shading_config"
 Cohesion: 0.16
@@ -347,8 +364,8 @@ Cohesion: 0.11
 Nodes (12): bjoerg: „nur die Abfrage des Fenstergriffs scheint zu haengen." Sein Kontakt…, Ohne Kipp-Zustand ist alles in Ordnung – dafuer gibt es 2.8.2., Ein `sensor` darf melden, was er will – kein Hinweis., „auf" faltet auf on – erreichbar, also kein Hinweis., c.radis Fall: „wenn das Fenster auf gekippt steht, wird der Rolladen gar nicht…, Steht das Fenster gerade gekippt, ist das die halbe Antwort., Mit dem Haken faehrt er – dann gibt es nichts zu erklaeren., Ohne Kontakt tritt „Fenster offen" nie ein – der Haken tut nichts. (+4 more)
 
 ### Community 37 - "test_forum_findings.py"
-Cohesion: 0.07
-Nodes (23): deepcopy_options(), drives(), fixture, Die fünf Funde aus der Forum-Runde vom 08.08.2026 – und der Export. Zwei…, Aufgezeichnete Fahrbefehle – ohne echte Cover-Integration., Ein Bereich mit Sonnenschutz, Haltezeit 30 min und einer Lux-Bedingung., Eine Runde der Sonnenschutz-Auswertung., F1: der Merker wurde gesetzt, bevor gefahren wurde. (+15 more)
+Cohesion: 0.06
+Nodes (27): _condition_slot_met(), Evaluate one extra shading condition. Unreadable never blocks shading., deepcopy_options(), drives(), fixture, Die fünf Funde aus der Forum-Runde vom 08.08.2026 – und der Export. Zwei…, Aufgezeichnete Fahrbefehle – ohne echte Cover-Integration., Ein Bereich mit Sonnenschutz, Haltezeit 30 min und einer Lux-Bedingung. (+19 more)
 
 ### Community 39 - "test_insect_guard.py"
 Cohesion: 0.15
@@ -366,17 +383,17 @@ Nodes (19): async_get_config_entry_diagnostics(), Any, ConfigEntry, HomeAssistan
 Cohesion: 0.23
 Nodes (22): _blind(), fixture, Handverstellung nur der Lamellen (Raffstore, Stufe 4, simon42 #172 Claus). Der…, Die Hoehe steht seit Ewigkeit still - nur der Winkel aendert sich., Bestandsschutz: ohne Haken bleibt der Tracker fuer Winkel blind., Nach einer Hoehenfahrt melden manche Aktoren kurz falsche Winkel., Die Hoehe hat niemand angefasst - ihr Ziel bleibt gueltig., Claus #225: MDT JAL-0810M "Lamellen nach Fahrtende 0 %". Nach jeder… (+14 more)
 
-### Community 43 - "get_elevation_bounds"
-Cohesion: 0.11
-Nodes (15): azimuth_in_sun_protect_range(), get_elevation_bounds(), Return (min, max) elevation for sun protection range., True when the sun stands in front of this area's windows. Ranges may wrap…, Ticken ohne eigene Werte kippte den Bereich auf die Vorgabe (1°–4°)., TestGeometryOverrideKeepsAreaBounds, _area(), parametrize (+7 more)
+### Community 43 - "sun_protect_conditions_met"
+Cohesion: 0.18
+Nodes (11): azimuth_in_sun_protect_range(), True when the sun stands in front of this area's windows. Ranges may wrap…, True when both elevation and compass direction call for shading., sun_protect_conditions_met(), _area(), parametrize, The bug azimuth support fixes: 0–15° elevation is hit twice a day., Legacy behaviour: without the azimuth check nothing is blocked. (+3 more)
 
-### Community 44 - "_area"
+### Community 44 - "is_weekend_schedule"
 Cohesion: 0.13
-Nodes (10): get_random_offset(), date, Return the presence-simulation jitter in minutes for one day. Deterministic per…, _area(), Scheduler and sensor must agree, so repeated calls must match., A public holiday on a Monday must use the weekend schedule., Shift work: a Saturday that is a working day uses the weekday plan., TestRandomOffset (+2 more)
+Nodes (15): get_random_offset(), get_time_mode_triggers(), is_weekend_schedule(), date, Return (up, down) times for a time-mode area, jitter included., True if the weekend schedule applies. When a workday sensor is configured it…, Return the presence-simulation jitter in minutes for one day. Deterministic per…, _area() (+7 more)
 
 ### Community 46 - "test_area_mode_none.py"
-Cohesion: 0.15
-Nodes (15): cover_calls(), _fast_startup_restore(), fixture, malleYay: Shutter Pilot nur fuer den Sonnenschutz. „Gibt es eine Moeglichkeit,…, Vergangene Uhrzeiten gelten beim Aufbau als erledigt – sonst holte ein Reload…, Gegenprobe: dieselben Zeiten, nur mit Modus., Der Punkt der ganzen Uebung., Ohne Zeitplan holt niemand den Rollladen von der halben Hoehe. Im Zeitmodus… (+7 more)
+Cohesion: 0.11
+Nodes (17): cover_calls(), _fast_startup_restore(), fixture, malleYay: Shutter Pilot nur fuer den Sonnenschutz. „Gibt es eine Moeglichkeit,…, Ohne Zeitplan gibt es keinen Abendplan, der die Beschattung abloest., Vergangene Uhrzeiten gelten beim Aufbau als erledigt – sonst holte ein Reload…, Gegenprobe: dieselben Zeiten, nur mit Modus., Der Punkt der ganzen Uebung. (+9 more)
 
 ### Community 47 - "test_min_drive_gap.py"
 Cohesion: 0.15
@@ -395,8 +412,8 @@ Cohesion: 0.18
 Nodes (18): Bereichs-Karte (Area Card), Area Add/Edit/Delete Actions, Area Mode: Brightness (Helligkeit), Area Mode: Sun (Sonnenstand), Area Mode: Time (Zeit), Area-to-Shutter Association (Rollläden count per area), Automatik-Schalter je Bereich, Dashboard Tab (+10 more)
 
 ### Community 53 - "test_keep_position_and_tilt.py"
-Cohesion: 0.19
-Nodes (13): _blind(), calls(), _positions(), fixture, Hoehe und Lamellen getrennt (simon42 #172, #196, Claus). Ein Raffstore, der den…, _setup(), TestGroupServiceAndWaitingDrive, TestScheduleHonoursIt (+5 more)
+Cohesion: 0.17
+Nodes (14): _blind(), calls(), _positions(), fixture, Hoehe und Lamellen getrennt (simon42 #172, #196, Claus). Ein Raffstore, der den…, _setup(), TestGroupServiceAndWaitingDrive, TestScheduleHonoursIt (+6 more)
 
 ### Community 54 - "_setup"
 Cohesion: 0.06
@@ -406,9 +423,9 @@ Nodes (36): default_area(), callback, ConfigEntry, Config flow for Shutter Pilot
 Cohesion: 0.12
 Nodes (7): code, codes, de, DEFAULT_PANEL, Host, I18N, Stub
 
-### Community 56 - "test_cover_no_position.py"
-Cohesion: 0.12
-Nodes (10): calls(), entry(), fixture, Antriebe, die keine Position kennen. Viele Markisenmotoren – und etliche…, Vier Markisen mal zehn Sekunden waeren eine halbe Minute im Sturm., Alle drei Dienste mitschreiben, damit sichtbar wird, welcher lief., Halb ausfahren kann der Antrieb nicht – stehenbleiben ist schlechter., Ohne lesbares Feature-Bit bleibt es beim bisherigen Verhalten. (+2 more)
+### Community 56 - "set_cover_position"
+Cohesion: 0.15
+Nodes (12): Set cover position (and optionally slat angle) and persist the result. Returns…, set_cover_position(), calls(), entry(), fixture, Antriebe, die keine Position kennen. Viele Markisenmotoren – und etliche…, Vier Markisen mal zehn Sekunden waeren eine halbe Minute im Sturm., Alle drei Dienste mitschreiben, damit sichtbar wird, welcher lief. (+4 more)
 
 ### Community 57 - "test_sensor_names.py"
 Cohesion: 0.15
@@ -427,24 +444,24 @@ Cohesion: 0.18
 Nodes (14): cover_calls(), _fast_startup(), _positions(), fixture, parametrize, Punkt 5 der Analyse: kein bestaetigter Fehler, aber eine offene Frage.…, Wind-Gefahr + Dunkelheit + erfuellte Beschattungsbedingung, alle drei…, Gegenprobe zur vorigen Klasse: ohne Gefahr und ohne Dunkelheit muss die… (+6 more)
 
 ### Community 61 - "test_forum_2_17.py"
-Cohesion: 0.13
-Nodes (19): cover_calls(), entry(), _fast_startup_restore(), _positions(), fixture, Die vier Forumsmeldungen zu 2.16.0, jede mit ihrem eigenen Beweis. Leichter…, Gegenprobe: derselbe Aufbau, nur der Haken fehlt., Abwaehlen mitten am Nachmittag ist genau der Moment, in dem jemand diesen… (+11 more)
+Cohesion: 0.11
+Nodes (21): cover_calls(), entry(), _fast_startup_restore(), _positions(), fixture, Die vier Forumsmeldungen zu 2.16.0, jede mit ihrem eigenen Beweis. Leichter…, Gegenprobe: derselbe Aufbau, nur der Haken fehlt., Abwaehlen mitten am Nachmittag ist genau der Moment, in dem jemand diesen… (+13 more)
 
 ### Community 62 - "CLAUDE.md – Fortschritts-Log (Archiv)"
 Cohesion: 0.02
-Nodes (80): 2026-08-02 – 2.4.1: Hauptschalter und Menü-Knopf, 2026-08-02 – 2.4.2: Rechteprüfung (Review von frenck), 2026-08-02 – 2.5.0: Automatik pro Rollladen (Feedback von Linos), 2026-08-06 – 2.6.0, Teil 1: Zeitzone im Sonnenmodus (Meldung von Xerenas), 2026-08-06 – 2.6.0, Teil 2: drei Features aus dem Forum, 2026-08-07 – 2.7.0, Teil 1: zwei GitHub-Issues, 2026-08-07 – 2.7.0, Teil 2: die Restliste abgearbeitet, 2026-08-07 – 2.7.1: die drei Restpunkte (+72 more)
+Nodes (81): 2026-08-02 – 2.4.1: Hauptschalter und Menü-Knopf, 2026-08-02 – 2.4.2: Rechteprüfung (Review von frenck), 2026-08-02 – 2.5.0: Automatik pro Rollladen (Feedback von Linos), 2026-08-06 – 2.6.0, Teil 1: Zeitzone im Sonnenmodus (Meldung von Xerenas), 2026-08-06 – 2.6.0, Teil 2: drei Features aus dem Forum, 2026-08-07 – 2.7.0, Teil 1: zwei GitHub-Issues, 2026-08-07 – 2.7.0, Teil 2: die Restliste abgearbeitet, 2026-08-07 – 2.7.1: die drei Restpunkte (+73 more)
 
 ### Community 63 - "test_duplicate_cover.py"
 Cohesion: 0.25
 Nodes (9): MockConfigEntry, Denselben Rollladen zweimal anlegen – der Riegel und der Hinweis. Forum,…, Beim Bearbeiten ist der eigene Eintrag natuerlich derselbe Rollladen., Zwei leere Felder sind kein Doppeleintrag, sondern ein halbes Formular., _save(), _setup(), _shutter(), TestExportNamesExistingDuplicates (+1 more)
 
 ### Community 64 - "test_panel.py"
-Cohesion: 0.06
-Nodes (43): CompletedProcess, Das Panel rendern, ohne Home Assistant zu starten. Warum das hier steht und…, Bereiche kommen mit, Identitaet und Fenstersensoren nicht., Sortiert angezeigt, aber der Index zeigt auf die volle Liste – sonst loescht…, Eine 0 bei den Sonnengrenzen ist eine Grenze, nur leer ist keine (Linos). Ohne…, Windschutz fuer Raffstores und Sperr-Entitaet (2.25.0)., `window_react` und `drive_after_close_up` (Raffstore, Florian/Claus). Das…, Hoehe/Lamellen "unveraendert" und der Winkel nach der Hoehe (2.26.0). (+35 more)
+Cohesion: 0.05
+Nodes (45): CompletedProcess, Das Panel rendern, ohne Home Assistant zu starten. Warum das hier steht und…, Bereiche kommen mit, Identitaet und Fenstersensoren nicht., Sortiert angezeigt, aber der Index zeigt auf die volle Liste – sonst loescht…, Eine 0 bei den Sonnengrenzen ist eine Grenze, nur leer ist keine (Linos). Ohne…, Windschutz fuer Raffstores und Sperr-Entitaet (2.25.0)., `window_react` und `drive_after_close_up` (Raffstore, Florian/Claus). Das…, Hoehe/Lamellen "unveraendert" und der Winkel nach der Hoehe (2.26.0). (+37 more)
 
 ### Community 65 - "test_export_notes.py"
-Cohesion: 0.11
-Nodes (12): Settings that are stored, look like they work, and do nothing. Both come from…, _silent_setting_notes(), _entry_with_area(), Hinweise im Export, die ohne laufende Automatik pruefbar sind. Bewusst nicht in…, Eingeschaltet ist die Vorgabe – als Warnung waere das Rauschen., Beides aus Wolfs Export: gespeichert, sichtbar, wirkungslos., bjoergs Export: „Fensterrichtung: ❌ (295,4° in [225° – 315°])". Die Zeile las…, malleYays Modus im Bericht. Ein Bereich, der nichts faehrt, sieht Einstellung… (+4 more)
+Cohesion: 0.08
+Nodes (16): Settings that are stored, look like they work, and do nothing. Both come from…, _silent_setting_notes(), entry(), _entry_with_area(), Hinweise im Export, die ohne laufende Automatik pruefbar sind. Bewusst nicht in…, Eingeschaltet ist die Vorgabe – als Warnung waere das Rauschen., Ein Entry mit hingestelltem Laufzeit-Dict – kein echtes Setup., Beides aus Wolfs Export: gespeichert, sichtbar, wirkungslos. (+8 more)
 
 ### Community 66 - "_shutter"
 Cohesion: 0.18
@@ -466,9 +483,9 @@ Nodes (40): _area(), calls(), _fast(), _morning(), _positions(), fixture, Sichts
 Cohesion: 0.23
 Nodes (11): cover_calls(), _driven(), entry(), datetime, fixture, heinzies dritte Meldung: der nachgeholte Rollladen blieb morgens unten. Sein…, Genau heinzies Ablauf, vier Schritte., Der Merker darf nicht bei jedem Durchlauf neu geschrieben werden. (+3 more)
 
-### Community 71 - "sun_condition_invert_key"
-Cohesion: 0.10
-Nodes (18): Return the "compare downwards" option key for a slot., sun_condition_invert_key(), numeric_inverted(), Whether a slot's numeric branch compares "colder / darker than". Frost, ice and…, _area(), data(), fixture, Forum 2.19.0 – der Aufhebepunkt, der aus einem leeren Feld entstand. bjoerg im… (+10 more)
+### Community 71 - "_condition_note"
+Cohesion: 0.13
+Nodes (14): _condition_note(), Warn about the two ways a condition passes without meaning anything., _area(), data(), fixture, Forum 2.19.0 – der Aufhebepunkt, der aus einem leeren Feld entstand. bjoerg im…, Frost fragt "kaelter als" – dort ist 0 als Aufhebepunkt normal., Ein leeres Feld faellt auf den Einschaltpunkt zurueck. (+6 more)
 
 ### Community 72 - "test_services.py"
 Cohesion: 0.19
@@ -478,9 +495,9 @@ Nodes (12): cover_calls(), _positions(), fixture, Tests for the group services. 
 Cohesion: 0.14
 Nodes (7): parametrize, Helpers as a condition (DocSpider). A house mode, a cinema flag or a cleaning-…, No on_above/off_below configured, and none needed., The panel stores the option verbatim, HA reports it verbatim., Nothing to compare against – it must not block, but it warns., Mirrors the order the panel renders – list first, domain second., TestHelperEntities
 
-### Community 74 - "test_forum_2_15.py"
-Cohesion: 0.17
-Nodes (12): automated_up_blocked(), datetime, Reason the automated opening of this whole area is off today, or None. One call…, True if this area must not open automatically today because it is a weekend.…, weekend_blocks_up(), cover_calls(), _fast_startup_restore(), fixture (+4 more)
+### Community 74 - "setup_elevation_listener"
+Cohesion: 0.09
+Nodes (26): ConfigEntry, HomeAssistant, Set up periodic sun evaluation for sun protection., setup_elevation_listener(), automated_up_blocked(), awning_shade_position(), awning_tracks_sun(), is_sun_protect_enabled() (+18 more)
 
 ### Community 75 - "_setup"
 Cohesion: 0.22
@@ -490,17 +507,17 @@ Nodes (8): Alles andere spricht fuer Beschattung – nur die Uhr nicht., Eine Uh
 Cohesion: 0.25
 Nodes (6): note_manual_position(), Book a hand-driven end position into the up/down bookkeeping. covers_driven_up…, Eine blockierte Richtung fror bisher die andere ein. `covers_driven_down` haelt…, Dazwischen ist weder "oben" noch "unten": der Oben-Merker bleibt wie er war,…, Neu zuweisen haenge den Scheduler an ein totes Set (2.10.0)., TestManualDriveIsBooked
 
-### Community 77 - "export.py"
+### Community 77 - "async_build_export"
 Cohesion: 0.08
-Nodes (52): _ages(), _condition_note(), _condition_rows(), _deferred_close_note(), _drive_command_note(), _drive_verdict(), _dusk_row(), _fmt() (+44 more)
+Nodes (58): _ages(), async_build_export(), _condition_rows(), _deferred_close_note(), _drive_command_note(), _drive_verdict(), _dusk_row(), _fmt() (+50 more)
 
 ### Community 78 - "test_frost_lock.py"
 Cohesion: 0.18
 Nodes (38): frost_target(), Where a shutter goes when the frost lock engages; None = stay as it is., _cover(), cover_calls(), _held(), _no_schedule(), _positions(), fixture (+30 more)
 
-### Community 79 - "async_build_export"
-Cohesion: 0.04
-Nodes (33): async_build_export(), _awning_silent_notes(), Build the export as markdown plus the raw options behind it., Shutter settings left on an awning, where they mean nothing. Same class as…, has_frost_lock(), True for a shutter that opted in to the frost lock. Shutters only, like…, entry(), fixture (+25 more)
+### Community 79 - "TestAwningReport"
+Cohesion: 0.13
+Nodes (7): _awning_silent_notes(), Shutter settings left on an awning, where they mean nothing. Same class as…, Die haeufigste Frage an einer Markise ist „warum ist sie nicht draussen". Die…, 559,7 neben 30000 erklaert nichts, 559,7 W/m² neben 30000 alles., Faktor 3,6 daneben heisst: die Markise faehrt nie ein., Wie beim Hysterese-Speicher: der Bericht darf nichts verschieben., TestAwningReport
 
 ### Community 80 - "set_cover_sun_protected"
 Cohesion: 0.16
@@ -530,9 +547,9 @@ Nodes (11): Fahrtkontrolle (cover_verify), Mindestabstand zwischen Fahrbefehlen,
 Cohesion: 0.28
 Nodes (16): _blind(), calls(), _door_cycle_under_lock(), fixture, Rueckfahrt nach der Tuer, wenn die Sperre sie zurueckgehalten hat. Claus…, Tuer auf (faehrt hoch), Aktor sperrt sich, Tuer zu - die Sperre steht noch., Wer die Sperre als Handsperre nutzt, schaltet das Nachholen ab., Bestandsschutz: eine Sperre allein fuehrt zu keiner Fahrt. (+8 more)
 
-### Community 88 - "test_shared_automation_switch.py"
-Cohesion: 0.20
-Nodes (10): _own_automation_switch(), The automation switch that belongs to this cover, or "". Looked up in the…, _Connection, _keys(), Rollladen und Dachfenster teilten sich einen Automatik-Schalter (Fatmax,…, _run(), _setup(), TestTheStoredKeyHeals (+2 more)
+### Community 88 - "_ws_set_shutter_automation"
+Cohesion: 0.18
+Nodes (12): _own_automation_switch(), Toggle automation for a single shutter, straight from the panel., The automation switch that belongs to this cover, or "". Looked up in the…, _ws_set_shutter_automation(), _Connection, _keys(), Rollladen und Dachfenster teilten sich einen Automatik-Schalter (Fatmax,…, _run() (+4 more)
 
 ### Community 89 - "test_elevation_log_disabled.py"
 Cohesion: 0.31
@@ -548,19 +565,19 @@ Nodes (11): frost_opening_applies(), has_frost_open_position(), True if this shu
 
 ### Community 92 - "helpers.py"
 Cohesion: 0.03
-Nodes (119): Dusk retract for awnings: drive in once, never back out on its own. Asked for…, clamp_to_rest(), guard_status(), is_barred(), Read the last decision without touching it. Deliberately does not evaluate:…, True while this awning must not extend., Cap a target so it never sits further out than the rest position. Deliberately…, ConfigEntry (+111 more)
+Nodes (122): Binary sensor entities exposing the sun protection state per area., apply_covers_driven_from_persisted(), awning_track_step(), condition_memory(), _cover_is_travelling(), device_kind(), elevation_used(), emergency_held() (+114 more)
 
 ### Community 93 - "CHANGELOG.md"
 Cohesion: 0.31
 Nodes (8): Manuelle Übersteuerung (manual_override), Dienst shutter_pilot.resume_automation, Zweite Beschattungsposition (sp_alt), Forum Answers 2.17.0, Forum Answers 2.18.0, c.radi (Forumsnutzer), pcsv17 (Forumsnutzer), Smons (Forumsnutzer)
 
-### Community 94 - "TestSeason"
-Cohesion: 0.32
-Nodes (3): parametrize, October to March must wrap, like the azimuth range does., TestSeason
+### Community 94 - "test_geometry_and_season.py"
+Cohesion: 0.16
+Nodes (6): parametrize, Tests for per-shutter shading geometry, season window and partial close. Forum…, October to March must wrap, like the azimuth range does., The case Linos described: one room, south and west windows., TestSeason, TestWindowsFacingDifferentWays
 
-### Community 95 - "get_next_action"
-Cohesion: 0.12
-Nodes (29): _bound(), _clamp_with_reason(), get_next_action(), get_sun_mode_trigger_details(), get_time_mode_triggers(), infer_today_sun_time(), is_weekend_schedule(), _local_sun_time() (+21 more)
+### Community 95 - "schedule_times.py"
+Cohesion: 0.11
+Nodes (29): _bound(), _clamp_with_reason(), get_next_action(), get_sun_mode_trigger_details(), infer_today_sun_time(), _local_sun_time(), _next_from_times(), parse_time() (+21 more)
 
 ### Community 96 - "insect_guard.py"
 Cohesion: 0.18
@@ -573,10 +590,6 @@ Nodes (19): drive(), _drives(), _lux(), fixture, Die Vormerkung "heute noch hoch
 ### Community 98 - "Antworten auf die offenen GitHub-Issues (Entwurf, Stand 2026-10-27)"
 Cohesion: 0.17
 Nodes (11): #11 (offen lassen, Zwischenstand), #13 (schließen), #14 (offen lassen), #15 (offen lassen, Rückfragen), #16 (offen lassen), #17 (schließen), #18 (schließen), #19 (schließen, Englisch) (+3 more)
-
-### Community 99 - "TestShadingOptOut"
-Cohesion: 0.27
-Nodes (3): Der Vertrag aus 2.8.0, jetzt eine Ebene hoeher. `_memory_copy()` schuetzt die…, TestShadingOptOut, TestTheReportDoesNotMoveWhatItMeasures
 
 ### Community 100 - "test_open_stage2.py"
 Cohesion: 0.20
@@ -606,17 +619,21 @@ Nodes (5): data(), fixture, Tests for the extra shading conditions. Forum feedba
 Cohesion: 0.40
 Nodes (6): Bedingung 'Hochfahren unterbinden' (no_up), Am Wochenende gar nicht hochfahren, Sondertage-Sensor (Workday-Sensor), Forum Answers 2.15.0, hollsten / Roland (Forumsnutzer), MartyBr (Forumsnutzer)
 
-### Community 107 - "_cfg"
-Cohesion: 0.24
-Nodes (5): _cfg(), eurofinders Werte: einschalten unter 2, ausschalten über 3., Bei einem Kontakt beschreibt der Haken das Gerät – der bleibt., TestFrostSlot, TestIceSlot
+### Community 107 - "sun_condition_invert_key"
+Cohesion: 0.12
+Nodes (14): Return the "compare downwards" option key for a slot., sun_condition_invert_key(), numeric_inverted(), Whether a slot's numeric branch compares "colder / darker than". Frost, ice and…, Ein an/aus-Helfer hat keine Schwellen – und das muss dastehen. Sonst zeigt die…, Slots a-d haben keine Vorgabe-Invertierung, sind aber seit 2.21.5 per Checkbox…, TestHelperConditionInTheReport, _cfg() (+6 more)
+
+### Community 108 - "test_emergency.py"
+Cohesion: 0.14
+Nodes (17): _active(), _data(), drives(), _evening(), _fast(), fixture, parametrize, Notfallöffnung (Christian / wildcs, GitHub #37). Ein Auslöser öffnet alle… (+9 more)
 
 ### Community 109 - "test_reference_run.py"
 Cohesion: 0.16
 Nodes (29): calls(), _fast(), _old(), _positions(), fixture, Referenzfahrt (Raffstore, Stufe 7, simon42 #172 Claus). In festem Abstand…, Hintergrund-Aufgaben werden von async_block_till_done nicht abgewartet., Kein Lauf in der ersten Nacht nach dem Einschalten. (+21 more)
 
-### Community 110 - "sun_protect_conditions_met"
-Cohesion: 0.10
-Nodes (22): elevation_in_sun_protect_range(), elevation_used(), get_azimuth_bounds(), Merge area and shutter shading geometry into one config dict. A room can have…, Whether this configuration consults the sun's height at all., True when sun elevation is within the configured protection window. Switched…, Return (min, max) azimuth for the windows of this area, in degrees., True when both elevation and compass direction call for shading. (+14 more)
+### Community 110 - "resolve_sun_geometry"
+Cohesion: 0.19
+Nodes (10): elevation_in_sun_protect_range(), get_azimuth_bounds(), Merge area and shutter shading geometry into one config dict. A room can have…, True when sun elevation is within the configured protection window. Switched…, Return (min, max) azimuth for the windows of this area, in degrees., resolve_sun_geometry(), Der Haken „Sonnenhöhe prüfen" sitzt seit 2.10.1 auch am Rollladen. Gespeichert…, Wolfs Fall: Haken am Rollladen aus, „Eigene Ausrichtung" auch. (+2 more)
 
 ### Community 111 - "test_window_parked_and_late_report.py"
 Cohesion: 0.27
@@ -638,6 +655,10 @@ Nodes (10): calls(), _drive(), fixture, My-Position bei einem Antrieb ohne Rueck
 Cohesion: 0.40
 Nodes (5): Dienste open_group / close_group, Dienst stop_group, Dienst sun_protect_group, Dienst ventilate_group, services.yaml Service Definitions
 
+### Community 116 - "test_awning_guard.py"
+Cohesion: 0.14
+Nodes (14): Merge the global protection settings with this awning's overrides. Most…, resolve_guard_config(), awning_lockout_key(), Return the lockout option key for a guard slot., Wind-, Regen- und Frostschutz der Markise. Die Schutzebene ist der Teil der…, Eine Boe ist nach zwanzig Sekunden vorbei. Die Markise trotzdem nicht., Eine Boenfront ist eine Reihe von Boen, keine einzelne., Gegenprobe zum Fehler, der beim Schreiben drinstand. Wurde die Ruhe-Uhr beim… (+6 more)
+
 ### Community 117 - "Fensterkontakt-Zustände (offen/gekippt/zu, 2- vs 3-wertig)"
 Cohesion: 0.67
 Nodes (4): Nachholfunktion (drive_after_close), Zweiter Fensterkontakt (Doppelflügel, ODER-Verknüpfung), Fensterkontakt-Zustände (offen/gekippt/zu, 2- vs 3-wertig), heinzie (Forumsnutzer)
@@ -651,56 +672,68 @@ Cohesion: 0.23
 Nodes (10): cover_calls(), _fast_startup(), _positions(), fixture, Ein Beschattungs-Merker (shaded=True) ueberlebt eine manuelle Fahrt.…, Rollladen ist von Hand voll offen (100%), der Beschattungs-Merker aus der…, Gegenprobe zum Fix: steht der Rollladen tatsaechlich noch an seiner…, _setup() (+2 more)
 
 ### Community 120 - "HomeAssistant"
-Cohesion: 0.13
-Nodes (44): ActiveConnection, async_response, _async_register_websocket(), async_setup(), _find_entry_data(), callback, HomeAssistant, Switch the panel between simple and expert mode. Deliberately not routed… (+36 more)
+Cohesion: 0.15
+Nodes (39): ActiveConnection, async_response, _async_register_panel(), _async_register_websocket(), _find_entry_data(), HomeAssistant, Store global options such as the weather entity., Switch the panel between simple and expert mode. Deliberately not routed… (+31 more)
 
 ### Community 121 - "Shutter Pilot Integration (Brand/Concept)"
 Cohesion: 0.67
 Nodes (3): Shutter Pilot Brand Icon (2x), Shutter Pilot Brand Icon (256x256 PNG), Shutter Pilot Integration (Brand/Concept)
 
 ### Community 122 - "sun_condition_keys"
-Cohesion: 0.19
-Nodes (14): Return (entity, on_above, off_below, states) option keys for a slot., sun_condition_keys(), guard_slot_danger(), Evaluate one awning protection slot. True means "do not extend". This is a…, Read one condition slot's raw comparison, or None if it cannot be judged. None…, _slot_reading(), _area(), Die drei Polaritäten der Bedingungs-Slots, an einer Stelle geprüft.… (+6 more)
+Cohesion: 0.11
+Nodes (17): Return (entity, on_above, off_below, states) option keys for a slot., sun_condition_keys(), Read one condition slot's raw comparison, or None if it cannot be judged. None…, _slot_reading(), _area(), Die drei Polaritäten der Bedingungs-Slots, an einer Stelle geprüft.…, Jeder "nicht auswertbar"-Fall gibt None zurück, nicht True oder False., Sobald etwas auszuwerten ist, kommt ein echtes True/False - kein None mehr, das… (+9 more)
 
-### Community 123 - "test_sun_bounds.py"
-Cohesion: 0.17
-Nodes (12): clamp_to_bounds(), Pull a computed moment into the configured clock window. Lets an area drive by…, _local_timezone(), datetime, fixture, Tests for the earliest/latest clock bounds in sun mode. MartyBr's case from the…, The exact setup described in the forum., A sunset that is already tomorrow in UTC still belongs to today. The scheduler… (+4 more)
+### Community 123 - "clamp_to_bounds"
+Cohesion: 0.42
+Nodes (4): clamp_to_bounds(), Pull a computed moment into the configured clock window. Lets an area drive by…, datetime, TestClampHelper
 
 ### Community 124 - "test_manual_move_clears_pending_drive.py"
 Cohesion: 0.29
 Nodes (8): cover_calls(), _fast_startup(), _positions(), fixture, Eine vorgemerkte Nachhol-Fahrt (drive_after_close_pending) darf keine spaetere…, _setup(), _shutter(), TestStalePendingDriveAfterManualMove
 
 ### Community 125 - "frost_condition_met"
-Cohesion: 0.15
-Nodes (14): frost_condition_met(), True when the area's frost condition applies. Same evaluation as the shading…, _area(), _frost_area(), Fail closed: wer nichts einstellt, merkt nichts., Umgekehrt zur Beschattung: ein toter Sensor darf nicht jede Nacht einen Spalt…, Vor der Trennung der drei Polaritaeten (siehe _slot_reading() in helpers.py)…, Ein binary_sensor, dessen 'aus' Frost bedeutet - ohne die Invertierung liest… (+6 more)
+Cohesion: 0.08
+Nodes (27): frost_condition_met(), True when the area's frost condition applies. Same evaluation as the shading…, _area(), _frost_area(), parametrize, Frostschutz – Anregung von Linos aus dem Forum. Bei erfüllter Bedingung soll…, Fail closed: wer nichts einstellt, merkt nichts., Umgekehrt zur Beschattung: ein toter Sensor darf nicht jede Nacht einen Spalt… (+19 more)
 
 ### Community 126 - "is_cover_ventilating"
 Cohesion: 0.67
 Nodes (3): is_cover_ventilating(), Any, True while automatic ventilation holds this cover.
 
 ### Community 128 - "_shutter"
-Cohesion: 0.24
-Nodes (6): parametrize, Ein „geschlossen"-Kontakt meldet `off`, wenn das Fenster offen ist., „tilted" ist kein Synonym von on/off und darf keins werden., heinzies Einstellung: Zustand „offen" = `open`, Kontakt meldet `on`., _shutter(), TestBinarySensorOpenSynonyms
+Cohesion: 0.17
+Nodes (8): parametrize, Ein „geschlossen"-Kontakt meldet `off`, wenn das Fenster offen ist., „tilted" ist kein Synonym von on/off und darf keins werden., `cover.buro`: beschattet auf 80 %, Kontakt „open" an einem binary_sensor. Beide…, heinzies Einstellung: Zustand „offen" = `open`, Kontakt meldet `on`., _shutter(), TestBinarySensorOpenSynonyms, TestHeinziesSetup
 
-### Community 129 - "test_frost_protection.py"
-Cohesion: 0.13
-Nodes (13): condition_memory(), Hysteresis memory for one area, or for one cover inside it. Two windows of the…, parametrize, Frostschutz – Anregung von Linos aus dem Forum. Bei erfüllter Bedingung soll…, Schutz schlägt Komfort, wenn beide Bedingungen zugleich gelten., Die Bereichsbedingung allein reicht nicht – der Rollladen entscheidet., 0 = zu. "Nicht ganz zu" heisst deshalb ein grösserer Wert., Beide Slots liegen im selben Bereichs-Speicher, getrennt nach Namen. (+5 more)
+### Community 129 - "make_entry"
+Cohesion: 0.15
+Nodes (12): async_enforce_guard(), Evaluate every awning and pull in the ones that must not be out., make_entry(), fixture, Der Merker gehoert an die Fahrt, nicht an die Absicht. Genau diese Verwechslung…, Sonst gilt die Markise weiter als beschattet und faehrt nie wieder., Bewusste Abweichung von der Rangfolge Haupt- > Bereichs- > Rollladenschalter.…, Entry plus Laufzeit-Dict, ohne die Integration zu starten. (+4 more)
 
-### Community 131 - "_condition_slot_met"
-Cohesion: 0.25
-Nodes (6): _condition_slot_met(), Evaluate one extra shading condition. Unreadable never blocks shading., MartyBr trug beim Azimut 40 / 130 ein und meinte den Bereich 40°–130°., TestHysteresisTheWrongWayRound, Die bestehenden Bedingungen dürfen sich nicht verändert haben., TestNormalDirectionUnchanged
+### Community 130 - "__init__.py"
+Cohesion: 0.12
+Nodes (18): cancel_all(), Drop every pending check, used when unloading the entry., async_migrate_entry(), async_setup(), async_unload_entry(), callback, Shutter Pilot - Rollladensteuerung für Home Assistant., Set up the Shutter Pilot component. (+10 more)
+
+### Community 131 - "ShutterPilotNextActionSensor"
+Cohesion: 0.21
+Nodes (4): callback, datetime, Timestamp of the next scheduled up/down movement for one area., ShutterPilotNextActionSensor
 
 ### Community 132 - "_shutter"
 Cohesion: 0.21
 Nodes (4): _shutter(), TestLockProtection, TestTilt, TestWindowState
 
 ### Community 133 - "get_window_state"
-Cohesion: 0.18
-Nodes (8): get_window_state(), Return: "closed" | "tilted" | "open" Supports both binary_sensor and sensor…, The existing single-contact behaviour must not shift at all., While tilted, many contacts also read 'open' – tilt must win., A configured but absent tilt entity must not break detection., _shutter(), TestSeparateTiltEntity, TestSingleContactUnchanged
+Cohesion: 0.17
+Nodes (9): get_window_state(), Return: "closed" | "tilted" | "open" Supports both binary_sensor and sensor…, Tests for window state detection, including a separate tilt contact. Forum…, The existing single-contact behaviour must not shift at all., While tilted, many contacts also read 'open' – tilt must win., A configured but absent tilt entity must not break detection., _shutter(), TestSeparateTiltEntity (+1 more)
 
-### Community 134 - "test_awning_excluded.py"
-Cohesion: 0.10
-Nodes (19): _awning(), cover_calls(), _fast_startup_restore(), fixture, Was eine Markise nicht mitmacht. Sie steht in derselben Liste wie die…, `close_group` an einer Markise heisst „einfahren" – ein Knopfdruck., Gegenprobe zum Filter durch den echten Scheduler. Beide Uhrzeiten liegen in der…, Der Deckel klemmt nach unten – an einer Markise die falsche Richtung. (+11 more)
+### Community 134 - "get_position_for_role"
+Cohesion: 0.08
+Nodes (24): get_position_for_role(), Return the configured cover position for open/closed/sun_protect., _awning(), cover_calls(), _fast_startup_restore(), fixture, Was eine Markise nicht mitmacht. Sie steht in derselben Liste wie die…, `close_group` an einer Markise heisst „einfahren" – ein Knopfdruck. (+16 more)
+
+### Community 135 - "guard_status"
+Cohesion: 0.17
+Nodes (9): guard_status(), is_barred(), Read the last decision without touching it. Deliberately does not evaluate:…, True while this awning must not extend., Wie `_memory_copy()` im Export: der Bericht darf nichts verschieben., TestReadOnlyStatus, resume_automation ist laut README/services.yaml/CLAUDE.md nur fuer Rollladen…, Dieselbe Anfrage ohne entity_id (ganzes Haus): der Rollladen verhaelt sich… (+1 more)
+
+### Community 136 - "switch.py"
+Cohesion: 0.15
+Nodes (8): emergency_signal(), Dispatcher signal for the entity: the state changed., emergency_active(), True while an emergency open is latched (smoke alarm, panic button). Reads the…, callback, Auto-Mode and master switches for Shutter Pilot., Notfallöffnung ausgelöst": on while the emergency open is latched. Global, one…, ShutterPilotEmergencySwitch
 
 ### Community 137 - "TestWebSocketToggle"
 Cohesion: 0.40
@@ -718,9 +751,9 @@ Nodes (3): Der Sensor „naechste Fahrt" darf nichts versprechen. Das ist die ei
 Cohesion: 0.15
 Nodes (8): close_condition_met(), True when the area's conditions for a partial evening close apply. Same…, Unlike shading conditions, an unset close condition means "no"., Zwei Bedingungen fürs abweichende Schliessen (Forum, Linos). „Der Tag war warm"…, Bestandsanlagen haben nur die erste – die muss unverändert wirken., Fail closed: ein toter Sensor darf nicht alles halb offen lassen., TestAlternativeClosePosition, TestSecondCloseCondition
 
-### Community 142 - "close_stage2.mjs"
-Cohesion: 0.17
-Nodes (9): base, form(), out, { p }, makePanel(), render(), ok(), { p, areas, shutters } (+1 more)
+### Community 142 - "render"
+Cohesion: 0.13
+Nodes (13): base, form(), out, { p }, live, out, { p }, settings() (+5 more)
 
 ### Community 143 - "drive_delay.mjs"
 Cohesion: 0.25
@@ -738,9 +771,13 @@ Nodes (5): aw, d, names, p, rows
 Cohesion: 0.40
 Nodes (4): h, p, render(), flat()
 
-### Community 147 - "_Connection"
-Cohesion: 0.29
-Nodes (3): _Connection, Nimmt entgegen, was der Befehl zurueckmeldet. `user` braucht es, weil beide…, _User
+### Community 147 - "opening_follows_soon"
+Cohesion: 0.15
+Nodes (13): cancel_all_window_close(), cancel_window_close(), cancel_window_open(), _keep_open_minutes(), opening_follows_soon(), Any, ConfigEntry, HomeAssistant (+5 more)
+
+### Community 149 - ".make_guard_entry"
+Cohesion: 0.24
+Nodes (4): `_guard_rows()` beschriftete die Schwellen bisher immer als "nicht invertiert"…, Derselbe Fehler wie beim Wind (Faktor 3,6 daneben), nur an zwei weiteren…, TestGuardTableRespectsInversion, TestRainAndIceUnitPlausibility
 
 ### Community 150 - "resolve_shade_position"
 Cohesion: 0.09
@@ -758,9 +795,9 @@ Nodes (8): _canonical_state(), _normalize_state(), Any, State of one window cont
 Cohesion: 0.29
 Nodes (4): calls, p, without, withTilt
 
-### Community 154 - "no_up_condition_blocks"
-Cohesion: 0.36
-Nodes (5): no_up_condition_blocks(), True while a configured condition forbids the automated opening. "Whatever my…, Linos: eine Bedingung, die das morgendliche Oeffnen blockiert., Die eine Richtung, in der ein Fehler nicht wehtun darf. Andersherum bliebe…, TestNoUpCondition
+### Community 154 - "TestNoUpCondition"
+Cohesion: 0.39
+Nodes (3): Linos: eine Bedingung, die das morgendliche Oeffnen blockiert., Die eine Richtung, in der ein Fehler nicht wehtun darf. Andersherum bliebe…, TestNoUpCondition
 
 ### Community 155 - "slider_fallback.mjs"
 Cohesion: 0.29
@@ -779,40 +816,84 @@ Cohesion: 0.40
 Nodes (4): _positions(), Der wichtigste Fall: Von Hand muss er weiter fahren., Geplante Fahrt: der abgeschaltete bleibt stehen, der andere fährt., TestDrivePaths
 
 ### Community 159 - "_ws_delete_shutter"
-Cohesion: 0.11
-Nodes (26): _area_registry_uids(), async_migrate_entry(), async_unload_entry(), _drop_registry_entries(), ConfigEntry, Delete a shutter by index., Migrate an old config entry. Only version 1 exists so far., Unload a config entry. (+18 more)
+Cohesion: 0.10
+Nodes (25): _area_registry_uids(), _drop_registry_entries(), ConfigEntry, Delete a shutter by index., Remove our own entities from the registry after a delete. Home Assistant keeps…, Every entity one area owns. Keep in step with switch/sensor/binary_sensor., Every entity one shutter or awning owns., Delete an area by id. (+17 more)
+
+### Community 160 - "async_setup_entry"
+Cohesion: 0.20
+Nodes (9): ButtonEntity, async_setup_entry(), AddEntitiesCallback, ConfigEntry, HomeAssistant, Button to acknowledge the emergency open., Set up the Shutter Pilot buttons for a config entry., Acknowledges only, for a dashboard where a toggle is one tap too many. The… (+1 more)
 
 ### Community 161 - "privacy2.mjs"
 Cohesion: 0.29
 Nodes (4): base, form(), out, { p }
 
-### Community 165 - "set_cover_position"
-Cohesion: 0.07
-Nodes (48): async_frost_hold(), async_frost_release(), async_retract_awning(), async_retract_storm(), describe_reasons(), _drop_frost_marker(), extends_upward(), _forget_stale_window_state() (+40 more)
+### Community 162 - "get_elevation_bounds"
+Cohesion: 0.23
+Nodes (6): get_elevation_bounds(), Return (min, max) elevation for sun protection range., Ticken ohne eigene Werte kippte den Bereich auf die Vorgabe (1°–4°)., TestGeometryOverrideKeepsAreaBounds, Tests for elevation + azimuth based sun protection., TestElevationBounds
+
+### Community 163 - "async_setup_entry"
+Cohesion: 0.24
+Nodes (7): async_setup_entry(), _kind_label(), AddEntitiesCallback, ConfigEntry, HomeAssistant, The German word this switch is named after., Set up Shutter Pilot switches for a config entry.
+
+### Community 164 - "_three_state"
+Cohesion: 0.21
+Nodes (7): bjoergs Aufbau: ein Griff mit open / tilted / closed., bjoergs Fall: 30 % muessen 30 % bleiben., Die Gegenrichtung – dafuer ist der Aussperrschutz da., Wer die Kipp-Position hoeher legt, merkt von der Aenderung nichts., TestTiltedWindow, TestWithoutLockProtection, _three_state()
+
+### Community 165 - "awning_guard.py"
+Cohesion: 0.05
+Nodes (65): async_frost_hold(), async_retract_awning(), async_retract_storm(), clamp_to_rest(), describe_reasons(), _drop_frost_marker(), extends_upward(), _forget_stale_window_state() (+57 more)
+
+### Community 167 - "TestElevationCanBeSwitchedOff"
+Cohesion: 0.22
+Nodes (5): Beschattung allein nach Helligkeitssensor (Forum, charly166). Wer an jedem…, Ohne Sonnenhöhe gibt es nichts zu prüfen – also auch nichts zu sperren., Bestandsanlagen kennen den Schlüssel nicht – die prüfen weiter., Nur die Höhe faellt weg, die Fensterrichtung bleibt in Kraft., TestElevationCanBeSwitchedOff
+
+### Community 168 - "TestDriveCommandNote"
+Cohesion: 0.39
+Nodes (3): Wolfs Fall: Nachführung 50–100 % an einem Antrieb ohne Zwischenstopp., bjoerg: „an der Fahrtrichtung ändert es nichts". Aus den Positionen allein…, TestDriveCommandNote
+
+### Community 169 - "test_switch_restore.py"
+Cohesion: 0.33
+Nodes (5): SimpleNamespace, parametrize, Der Hauptschalter muss nach einer Neuinstallation eingeschaltet starten., _state(), test_restored_is_on()
+
+### Community 170 - "TestReloadIsNotAFinding"
+Cohesion: 0.33
+Nodes (3): Jedes Speichern im Panel laedt neu und leert die Merker. Wer danach exportiert…, Bestandsinstallation, die den Schluessel noch nicht kennt., TestReloadIsNotAFinding
+
+### Community 172 - "async_setup_emergency_services"
+Cohesion: 0.40
+Nodes (5): async_setup_emergency_services(), async_unload_emergency(), callback, Stop listening and cancel the running check. Used when unloading., Register emergency_open and emergency_reset (idempotent).
+
+### Community 173 - "_condition_met"
+Cohesion: 0.40
+Nodes (5): _condition_met(), Any, HomeAssistant, The optional condition entity says "on". Unset = no condition. Fail closed: a…, _stage_time()
+
+### Community 175 - "_local_timezone"
+Cohesion: 0.67
+Nodes (3): _local_timezone(), fixture, Run these tests in Berlin. The default test timezone is US/Pacific, but…
 
 ## Ambiguous Edges - Review These
 - `Bereich / Area` → `Panel: Rollläden (Shutters) Tab`  [AMBIGUOUS]
   docs/screenshots/shutters.png · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **222 isolated node(s):** `LIT_HOSTS`, `LitElement`, `MODE_ICONS`, `WIN_OPEN_OPTS`, `WIN_TILT_OPTS` (+217 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1363 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **226 isolated node(s):** `LIT_HOSTS`, `LitElement`, `MODE_ICONS`, `WIN_OPEN_OPTS`, `WIN_TILT_OPTS` (+221 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1421 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Bereich / Area` and `Panel: Rollläden (Shutters) Tab`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
+- **Why does `async_build_export()` connect `async_build_export` to `__init__.py`, `get_position_for_role`, `test_raffstore_storm_and_lock.py`, `const.py`, `test_hand_lift_new_episode.py`, `.make_guard_entry`, `resolve_shade_position`, `test_shade_hours.py`, `get_position_store`, `._note`, `awning_guard.py`, `test_forum_findings.py`, `manual_position_is_a_close`, `TestDriveCommandNote`, `TestReloadIsNotAFinding`, `TestDuskRow`, `TestDriveVerdictInExport`, `test_keep_position_and_tilt.py`, `_setup`, `test_forum_2_17.py`, `test_duplicate_cover.py`, `test_export_notes.py`, `setup_elevation_listener`, `_setup`, `test_frost_lock.py`, `TestAwningReport`, `helpers.py`, `sun_condition_invert_key`, `HomeAssistant`, `sun_condition_keys`?**
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Why does `Bereiche Tab Screenshot` connect `Bereichs-Karte (Area Card)` to `shutter-pilot-panel.js`?**
-  _High betweenness centrality (0.123) - this node is a cross-community bridge._
-- **Why does `ShutterPilotPanel` connect `ShutterPilotPanel` to `shutter-pilot-panel.js`, `._renderWinStateHint`, `._entityField`, `._renderSettings`, `._renderPanel`, `._load`, `.t`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
-- **Why does `sun_condition_keys()` connect `sun_condition_keys` to `evaluate_guard`, `test_frost_protection.py`, `__init__.py`, `_condition_slot_met`, `TestGuardGateAppliesByHasGuardNotByAwning`, `test_raffstore_storm_and_lock.py`, `test_ventilation.py`, `const.py`, `close_condition_met`, `TestTheExportExplainsAQuietWindow`, `test_awning_dusk.py`, `resolve_shade_position`, `test_awning_shading.py`, `test_sun_protect_areas.py`, `test_resume_automation.py`, `test_forum_2_21_3.py`, `resolve_shading_config`, `set_cover_position`, `TestDriveVerdictInExport`, `test_minute_tick_order_independence.py`, `test_forum_2_17.py`, `test_export_notes.py`, `sun_condition_invert_key`, `test_forum_2_15.py`, `export.py`, `test_frost_lock.py`, `async_build_export`, `._setup`, `resolve_open_role`, `helpers.py`, `TestShadingOptOut`, `test_sun_conditions.py`, `_cfg`, `sun_protect_conditions_met`, `frost_condition_met`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+- **Why does `ShutterPilotPanel` connect `ShutterPilotPanel` to `shutter-pilot-panel.js`, `._renderCondDetail`, `._renderWinStateHint`, `._entityField`, `._renderSettings`, `._renderPanel`, `.t`, `._renderShutterForm`?**
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **What connects `LIT_HOSTS`, `LitElement`, `MODE_ICONS` to the rest of the system?**
-  _222 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _226 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `evaluate_guard` be split into smaller, more focused modules?**
-  _Cohesion score 0.05416666666666667 - nodes in this community are weakly interconnected._
-- **Should `HomeAssistant` be split into smaller, more focused modules?**
-  _Cohesion score 0.05714285714285714 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10042283298097252 - nodes in this community are weakly interconnected._
+- **Should `emergency.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.11591836734693878 - nodes in this community are weakly interconnected._

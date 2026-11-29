@@ -42,6 +42,7 @@ custom_components/shutter_pilot/
   insect_guard.py    Insektenschutz: einmal am Tag kurz ganz hoch und zurück
   schedule_times.py  Zeitmathematik: Wochenende, Jitter, Zeitklammern
   window_trigger.py  Reaktion auf Fensterkontakte
+  emergency.py       Notfallöffnung: Auslöser, gespeicherter Latch, Quittieren
   window_helper.py   Fensterzustand und Aussperrschutz
   cover_tracker.py   Positionen mitschreiben, nach Neustart wiederherstellen
   cover_verify.py    Fahrtkontrolle: erreicht der Rollladen die Position?
@@ -50,10 +51,10 @@ custom_components/shutter_pilot/
   reference_run.py   Referenzfahrt für Raffstores (auf, zu, zurück)
   weather_data.py    Tagesvorhersage über weather.get_forecasts
   group_actions.py   Folgeaktion Licht je Bereich
-  switch/sensor/binary_sensor.py   Entitäten
+  switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1189 Tests)
+tests/               pytest-Suite (1226 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -116,6 +117,11 @@ angelernte **„My"-Position** (`my_position_entity` + `my_position_pct`, RTS ü
 Overkiz als `button.*`). `my_position_target()` greift im Rückfallzweig
 von `_send_position()` und, seit 2.27.1, auch bei `blind_drive` an einem
 Antrieb, der Positionen kann; sonst ist die Zahl die genauere Anweisung.
+
+Seit 2.45.0 außerdem `window_open_delay` (warten, bevor auf „offen/gekippt“
+reagiert wird) und die **Notfallöffnung**: ein Latch, der Rollläden öffnet und ihre
+Automatik hält. Ein neuer Fahrweg, den ein Mensch ausdrücklich verlangt, braucht
+`by_hand=True`, sonst lehnt ihn `set_cover_position()` während des Notfalls ab.
 
 ### Beschattung
 
@@ -232,13 +238,15 @@ Wiederholungen.
 | --- | --- |
 | Schalter | `switch.shutter_pilot_system` (Hauptschalter), je Bereich und je Rollladen ein Auto-Schalter, je Bereich mit Beschattung ein Sonnenschutz-Schalter |
 | Sensor | je Bereich „nächste Fahrt"; **einer fürs ganze Haus** (`shutter_pilot_status`: offen/geschlossen/teilweise, dazu Zahlen je Gruppe und die beschatteten Bereiche); Vorhersage Höchst-/Tiefsttemperatur und Wetterlage nur, wenn eine Wetter-Entität hinterlegt ist |
+| Notfall | `switch.shutter_pilot_notfalloffnung_ausgelost`, `button.shutter_pilot_notfalloffnung_quittieren` |
 | Binärsensor | je Bereich „Sonnenschutz aktiv"; je Markise „Sperre" mit Grund und Restzeit |
 
 Dienste: `open_group`, `close_group`, `sun_protect_group`, `ventilate_group`,
-`stop_group`, `retract_awnings`, `resume_automation`. **Bereich überall
+`stop_group`, `retract_awnings`, `resume_automation`, `emergency_open`,
+`emergency_reset` (`force`). **Bereich überall
 optional** – ohne ihn gelten sie fürs ganze Haus.
 Events: `shutter_pilot_cover_moved`, `shutter_pilot_cover_failed`,
-`shutter_pilot_awning_retracted`.
+`shutter_pilot_awning_retracted`, `shutter_pilot_emergency`.
 
 ### Panel
 
@@ -274,7 +282,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.44.0: je 599 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.45.0: je 620 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -284,6 +292,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 | `shutter_pilot/get_status` | alle (lesend) |
 | `save_area`, `delete_area`, `save_shutter`, `delete_shutter` | **Admin** |
 | `save_settings`, `set_master_enabled`, `set_auto_mode`, `set_shutter_automation`, `set_sun_protect` | **Admin** |
+| `emergency_open`, `emergency_reset` | **Admin** |
 | `set_ui_mode` (Ansicht, ohne Neuladen), `quick_setup` (Bereich + Rollläden in einem Zug) | **Admin** |
 
 Alle ändernden Befehle tragen `@websocket_api.require_admin` (außen, darunter
@@ -304,7 +313,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1189 Tests, ~55 s
+.venv/bin/pytest            # 1226 Tests, ~60 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -333,12 +342,26 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.44.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.45.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-11-29 – 2.45.0: Fenster-Öffnungsverzögerung und Notfallöffnung (wildcs, GitHub #37)
+
+Beitrag von Christian (wildcs), mit seinen Commits übernommen. `window_open_delay` (0–60 s,
+Vorgabe 0) in `window_trigger.py`. `emergency.py`: Latch per `Store`, Auslöser
+`emergency_entities`, `emergency_auto_reset`, `emergency_resume_after_reset`, je Rollladen
+`emergency_ignore`; nur Rollläden; fährt `urgent`, auch bei Automatik aus/Sperre; Sperre über
+`shutter_held()` und ein zweites Netz in `set_cover_position()`. **Beim Übernehmen korrigiert:**
+`button.py` war eine Kopie von `const.py` (kein Button); Gruppendienste prallten am Netz ab
+(neu `by_hand=True`, `source` bleibt); `resume_automation` und Frost-Halten überspringen
+Gehaltene; fremde Änderung an der Panel-Registrierung zurückgenommen; Schieber 30 → 60 s;
+Entity-ID im deutschen README. **Verifiziert:** `tests/test_window_open_delay.py`,
+`tests/test_emergency.py` (18), `tests/panel/emergency.mjs`, Gegenproben je ≥1 Test. Nicht im
+Browser, nicht im echten HA geprüft.
 
 ### 2026-11-29 – 2.44.0: Insektenschutz-Bedingung umkehrbar (Claus #276)
 
@@ -392,29 +415,6 @@ Schlüssel in `AWNING_/WINDOW_UNUSED_KEYS`. **Verifiziert:** `pytest` 1162 grün
 Scheduler-Zeile je ≥1 Test; altes Panel → 10 FAIL. **Nicht abgedeckt:** Frostende tagsüber
 holt die volle Öffnung nicht nach; Dienste/Knöpfe (von Hand) fahren weiter ganz auf. Nicht im
 Browser, nicht im echten HA geprüft.
-
-### 2026-11-26 – 2.41.0: Zweite Schließstufe (Claus, simon42 #267)
-
-Claus' Wunsch 2 aus #267: Abendfahrt Höhe 0 / Lamellen 80, bei völliger Dunkelheit (5 min unter
-1 lx) Lamellen 60 – bisher per Zusatz-Automation, die als Handverstellung galt. Neu
-`close_stage2.py` (Minuten-Callback `close_stage2`), Rolle `ROLE_CLOSED_STAGE2` mit
-`position_closed_stage2` (Rückfall 0), `tilt_closed_stage2` (0), `keep_*`. Auslöser, alle
-gesetzten müssen gelten: `close_stage2_lux_entity` + `close_stage2_lux` (≤, Vorgabe 2) +
-`close_stage2_minutes` (Vorgabe 5), `close_stage2_time` („frühestens ab", Achse ab Mittag –
-00:30 liegt nach 23:00), `close_stage2_entity`. Keiner gesetzt → kein Callback. Bedingungen:
-in `covers_driven_down` **und** auf `position_closed` (±8; lauer Abend/Frost/Aussperrschutz
-bleiben), keine Handfahrt seit dem ersten Sehen als geschlossen (`_close2_closed_since`,
-monotonic gegen `_hand_moved_at`), `automation_allowed`, kein Sichtschutz, Fenster zu. Dunkelzeit
-wird unabhängig von der Abendfahrt gemessen (schon dunkel → direkt danach). Einmal je Nacht
-(`_close2_done`), gelöscht, sobald der Rollladen nicht mehr in `covers_driven_down` steht.
-Fail closed bei totem Lux-Sensor oder Bedingung. Panel: nach der Öffnungsstufe, `_adv`, Warnung
-`f_close2_no_trigger`, Dauer-Schieber zeigt leer 5; 9 Schlüssel ×11 (je 584); Schlüssel in
-`AWNING_/WINDOW_UNUSED_KEYS` (Python und Panel). **Verifiziert:** `pytest` 1134 grün
-(`tests/test_close_stage2.py` 22, `tests/panel/close_stage2.mjs`); Gegenproben: Handfahrt-,
-Positions-, Dunkeldauer-, Sichtschutz-Prüfung je einzeln entfernt → je ≥1 Test fällt; altes Panel
-→ 9 FAIL. **Nicht abgedeckt:** Fensterkontakt/Sichtschutz, die *nach* Stufe 2 auf die normale
-Schließposition zurückstellen, holen Stufe 2 in derselben Nacht nicht nach. Nicht im Browser,
-nicht im echten HA geprüft. Wespenschutz (Wunsch 3) offen.
 
 ## graphify
 

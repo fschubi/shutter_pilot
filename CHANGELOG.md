@@ -4,6 +4,25 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.45.0]
+
+### Neu
+- **Verzögerung beim Öffnen des Fensters** (Christian, wildcs, GitHub #37). Manche
+  Fenstersensoren melden „gekippt“ und „offen“ nacheinander; der Rollladen fuhr dann zweimal.
+  `window_open_delay` (0–60 s, Vorgabe 0 = wie bisher) wartet ab der ersten Meldung, liest den
+  Kontakt neu und fährt einmal. Nur „geschlossen“ bricht die Wartezeit ab.
+- **Notfallöffnung** (Christian, wildcs, GitHub #37). Meldet ein Auslöser wie ein Rauchmelder,
+  fahren alle Rollläden ganz auf und ihre Automatik hält an, bis quittiert wird – auch bei
+  ausgeschalteter Automatik oder gesperrtem Rollladen. Von Hand und über die Gruppendienste
+  bleibt alles möglich; Markisen und Dachfenster nehmen nicht teil. Quittieren per Schalter,
+  Button, Panel, Dienst oder optional automatisch. Einzelne Rollläden lassen sich ausnehmen.
+  Ohne eingetragenen Auslöser ändert sich nichts. Kein Ersatz für eine zertifizierte
+  Brandschutzlösung.
+
+### Geändert
+- Der Abschnitt „Frostsperre“ am Rollladen heißt jetzt „Verriegelungen“ und enthält auch
+  „Notfallöffnung ignorieren“.
+
 ## [2.44.0]
 
 ### Neu

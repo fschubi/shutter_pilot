@@ -47,6 +47,7 @@ from .helpers import (
     has_guard,
     forget_shading_for_cover,
     clear_manual_override_for_covers,
+    emergency_held,
     get_position_for_role,
     is_cover_sun_protected,
     note_privacy_superseded,
@@ -176,6 +177,7 @@ async def _drive_group(
                 direction,
                 tilt_position=tilt,
                 area_id=area_id,
+                by_hand=True,
             )
             driven += 1
             # Eine Fahrt ueber den Dienst ist eine neuere Entscheidung als die
@@ -439,7 +441,9 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
         }
         for shutter in targets:
             cover = str(shutter.get(CONF_COVER_ENTITY_ID) or "").strip()
-            if is_cover_sun_protected(data, cover):
+            if is_cover_sun_protected(data, cover) or emergency_held(
+                hass, entry, shutter
+            ):
                 continue
             role = scheduled_role_now(
                 hass,

@@ -88,6 +88,7 @@ from .helpers import (
     note_privacy_superseded,
     privacy_active,
     storm_barred,
+    emergency_held,
     positions_differ_significantly,
     resolve_close_role,
     role_position,
@@ -479,6 +480,8 @@ async def async_frost_hold(
         and not is_window_open_or_tilted(hass, shutter)
         and not privacy_active(hass, shutter)
         and not storm_barred(hass, entry, shutter)
+        # Sonst lehnte set_cover_position() die Fahrt jede Minute erneut ab.
+        and not emergency_held(hass, entry, shutter)
     )
     if drive_allowed and (position is not None or tilt is not None):
         ok = await set_cover_position(

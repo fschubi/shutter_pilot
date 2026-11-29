@@ -302,6 +302,13 @@ def test_second_privacy_stage_form() -> None:
     assert "FAIL" not in result.stdout
 
 
+def test_emergency_open_panel() -> None:
+    """Notfallöffnung (GitHub #37)."""
+    result = _run("emergency.mjs")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "FAIL" not in result.stdout
+
+
 def test_panel_slider_fallbacks_match_the_backend() -> None:
     """Der Spiegel im Panel darf nicht von helpers.py wegdriften."""
     import json

@@ -7,7 +7,8 @@ from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
@@ -27,7 +28,13 @@ from .const import (
     KIND_AWNING,
     KIND_WINDOW,
 )
-from .helpers import device_kind
+from .emergency import (
+    async_reset_emergency,
+    async_trigger_emergency,
+    emergency_signal,
+    emergency_status,
+)
+from .helpers import device_kind, emergency_active
 
 # Zustände, die keine Nutzerentscheidung sind: Die Entität war beim letzten
 # Beenden noch nicht bereit oder der Wert stammt aus einer früheren
@@ -67,6 +74,7 @@ async def async_setup_entry(
     """Set up Shutter Pilot switches for a config entry."""
     entities: list[SwitchEntity] = [
         ShutterPilotMasterSwitch(hass=hass, entry=entry),
+        ShutterPilotEmergencySwitch(hass=hass, entry=entry),
     ]
 
     areas = entry.options.get(CONF_AREAS, [])
@@ -199,6 +207,64 @@ class ShutterPilotMasterSwitch(RestoreEntity, SwitchEntity):
         )
         data["master_enabled"] = self._attr_is_on
         self.async_write_ha_state()
+
+
+class ShutterPilotEmergencySwitch(SwitchEntity):
+    """"Notfallöffnung ausgelöst": on while the emergency open is latched.
+
+    Global, one per installation. Turning it off acknowledges (also from a
+    dashboard), turning it on is the panic button. The button entity next to
+    it only acknowledges, for a dashboard where a toggle is one tap too many. Not a
+    RestoreEntity on purpose: the latch is read from the emergency store, and
+    a restored "on" from the state machine would be a second, older opinion.
+    """
+
+    _attr_has_entity_name = False
+    _attr_icon = "mdi:alarm-light"
+    _attr_should_poll = False
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        self._hass = hass
+        self._entry = entry
+        self._attr_name = "Shutter Pilot Notfallöffnung ausgelöst"
+        self._attr_unique_id = f"{entry.entry_id}_emergency"
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            async_dispatcher_connect(
+                self._hass, emergency_signal(self._entry.entry_id), self._refresh
+            )
+        )
+        self.async_write_ha_state()
+
+    @callback
+    def _refresh(self) -> None:
+        self.async_write_ha_state()
+
+    @property
+    def is_on(self) -> bool:
+        return emergency_active(self._hass, self._entry)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        status = emergency_status(self._hass, self._entry)
+        return {
+            ATTR_ENTRY_ID: self._entry.entry_id,
+            "since": status["since"],
+            "triggered_by": status["sources"],
+            "triggers": status["triggers"],
+            "triggers_active": status["triggers_active"],
+        }
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await async_trigger_emergency(
+            self._hass, self._entry, source="switch", reason="switch", force_drive=True
+        )
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        # Raises while a trigger still reports; the service has a force flag.
+        await async_reset_emergency(self._hass, self._entry)
 
 
 class ShutterPilotAutoModeSwitch(RestoreEntity, SwitchEntity):

@@ -37,6 +37,7 @@ Shutter Pilot ist eine Home Assistant Custom Integration, die Rollläden, Jalous
 - **Wettervorhersage** – eigene Sensoren für Tageshöchst-, Tiefsttemperatur und Wetterlage aus deiner `weather.*`-Entität, direkt als Bedingung nutzbar
 - **Teilweise schließen, Frostschutz und automatisches Lüften** – jeweils mit eigener Bedingung je Bereich
 - **Frostsperre** – bei Frost keine automatische Fahrt, optional Frostposition und Nachholen danach, mit einem zentralen Temperatursensor
+- **Notfallöffnung** – ein Rauchmelder (oder ein anderer Auslöser) öffnet alle Rollläden und hält die Automatik an, bis von Hand oder automatisch quittiert wird
 - **Handfahrten werden respektiert** – drei Modi, wie lange eine von Hand gesetzte Position die Automatik fernhält
 - **Fahrtkontrolle** – prüft nach jeder automatischen Fahrt, ob die Position erreicht wurde, und wiederholt sonst den Befehl
 - **Positionen überstehen den Neustart** – beim Start korrigiert, wenn die Cover-Integration falsch wiederhergestellt hat
@@ -194,6 +195,8 @@ Wetterlage von heute.
 | `shutter_pilot.sun_protect_group` | Alle Rollläden eines Bereichs in Sonnenschutz-Position fahren |
 | `shutter_pilot.ventilate_group` | Alle Rollläden eines Bereichs in die Lüftungsposition fahren |
 | `shutter_pilot.retract_awnings` | Alle Markisen sofort einfahren – ohne Staffelung, für eine angekündigte Sturmwarnung |
+| `shutter_pilot.emergency_open` | Die [Notfallöffnung](#notfallöffnung) von Hand auslösen |
+| `shutter_pilot.emergency_reset` | Die Notfallöffnung quittieren. Wird abgelehnt, solange ein Auslöser noch meldet, außer mit `force: true` |
 | `shutter_pilot.resume_automation` | Rollläden an die Automatik zurückgeben, nachdem sie von aussen gefahren wurden. Löscht die manuelle Übersteuerung und fährt sofort auf die Position, die gerade gilt. Mit `area_id` sind alle Rollläden gemeint, die der Bereich in *irgendeiner* Richtung fährt |
 
 `area_id` (z. B. `living`, `schlafzimmer`) ist bei **allen** Diensten **optional**:
@@ -215,6 +218,8 @@ Zusätzlich zum Panel legt Shutter Pilot Entitäten an, die du auf normalen Dash
 | `sensor.shutter_pilot_<bereich>_nächste_fahrt` | Zeitstempel der nächsten geplanten Fahrt, Attribut `direction` = `up`/`down` |
 | `binary_sensor.shutter_pilot_<bereich>_sonnenschutz` | `on`, solange die Beschattung aktiv ist |
 | `sensor.shutter_pilot_status` | Das Haus auf einen Blick: Zustand `open` / `closed` / `partial`, Attribute `open`, `closed`, `partial`, `awnings_extended`, `awnings_retracted`, `windows_open`, `windows_closed`, `shading_active`, `shading_areas`, `shading_covers`. Markisen und Dachfenster zählen getrennt – eine eingefahrene Markise ist in Ruhe, nicht „das Haus ist zu", und ein gekipptes Dachfenster macht das Haus nicht offen |
+| `switch.shutter_pilot_notfalloffnung_ausgelost` | **Notfallöffnung ausgelöst** – `on`, solange sie steht. Ausschalten quittiert, Einschalten löst aus. Attribute: `since`, `triggered_by`, `triggers`, `triggers_active` |
+| `button.shutter_pilot_notfalloffnung_quittieren` | Quittiert die Notfallöffnung – für ein Dashboard, auf dem ein Schalter einen Tipp zu nah am Auslösen ist |
 | `switch.shutter_pilot_markise_<name>` | Automatik pro Markise (der Wind- und Regenschutz gilt trotzdem) |
 | `switch.shutter_pilot_dachfenster_<name>` | Automatik pro Dachfenster (der Regen-, Wind- und Frostschutz gilt trotzdem) |
 | `binary_sensor.shutter_pilot_<name>_sperre` | `on`, solange die Markise nicht ausfahren bzw. das Dachfenster nicht öffnen darf. Attribute: `reasons`, `release_in_seconds` |
@@ -289,6 +294,8 @@ automation:
 ```
 
 Enthaltene Felder: `entity_id`, `position`, `tilt_position`, `reason`, `area_id`, `source`.
+
+Die [Notfallöffnung](#notfallöffnung) löst ein eigenes Event aus, `shutter_pilot_emergency`: beim Beginn, beim Ende und wenn Rollläden nicht aufgefahren sind (Felder `active`, `since`, `sources`, `failed_covers`).
 
 ## Fehlersuche
 
@@ -914,7 +921,7 @@ Zwei getrennte Funktionen, die sich nicht gegenseitig brauchen:
 
 | | Frostschutz beim Schließen | Frostsperre |
 | --- | --- | --- |
-| Wo eingestellt | Bedingung im **Bereich**, Frostschutz-Position am Rollladen unter *Positionen* | Sensor unter **Einstellungen**, Haken am Rollladen unter *Frostsperre* |
+| Wo eingestellt | Bedingung im **Bereich**, Frostschutz-Position am Rollladen unter *Positionen* | Sensor unter **Einstellungen**, Haken am Rollladen unter *Verriegelungen* |
 | Was passiert | Abends schließt der Rollladen nur bis zur Frostschutz-Position, morgens öffnet er optional nur bis zu einer eigenen, sonst fährt alles wie geplant | Der Rollladen fährt gar nicht mehr automatisch, optional einmal auf eine Position |
 | Wofür | Lamellen sollen nicht am Rahmen festfrieren | Eis oder Schnee: der Antrieb soll gar nicht laufen |
 
@@ -943,6 +950,31 @@ Der Frostschutz oben kürzt nur die Abendfahrt. Wer bei Frost **gar nicht fahren
 Solange gesperrt ist, fährt der Rollladen **keine automatische Fahrt**: weder Zeitplan noch Beschattung, Lüften, Fensterkontakt, Sichtschutz, zweite Öffnungs- oder Schließstufe, Insektenschutz oder Referenzfahrt. Einzige Ausnahme ist die Position bei Frost, die beim Einsetzen des Frosts einmal angefahren wird. **Von Hand** (Dashboard-Knöpfe, Dienste, am Antrieb) geht immer alles.
 
 Mit **Nach dem Frost nachholen** (Vorgabe an) fährt der Rollladen nach der Freigabe dorthin, wo der Zeitplan ihn jetzt haben will, etwa morgens offen. Wurde er in der Zwischenzeit von Hand gefahren, bleibt er stehen; bei offenem Fenster oder ausgeschalteter Automatik wird ebenfalls nichts nachgeholt. Die Frostposition wird nicht auf ein offenes Fenster gefahren, nicht über den Sichtschutz und nicht gegen den Windschutz; die Sperre gilt trotzdem. Die Frostfahrt selbst respektiert den Hauptschalter und die Automatik-Schalter: ist die Automatik aus, hält die Sperre nur still und fährt nicht. Die Sperre übersteht einen Neustart und ein Neuladen der Integration, es wird also nichts doppelt gefahren. Fällt der Sensor mitten im Frost aus, beendet das eine laufende Sperre nicht.
+
+## Notfallöffnung
+
+Ein Rauchmelder schlägt an, und die Rollläden müssen offen sein – egal, was Zeitplan, Beschattung oder Fensterkontakt sagen. Die Notfallöffnung fährt sie auf und verhindert, dass die Automatik sie wieder zufährt.
+
+**Was passiert.** Sobald eine der Auslöser-Entitäten `on` meldet, fahren alle Rollläden sofort ganz auf – auch ein von Hand zugefahrener –, die Lamellen stehen auf ihrem offenen Winkel. „Ganz auf“ ist das offene Ende der eigenen Skala des Rollladens (100 %, bzw. 0 %, wo *offen* kleiner als *geschlossen* eingestellt ist), nicht seine eingestellte Öffnungsposition, die ein bewusster Wert wie 80 % sein kann. Solange die Notfallöffnung ansteht, machen die Rollläden **keine automatische Fahrt**: kein Zeitplan, keine Beschattung, keine Helligkeit, kein Lüften, kein Fensterkontakt, kein Sichtschutz, keine zweite Stufe, kein Insektenschutz, keine Referenzfahrt und keine Wiederholung der Fahrtkontrolle. Fahrten **von Hand** (Dashboard, Gruppendienste wie `close_group`, am Motor) funktionieren weiter und werden nicht rückgängig gemacht; `resume_automation` und `reference_run` lassen die angehaltenen Rollläden aus. Markisen und Dachfenster nehmen nicht teil: Eine Markise soll im Brandfall nicht ausfahren, und ein Dachfenster ruht geschlossen.
+
+**Einrichtung.** Unter **Einstellungen → Notfallöffnung** eine oder mehrere Auslöser-Entitäten wählen (`binary_sensor`, `input_boolean` oder `switch`). Als ausgelöst gilt eine Entität, wenn sie `on` meldet; ein Melder, der `unavailable` oder `unknown` ist, löst nichts aus. *Notfallöffnung jetzt testen* an derselben Stelle öffnet wirklich alles – danach quittieren.
+
+**Quittieren.** Die Notfallöffnung ist gespeichert: Sie bleibt bestehen, wenn der Melder wieder rückgesetzt ist, und überlebt einen Neustart und ein Neuladen der Integration. Sie endet erst mit dem Quittieren:
+
+- **Von Hand**, immer möglich: den Schalter `switch.shutter_pilot_notfalloffnung_ausgelost` (*Notfallöffnung ausgelöst*) ausschalten, den Button `button.shutter_pilot_notfalloffnung_quittieren` drücken, im roten Banner des Panels *Quittieren* nehmen oder den Dienst `shutter_pilot.emergency_reset` aufrufen. Schalter und Button sind global und können auf jedes Dashboard. Solange ein Melder noch meldet, wird das Quittieren abgelehnt – das Panel fragt vorher nach, der Dienst kennt `force: true`.
+- **Automatisch**, mit dem Haken **Automatisch quittieren** in den Einstellungen (Vorgabe aus): sobald alle Auslöser wieder „aus“ melden. Ein ausgefallener Melder zählt nicht als zurückgesetzt. Das gilt nur, wenn Melder die Notfallöffnung ausgelöst haben – eine von Hand gestartete (Dienst, Schalter, Panel) wird auch von Hand quittiert.
+
+Ohne diese Option beendet nichts die Notfallöffnung von selbst: Die Rollläden bleiben offen und die Automatik bleibt angehalten, bis jemand quittiert.
+
+Nach dem Quittieren wird nichts nachgeholt; es gilt die nächste planmäßige Fahrt. Mit dem Haken **Nach dem Quittieren Automatik wieder übernehmen** fahren die Rollläden stattdessen sofort dorthin, wo die Automatik sie jetzt haben will – dasselbe wie `shutter_pilot.resume_automation`.
+
+**Von Hand auslösen.** Mit `shutter_pilot.emergency_open`, durch Einschalten des Schalters oder mit *Notfallöffnung jetzt testen* im Panel. Ein erneuter Aufruf öffnet noch einmal, etwa nachdem ein Rollladen von Hand zugefahren wurde; ein zweiter Melder, der anschlägt, während sie steht, tut das nicht.
+
+**Einen Rollladen ausnehmen.** Am Rollladen im Abschnitt **Verriegelungen** den Haken **Notfallöffnung ignorieren** setzen (Vorgabe aus). Dieser Rollladen folgt weiter seiner Automatik.
+
+**Zuverlässigkeit.** Nach 20 Sekunden prüft Shutter Pilot jeden Rollladen und wiederholt den Befehl, bis zu dreimal, für die, die nicht angekommen sind. Das hängt nicht an der Fahrtkontrolle, die standardmäßig aus ist. Ein Rollladen, der nach dem Öffnen von Hand zugefahren wurde, bleibt unangetastet. Hat einer danach noch immer nicht geöffnet, nennt ihn `failed_covers` im Event. Wird beim Start eine bestehende Notfallöffnung gefunden, öffnet sie noch einmal alles, weil ein Rollladen beim ersten Mal offline gewesen sein kann; ist der Alarm dann vorbei und *Automatisch quittieren* an, wird stattdessen quittiert.
+
+Das ersetzt keine zertifizierte Brandschutzlösung. Wo Rollläden zum Fluchtweg gehören, bleibt ein Hardware-Kontakt am Motor die verlässlichere Ergänzung.
 
 ## Geplant
 

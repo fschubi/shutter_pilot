@@ -13,6 +13,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_EMERGENCY_IGNORE,
+    EMERGENCY_POSITION,
+    EMERGENCY_REASON,
     CONF_UI_MODE,
     UI_MODE_EXPERT,
     UI_MODE_SIMPLE,
@@ -434,8 +437,58 @@ def storm_barred(hass: HomeAssistant, entry: ConfigEntry, shutter: dict) -> bool
     return bool((states.get(cover) or {}).get("barred"))
 
 
+def emergency_active(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """True while an emergency open is latched (smoke alarm, panic button).
+
+    Reads the runtime dict only. The latch itself lives in emergency.py, which
+    also persists it - this module must not import that one, it needs us.
+    """
+    data = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    if not isinstance(data, dict):
+        return False
+    state = data.get("emergency")
+    return isinstance(state, dict) and bool(state.get("active"))
+
+
+def emergency_ignored(entry: ConfigEntry, shutter: dict[str, Any]) -> bool:
+    """True if this shutter opted out of the emergency open.
+
+    Only its own tick counts, there is none per area. Off by default: the
+    reason for the feature is that nothing stays shut by accident.
+    """
+    return bool(shutter.get(CONF_EMERGENCY_IGNORE, False))
+
+
+def emergency_takes_part(entry: ConfigEntry, shutter: dict[str, Any]) -> bool:
+    """True for a cover the emergency open drives and holds.
+
+    Shutters only, asked positively like everywhere else: an awning must not
+    extend in a fire and a roof window rests shut (see rest_role()).
+    """
+    return is_shutter(shutter) and not emergency_ignored(entry, shutter)
+
+
+def emergency_target(shutter: dict[str, Any]) -> float:
+    """Fully open for this shutter, on its own scale.
+
+    Not position_open: that one may be a deliberate 80 %. The direction does
+    come from it, though - a cover whose scale runs the other way (open = 0,
+    closed = 100) is opened towards 0, or the "open" command would shut it.
+    """
+    opened = get_position_for_role(shutter, ROLE_OPEN)
+    closed = get_position_for_role(shutter, ROLE_CLOSED)
+    return 0.0 if opened < closed else EMERGENCY_POSITION
+
+
+def emergency_held(
+    hass: HomeAssistant, entry: ConfigEntry, shutter: dict[str, Any]
+) -> bool:
+    """True while an emergency holds this cover's *automatic* drives."""
+    return emergency_active(hass, entry) and emergency_takes_part(entry, shutter)
+
+
 def shutter_held(hass: HomeAssistant, entry: ConfigEntry, shutter: dict) -> bool:
-    """True if the lock entity, wind protection or frost lock holds this cover.
+    """True if the lock entity, wind protection, frost lock or an emergency holds this cover.
 
     Separate from is_shutter_automation_enabled() on purpose: that one is
     patched by name in the existing tests, and the drive paths keep calling it
@@ -445,6 +498,7 @@ def shutter_held(hass: HomeAssistant, entry: ConfigEntry, shutter: dict) -> bool
         is_shutter_locked(hass, shutter)
         or storm_barred(hass, entry, shutter)
         or frost_barred(hass, entry, shutter)
+        or emergency_held(hass, entry, shutter)
     )
 
 
@@ -2614,6 +2668,7 @@ async def set_cover_position(
     tilt_position: float | None = None,
     area_id: str | None = None,
     urgent: bool = False,
+    by_hand: bool = False,
 ) -> bool:
     """Set cover position (and optionally slat angle) and persist the result.
 
@@ -2627,9 +2682,30 @@ async def set_cover_position(
     `urgent` skips the global drive gap. Storm protection is the one caller
     that has it: with a ten second gap and four awnings the last one would
     stand in the wind for half a minute.
+
+    `by_hand` marks a drive somebody asked for (the group services). It only
+    passes the emergency net; `source` stays untouched, because that one
+    decides about the manual override in the position store.
     """
     if position is None and tilt_position is None:
         return True
+    # Zweites Netz neben automation_allowed(): Fahrbefehle der Automatik, die
+    # an der Frage vorbeigekommen sind – ein Timer, der vor dem Alarm gestartet
+    # wurde, eine Wiederholung der Fahrtkontrolle für ein altes Ziel. Handfahrten
+    # (source=SOURCE_MANUAL oder by_hand), dringende Schutzfahrten und die Notfallöffnung
+    # selbst kommen durch.
+    if (
+        not urgent
+        and not by_hand
+        and source != SOURCE_MANUAL
+        and not str(reason or "").startswith(EMERGENCY_REASON)
+    ):
+        held_shutter = find_shutter_by_cover(entry, entity_id)
+        if held_shutter is not None and emergency_held(hass, entry, held_shutter):
+            _LOGGER.info(
+                "%s: %s not driven, emergency open is active", reason, entity_id
+            )
+            return False
     mark_automation_pending(hass, entry, entity_id)
     try:
         if not urgent:

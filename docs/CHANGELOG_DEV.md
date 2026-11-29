@@ -4,6 +4,29 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-11-26 – 2.41.0: Zweite Schließstufe (Claus, simon42 #267)
+
+Claus' Wunsch 2 aus #267: Abendfahrt Höhe 0 / Lamellen 80, bei völliger Dunkelheit (5 min unter
+1 lx) Lamellen 60 – bisher per Zusatz-Automation, die als Handverstellung galt. Neu
+`close_stage2.py` (Minuten-Callback `close_stage2`), Rolle `ROLE_CLOSED_STAGE2` mit
+`position_closed_stage2` (Rückfall 0), `tilt_closed_stage2` (0), `keep_*`. Auslöser, alle
+gesetzten müssen gelten: `close_stage2_lux_entity` + `close_stage2_lux` (≤, Vorgabe 2) +
+`close_stage2_minutes` (Vorgabe 5), `close_stage2_time` („frühestens ab", Achse ab Mittag –
+00:30 liegt nach 23:00), `close_stage2_entity`. Keiner gesetzt → kein Callback. Bedingungen:
+in `covers_driven_down` **und** auf `position_closed` (±8; lauer Abend/Frost/Aussperrschutz
+bleiben), keine Handfahrt seit dem ersten Sehen als geschlossen (`_close2_closed_since`,
+monotonic gegen `_hand_moved_at`), `automation_allowed`, kein Sichtschutz, Fenster zu. Dunkelzeit
+wird unabhängig von der Abendfahrt gemessen (schon dunkel → direkt danach). Einmal je Nacht
+(`_close2_done`), gelöscht, sobald der Rollladen nicht mehr in `covers_driven_down` steht.
+Fail closed bei totem Lux-Sensor oder Bedingung. Panel: nach der Öffnungsstufe, `_adv`, Warnung
+`f_close2_no_trigger`, Dauer-Schieber zeigt leer 5; 9 Schlüssel ×11 (je 584); Schlüssel in
+`AWNING_/WINDOW_UNUSED_KEYS` (Python und Panel). **Verifiziert:** `pytest` 1134 grün
+(`tests/test_close_stage2.py` 22, `tests/panel/close_stage2.mjs`); Gegenproben: Handfahrt-,
+Positions-, Dunkeldauer-, Sichtschutz-Prüfung je einzeln entfernt → je ≥1 Test fällt; altes Panel
+→ 9 FAIL. **Nicht abgedeckt:** Fensterkontakt/Sichtschutz, die *nach* Stufe 2 auf die normale
+Schließposition zurückstellen, holen Stufe 2 in derselben Nacht nicht nach. Nicht im Browser,
+nicht im echten HA geprüft. Wespenschutz (Wunsch 3) offen.
+
 ### 2026-11-26 – 2.40.2: Leere Schieber, Lux-Warnung (Claus, simon42 #267)
 
 Claus (#267, 2.40.1): drei Wünsche und ein Fehler. **Fehler Sichtschutz:** Position 0, Lamellen

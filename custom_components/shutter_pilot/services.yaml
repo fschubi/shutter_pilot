@@ -139,3 +139,34 @@ reference_run:
         entity:
           domain: cover
           multiple: true
+
+emergency_open:
+  name: Notfallöffnung auslösen
+  description: >-
+    Öffnet sofort alle Rollläden – auch von Hand zugefahrene – und hält deren
+    Automatik an, bis die Notfallöffnung quittiert wird. Raffstores fahren
+    ganz hoch, Markisen und Dachfenster nehmen nicht teil. Rollläden mit dem
+    Haken „Notfallöffnung ignorieren“ (Abschnitt „Verriegelungen“) bleiben bei
+    ihrer Automatik. Von Hand bleibt weiterhin alles möglich. Ein erneuter Aufruf
+    öffnet noch einmal. Quittiert wird mit dem Dienst „Notfallöffnung
+    quittieren“, dem Button oder dem Schalter „Notfallöffnung ausgelöst“ –
+    oder automatisch, wenn das in den Einstellungen eingeschaltet ist.
+
+emergency_reset:
+  name: Notfallöffnung quittieren
+  description: >-
+    Beendet die Notfallöffnung. Die Automatik läuft danach wieder; nachgeholt
+    wird nichts, es gilt die nächste planmäßige Fahrt – außer in den
+    Einstellungen ist „Nach dem Quittieren Automatik wieder übernehmen"
+    eingeschaltet. Solange ein Auslöser (z. B. ein Rauchmelder) noch meldet,
+    wird das Quittieren abgelehnt.
+  fields:
+    force:
+      name: Erzwingen
+      description: >-
+        Quittiert auch dann, wenn ein Auslöser noch meldet. Nur nehmen, wenn
+        ein Fehlalarm sicher ist.
+      required: false
+      default: false
+      selector:
+        boolean:
