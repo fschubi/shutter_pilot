@@ -40,6 +40,8 @@ ok("Haken aus: keine Felder", !out.includes("f_insect_from"));
 out = form({ ...base, insect_guard: true, insect_guard_from: "11:00", insect_guard_to: "16:00" });
 ok("Zeitfenster sichtbar", out.includes("f_insect_from") && out.includes("f_insect_to"));
 ok("Bedingung sichtbar", out.includes("f_insect_entity"));
+ok("ohne Bedingung: kein Umkehr-Haken", !out.includes("f_insect_invert"));
+ok("mit Bedingung: Umkehr-Haken", form({ ...base, insect_guard: true, insect_guard_entity: "binary_sensor.x" }).includes("f_insect_invert"));
 ok("ohne Sensor: keine Mindesttemperatur", !out.includes("f_insect_temp_min"));
 out = form({ ...base, insect_guard: true, insect_guard_temp_entity: "sensor.temp" });
 ok("mit Sensor: Mindesttemperatur", out.includes("f_insect_temp_min"));

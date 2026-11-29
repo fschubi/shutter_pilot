@@ -185,6 +185,23 @@ async def test_somebody_home_waits(hass, calls, monkeypatch):
     assert calls["pos"] == []
 
 
+@pytest.mark.parametrize(
+    ("state", "drives"),
+    [("off", True), ("on", False), ("unavailable", False), ("unknown", False)],
+)
+async def test_the_condition_can_be_inverted(
+    hass, calls, monkeypatch, state, drives
+):
+    """Claus: ein "nicht hochfahren"-Helfer muss "aus" sein, damit sie faehrt.
+
+    Ein toter Sensor bleibt auch umgekehrt ein Nein.
+    """
+    shutter = {**SHUTTER, "insect_guard_invert": True}
+    _, data = await _setup(hass, shutter=shutter, away=state)
+    await _tick(hass, data, monkeypatch, 12)
+    assert bool(_positions(calls)) is drives
+
+
 async def test_without_conditions_only_the_window_counts(hass, calls, monkeypatch):
     shutter = {
         k: v for k, v in SHUTTER.items()

@@ -53,7 +53,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1185 Tests)
+tests/               pytest-Suite (1189 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -274,7 +274,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.43.0: je 598 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.44.0: je 599 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -304,7 +304,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1185 Tests, ~55 s
+.venv/bin/pytest            # 1189 Tests, ~55 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -333,12 +333,19 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.43.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.44.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-11-29 – 2.44.0: Insektenschutz-Bedingung umkehrbar (Claus #276)
+
+Claus hängte `…_raff_nicht_hochfahren` als `insect_guard_entity` ein – „an = fahren“ ist dort
+genau verkehrt. Neu `insect_guard_invert` (Panel-Haken erst mit Bedingung, 1 Schlüssel ×11,
+je 599). Toter Sensor bleibt auch umgekehrt „nein“. **Verifiziert:** 4 neue Fälle in
+`test_insect_guard.py`, Gegenproben. Nicht im echten HA geprüft.
 
 ### 2026-11-29 – 2.43.0: Zweite Sichtschutz-Stufe (Claus #276)
 
@@ -408,22 +415,6 @@ Positions-, Dunkeldauer-, Sichtschutz-Prüfung je einzeln entfernt → je ≥1 T
 → 9 FAIL. **Nicht abgedeckt:** Fensterkontakt/Sichtschutz, die *nach* Stufe 2 auf die normale
 Schließposition zurückstellen, holen Stufe 2 in derselben Nacht nicht nach. Nicht im Browser,
 nicht im echten HA geprüft. Wespenschutz (Wunsch 3) offen.
-
-### 2026-11-26 – 2.40.2: Leere Schieber, Lux-Warnung (Claus, simon42 #267)
-
-Claus (#267, 2.40.1): drei Wünsche und ein Fehler. **Fehler Sichtschutz:** Position 0, Lamellen
-38, KNX fuhr 30 %. Im Export fehlt `position_privacy` ganz – der Schieber war nie bewegt, also nie
-gespeichert; das Panel zeigte `s[k]??0`, das Backend nahm `DEFAULT_POSITION_PRIVACY` = 30. Gilt
-für jeden Schieber ohne Vorbelegung (zweite Stufe 100, My 50, Lamellen Sichtschutz 50 …). Fix:
-`PCT_FALLBACK`/`PCT_FALLBACK_KIND` + `pctValue()` im Panel (Markise/Dachfenster eigene Werte),
-beide `pct`-Helfer. Python-Test hält den Spiegel gegen `_ROLE_POSITION_KEYS`/`_ROLE_TILT_KEYS`/
-Konstanten. **Wunsch 1 (getrennte Lux-Schwellen):** gibt es seit jeher (`lux_up`/`lux_down`, Claus
-nutzt sie); hoch unter runter löste nur die Warnung `f_lux_wrong_way` aus. Backend klemmt nichts.
-Warnung jetzt nur bei sich überschneidenden Fenstern (`luxWindowsOverlap`, Woche oder Wochenende,
-über Mitternacht oder fehlendes Feld = überschneidend wie `_area_window`). **Wunsch 2 (zweite
-Schließstufe abends) und 3 (Wespenschutz-Fahrt):** nicht gebaut, offen. **Verifiziert:** `pytest`
-1111 grün (`tests/panel/slider_fallback.mjs` + Drift-Test); Gegenprobe altes Panel: 6 FAIL. Nicht
-im Browser, nicht im echten HA geprüft. Keine neuen i18n-Schlüssel.
 
 ## graphify
 

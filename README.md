@@ -1004,7 +1004,7 @@ Wasps like to nest in the boxes of venetian blinds that do not go fully up for a
 | --- | --- | --- |
 | Time window | 11:00–16:00 | when the run may come |
 | Temperature sensor + "only from" | empty, 15 °C | only in wasp season, never in frost |
-| Condition | empty | e.g. nobody home, so it disturbs no one |
+| Condition | empty | e.g. nobody home, so it disturbs no one. It drives while the condition is "on"; with *Invert*, while it is "off" (e.g. a "do not open" helper) |
 
 The insect guard is skipped on a day the shutter was fully up anyway. It waits with an open window, active privacy, a lock, storm, frost lock, the frost-protection opening position or the automation switched off, and then comes later in the window. With an inverted scale (open = 0) it goes towards 0. A dead sensor holds it back.
 

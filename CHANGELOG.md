@@ -4,6 +4,13 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.44.0]
+
+### Neu
+- **Insektenschutz: Bedingung umkehrbar** (Claus, simon42 #276). Mit dem neuen Haken fährt der
+  Insektenschutz, wenn die Bedingung „aus“ ist, etwa bei einem Helfer „nicht hochfahren“. Ein
+  ausgefallener Sensor hält ihn auch dann zurück. Vorgabe aus, bestehende Einstellungen bleiben.
+
 ## [2.43.0]
 
 ### Neu

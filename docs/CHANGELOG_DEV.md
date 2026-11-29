@@ -4,6 +4,22 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-11-26 – 2.40.2: Leere Schieber, Lux-Warnung (Claus, simon42 #267)
+
+Claus (#267, 2.40.1): drei Wünsche und ein Fehler. **Fehler Sichtschutz:** Position 0, Lamellen
+38, KNX fuhr 30 %. Im Export fehlt `position_privacy` ganz – der Schieber war nie bewegt, also nie
+gespeichert; das Panel zeigte `s[k]??0`, das Backend nahm `DEFAULT_POSITION_PRIVACY` = 30. Gilt
+für jeden Schieber ohne Vorbelegung (zweite Stufe 100, My 50, Lamellen Sichtschutz 50 …). Fix:
+`PCT_FALLBACK`/`PCT_FALLBACK_KIND` + `pctValue()` im Panel (Markise/Dachfenster eigene Werte),
+beide `pct`-Helfer. Python-Test hält den Spiegel gegen `_ROLE_POSITION_KEYS`/`_ROLE_TILT_KEYS`/
+Konstanten. **Wunsch 1 (getrennte Lux-Schwellen):** gibt es seit jeher (`lux_up`/`lux_down`, Claus
+nutzt sie); hoch unter runter löste nur die Warnung `f_lux_wrong_way` aus. Backend klemmt nichts.
+Warnung jetzt nur bei sich überschneidenden Fenstern (`luxWindowsOverlap`, Woche oder Wochenende,
+über Mitternacht oder fehlendes Feld = überschneidend wie `_area_window`). **Wunsch 2 (zweite
+Schließstufe abends) und 3 (Wespenschutz-Fahrt):** nicht gebaut, offen. **Verifiziert:** `pytest`
+1111 grün (`tests/panel/slider_fallback.mjs` + Drift-Test); Gegenprobe altes Panel: 6 FAIL. Nicht
+im Browser, nicht im echten HA geprüft. Keine neuen i18n-Schlüssel.
+
 ### 2026-11-22 – 2.40.1: Frostschutz-Umkehr, Frostschutz vs. Frostsperre (eurofinder, simon42 #262)
 
 Seit 2.40.0 vier Beiträge (#259–#262); nur #262 mit Arbeit. eurofinder fragte, wozu es im

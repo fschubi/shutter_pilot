@@ -1020,7 +1020,7 @@ Wespen nisten gern in Raffstore-Kästen, die lange nicht ganz hochfahren, etwa w
 | --- | --- | --- |
 | Zeitfenster | 11:00–16:00 | wann die Fahrt kommen darf |
 | Temperatursensor + „erst ab“ | leer, 15 °C | nur in der Wespensaison, nie bei Frost |
-| Bedingung | leer | z. B. niemand zu Hause, damit sie niemanden stört |
+| Bedingung | leer | z. B. niemand zu Hause, damit sie niemanden stört. Gefahren wird, wenn sie „an“ ist; mit *Bedeutung umkehren*, wenn sie „aus“ ist (z. B. ein Helfer „nicht hochfahren“) |
 
 Der Insektenschutz entfällt an einem Tag, an dem der Rollladen ohnehin ganz oben war. Er wartet bei offenem Fenster, aktivem Sichtschutz, einer Sperre, Sturm, Frostsperre, der Frostschutz-Position beim Öffnen oder ausgeschalteter Automatik und kommt dann später im Zeitfenster. Bei umgekehrter Skala (offen = 0) fährt er Richtung 0. Ein toter Sensor hält ihn zurück.
 

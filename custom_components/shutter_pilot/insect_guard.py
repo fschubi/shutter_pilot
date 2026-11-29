@@ -35,6 +35,7 @@ from .const import (
     CONF_COVER_ENTITY_ID,
     CONF_INSECT_GUARD,
     CONF_INSECT_GUARD_ENTITY,
+    CONF_INSECT_GUARD_INVERT,
     CONF_INSECT_GUARD_FROM,
     CONF_INSECT_GUARD_TEMP_ENTITY,
     CONF_INSECT_GUARD_TEMP_MIN,
@@ -119,14 +120,19 @@ def warm_enough(hass: HomeAssistant, shutter: dict[str, Any]) -> bool:
 
 
 def condition_met(hass: HomeAssistant, shutter: dict[str, Any]) -> bool:
-    """Unset = yes, dead sensor = no - waiting a day is harmless."""
+    """Unset = yes, dead sensor = no - waiting a day is harmless.
+
+    "Invert" turns the meaning round (drive while "off"). A dead sensor stays
+    a no either way: turning it round must not turn an outage into a drive.
+    """
     entity_id = _text(shutter, CONF_INSECT_GUARD_ENTITY)
     if not entity_id:
         return True
     state = hass.states.get(entity_id)
-    if state is None:
+    if state is None or str(state.state).lower() in ("unavailable", "unknown"):
         return False
-    return str(state.state).lower() in ("on", "true", "1", "home", "open")
+    on = str(state.state).lower() in ("on", "true", "1", "home", "open")
+    return on != bool(shutter.get(CONF_INSECT_GUARD_INVERT, False))
 
 
 def _current_tilt(hass: HomeAssistant, cover: str) -> float | None:
