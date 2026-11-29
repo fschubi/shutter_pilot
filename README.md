@@ -970,7 +970,7 @@ Above the ordinary shading, an area can define up to **three more levels**, each
 
 ### Privacy position
 
-Give a shutter a **privacy entity** (bathroom occupied, light, switch or binary sensor). While it is on – or off, with *Invert* ticked – the shutter stands at its own **privacy position** and slat angle (or "unchanged"). That outranks the morning opening, shading and ventilation; the evening close keeps running. When the privacy ends the shutter returns to its previous height or catches up a held morning opening, unless it was moved by hand or by the evening close in the meantime. Nothing changes without an entity.
+Give a shutter a **privacy entity** (bathroom occupied, light, switch or binary sensor). While it is on – or off, with *Invert* ticked – the shutter stands at its own **privacy position** and slat angle (or "unchanged"). That outranks the morning opening, shading and ventilation; the evening close keeps running. When the privacy ends the shutter returns to its previous height or catches up a held morning opening, unless it was moved by hand in the meantime, or the evening close, a service or the end of the frost lock drove it – then it stays as it is, even when privacy and "closed" are the same height. While the evening close is still waiting for an open window, the shutter returns as usual. Nothing changes without an entity.
 
 **Second position when the sun is in front of the window:** with the box ticked, privacy uses its own position and slat angle while the sun stands in front of the window (sun height and compass direction of the area's shading), e.g. slats at 50 for watching TV but fully closed when the sun glares on the screen. It switches back when the sun moves on.
 

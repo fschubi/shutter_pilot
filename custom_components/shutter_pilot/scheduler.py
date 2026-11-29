@@ -42,6 +42,7 @@ from .helpers import (
     shutter_held,
     privacy_active,
     note_privacy_missed_up,
+    note_privacy_superseded,
     register_minute_callback,
     set_cover_position,
     should_skip_automated_up,
@@ -150,6 +151,7 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
                 # genau ihn, während alle anderen hochfahren.
                 covers_driven_down.add(cover)
                 covers_driven_up.discard(cover)
+                note_privacy_superseded(data, cover)
                 _LOGGER.info(
                     "%s: %s Fenster offen – Fahrt wird nach Schließen ausgeführt (drive_after_close)",
                     direction, cover,
@@ -226,6 +228,7 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
                 else:
                     covers_driven_down.add(cover)
                     covers_driven_up.discard(cover)
+                    note_privacy_superseded(data, cover)
                 driven_covers.append(cover)
                 moved += 1
                 if eff_pos != position:

@@ -4,6 +4,34 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-11-15 – 2.40.0: Einfache Ansicht, Experten-Ansicht, geführter Einstieg
+
+Wunsch von Schubi nach dem Urlaub: neue Nutzer sehen zu viel. **Der Modus blendet nur aus** –
+kein Backend-Verhalten, kein gelöschter Wert. `CONF_UI_MODE` (`simple`/`expert`) in den Optionen,
+nicht im Browser (Handy = PC, steht im Export). Ohne Schlüssel entscheidet
+`helpers.effective_ui_mode()`: Rollläden vorhanden → Experte, sonst einfach; `DEFAULT_OPTIONS`
+setzt `simple`. `save_shutter` und `quick_setup` schreiben den Wert fest, sonst kippt er mit dem
+ersten Rollladen. Eigener Befehl `set_ui_mode` **ohne Neuladen** (save_settings lädt neu und
+bricht Wartezeiten ab; es überspringt den Schlüssel deshalb). Panel: `_expert()`, `_xsec(used,…)`
+für Abschnitte, `_adv(used, tpl)` für Felder, `_modeHint()` am Formularende (zählt über
+`__hidden`), Listen `BASIC_SECS`/`EXPERT_SECS`/`UNFILTERED_SECS`. **`used` = weicht vom Standard
+ab → bleibt sichtbar** (Abschnitt mit Marke „Experte"). Lamellen-Abschnitt zusätzlich, wenn der
+Antrieb Bit 128 meldet (`_hasTilt`, streng). Markisen-/Dachfensterformulare ungefiltert, ihre
+Reiter in „einfach" nur bei vorhandenen Einträgen. Beschattung liegt komplett in „Experte"
+(Schubis Vorgabe: einfach = Zeit, Licht, Sonnenstand). **Geführter Einstieg** (`_renderWizard`):
+aktiv, solange kein Rollladen existiert (Admin, nicht übersprungen, nicht `loading`); drei
+Schritte, speichert über `quick_setup` in einem Schreibvorgang – `save_area` + n×`save_shutter`
+scheitern am Neuladen dazwischen (`_find_entry_data` liefert dann nichts). Bestehender Bereich
+bekommt nur Name, Modus und die Zeiten des Modus. `get_status` meldet im Neulade-Loch
+`loading: true`, sonst blitzt der Einstieg bei jedem Speichern auf. `_newArea()`/`_newShutter(d)`
+aus den Knöpfen herausgezogen. i18n 26 Schlüssel ×11 (je 575). Tests: `tests/test_ui_mode.py`
+(21), `tests/panel/ui_mode.mjs` (69 Prüfungen), Vorlage nach `tests/panel/fixture.mjs`.
+**Verifiziert:** `pytest` 1102 grün; Gegenproben: sechs gezielte Brüche im Panel und ohne das
+Festschreiben in `save_shutter` fällt je mindestens ein Test. Im Browser mit echtem Lit durchgeklickt (Wegwerf-Seite mit
+Stub-`hass`, ohne HA-Theme): Einstieg bis `quick_setup`, einfache Formulare, Marke, Hinweis,
+Umschalten. **Nicht geprüft:** im echten Home Assistant, mobil, HA-Theme (hell/dunkel).
+**Neues Feld künftig:** in `_adv`/`_xsec` einstufen, sonst steht es in beiden Ansichten.
+
 ### 2026-11-15 – 2.39.0: Forum nach dem Urlaub (#249–#253)
 
 Fünf neue Beiträge seit dem 06.11., zwei davon mit Arbeit. **Claus (#249):** Diele im

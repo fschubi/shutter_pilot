@@ -49,6 +49,7 @@ from .helpers import (
     clear_manual_override_for_covers,
     get_position_for_role,
     is_cover_sun_protected,
+    note_privacy_superseded,
     only_awnings,
     resolve_shade_position,
     set_cover_position,
@@ -186,6 +187,7 @@ async def _drive_group(
             if eff_pos is not None or tilt is not None:
                 forget_window_cycle(data, cover)
                 forget_drive_after_close(hass, entry, data, cover)
+                note_privacy_superseded(data, cover)
             if eff_pos != position:
                 _LOGGER.info(
                     "%s: %s -> %d%% (Aussperrschutz: Tür offen)",
@@ -486,6 +488,7 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
             if position is not None or tilt_for_resume is not None:
                 forget_window_cycle(data, cover)
                 forget_drive_after_close(hass, entry, data, cover)
+                note_privacy_superseded(data, cover)
             # Wie in _drive_group(): ohne diese zwei Zeilen blieb der alte
             # Richtungsmerker stehen, der resume gerade beheben sollte. Ein
             # Rollladen, der hier nach oben faehrt, aber weiter in

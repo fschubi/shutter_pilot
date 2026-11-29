@@ -339,6 +339,17 @@ def note_privacy_missed_up(data: dict[str, Any], cover: str) -> None:
     data.setdefault("_privacy_missed_up", set()).add(cover)
 
 
+def note_privacy_superseded(data: dict[str, Any], cover: str) -> None:
+    """A newer decision (evening close, service) outlives the privacy.
+
+    Its end then restores nothing. The drive cannot be recognised by the height:
+    privacy and "closed" are often the same number (Claus, simon42 #276). An
+    opening held back before this is void as well.
+    """
+    data.setdefault("_privacy_superseded", set()).add(cover)
+    data.get("_privacy_missed_up", set()).discard(cover)
+
+
 def has_storm_guard(shutter: dict) -> bool:
     """True for a venetian blind that opted in to the wind protection.
 

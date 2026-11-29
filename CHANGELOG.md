@@ -4,6 +4,22 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.42.1]
+
+### Behoben
+- **Sichtschutz: Rückfahrt hebt die Abendfahrt nicht mehr auf** (Claus, simon42 #276). Lag die
+  Sichtschutz-Höhe auf der Schließposition, fuhr der Rollladen beim Ende des Sichtschutzes auf
+  die Stellung von vorher zurück und blieb die Nacht über offen. Was während des Sichtschutzes
+  entschieden wird (Abendfahrt, Dienste, nachgeholte Frostfahrt), gilt jetzt auch danach. Das
+  betrifft auch „Höhe unverändert“: Die Lamellen bleiben zu.
+- Eine vor der Abendfahrt zurückgehaltene Morgenfahrt wird am Abend nicht mehr nachgeholt.
+- Die „Sonne vor dem Fenster“-Stellung überschreibt das Schließen am Abend nicht mehr.
+- Wechselt die Sonnen-Stellung auf „Höhe unverändert“, kommt die ursprüngliche Höhe zurück.
+- Das Ende der Frostsperre öffnet nicht mehr über den Sichtschutz; die Fahrt wird nach dem
+  Sichtschutz nachgeholt.
+- Die zurückgehaltene Morgenfahrt kommt auch dann, wenn der Sichtschutz über Nacht lief und
+  die Schließposition eine andere Höhe hat als der Sichtschutz.
+
 ## [2.42.0]
 
 ### Neu

@@ -67,6 +67,7 @@ from .helpers import (
     shutter_held,
     privacy_active,
     note_privacy_missed_up,
+    note_privacy_superseded,
     only_shutters,
     register_minute_callback,
     remember_drive_after_close,
@@ -354,6 +355,7 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
                 covers_driven_down.add(cover_entity)
                 covers_driven_up.discard(cover_entity)
                 _forget_pending_up(shutter)
+                note_privacy_superseded(data, cover_entity)
                 # Optional: schon so weit fahren, wie das offene Fenster es
                 # zulaesst. Die volle Fahrt bleibt vorgemerkt.
                 vent_pos = get_deferred_close_position(hass, shutter)
@@ -381,6 +383,7 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
             covers_driven_down.add(cover_entity)
             covers_driven_up.discard(cover_entity)
             _forget_pending_up(shutter)
+            note_privacy_superseded(data, cover_entity)
             moved = True
 
         if moved:

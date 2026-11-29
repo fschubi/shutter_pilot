@@ -84,6 +84,8 @@ from .helpers import (
     forget_drive_after_close,
     forget_window_cycle,
     only_frost_locked,
+    note_privacy_missed_up,
+    note_privacy_superseded,
     privacy_active,
     storm_barred,
     positions_differ_significantly,
@@ -572,6 +574,12 @@ async def async_frost_release(
         return
     if role == ROLE_CLOSED:
         role = resolve_close_role(hass, down_area, shutter, data)
+    # The privacy holds back an opening here as it does on the schedule.
+    if role == ROLE_OPEN and privacy_active(hass, shutter):
+        note_privacy_missed_up(data, cover)
+        _forget_stale_window_state(hass, entry, data, cover)
+        _drop_frost_marker(hass, entry, data, cover)
+        return
     position = role_position(shutter, role)
     if role.startswith("closed"):
         position = get_effective_close_position(hass, shutter, position)
@@ -595,6 +603,7 @@ async def async_frost_release(
     else:
         down.add(cover)
         up.discard(cover)
+        note_privacy_superseded(data, cover)
     _LOGGER.info("[frost] %s: released – caught up to %s", cover, role)
 
 

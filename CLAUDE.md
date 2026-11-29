@@ -53,7 +53,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1162 Tests)
+tests/               pytest-Suite (1173 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -304,7 +304,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1162 Tests, ~55 s
+.venv/bin/pytest            # 1173 Tests, ~55 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -333,12 +333,25 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.42.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.42.1**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-11-29 – 2.42.1: Sichtschutz-Ende hebt neuere Entscheidungen nicht mehr auf (Claus #276)
+
+Sichtschutz-Höhe = Schließposition (beide 0): `_end` erkannte die Abendfahrt nur an der Höhe und
+fuhr auf die alte Stellung zurück. Neu `helpers.note_privacy_superseded()` (Gegenstück zu
+`note_privacy_missed_up`, verwirft die zurückgehaltene Hochfahrt), gesetzt in Scheduler,
+Helligkeit, `services.py` (Gruppen, `resume_automation`) und `async_frost_release`; `_start`
+löscht den Merker. Wartet die Fahrt noch aufs Fenster (`drive_after_close_pending`), gilt die
+Rückfahrt. Mitgefunden: Sonnen-Rollenwechsel überfuhr das Schließen; Wechsel auf „Höhe
+unverändert“ ließ die Höhe hängen; Frostsperren-Ende öffnete über den Sichtschutz; Nachholen
+über Nacht scheiterte an abweichender Höhe. **Neuer Fahrweg, der schließt → Merker setzen.**
+**Offen:** zweite Sichtschutz-Stufe (Claus). Nicht im echten HA geprüft.
+**Verifiziert:** `tests/test_privacy_superseded.py` (11), Gegenproben je Korrektur.
 
 ### 2026-11-26 – 2.42.0: Insektenschutz (Claus #267), Frostschutz beim Öffnen (MartyBr #268)
 
@@ -420,34 +433,6 @@ beim Schließen", `sec_frost_sub`, `f_frost_cond_hint` (verweist auf die Frostsp
 alte Eis-Verhalten fest und ist umgestellt. **Verifiziert:** `pytest` 1109 grün
 (`tests/test_frost_invert_forced.py`, 7); Gegenprobe: mit nur der alten `cold`-Regel fallen 4.
 Nicht im Browser und nicht im echten Home Assistant geprüft. Keine neuen Schlüssel (je 575).
-
-### 2026-11-15 – 2.40.0: Einfache Ansicht, Experten-Ansicht, geführter Einstieg
-
-Wunsch von Schubi nach dem Urlaub: neue Nutzer sehen zu viel. **Der Modus blendet nur aus** –
-kein Backend-Verhalten, kein gelöschter Wert. `CONF_UI_MODE` (`simple`/`expert`) in den Optionen,
-nicht im Browser (Handy = PC, steht im Export). Ohne Schlüssel entscheidet
-`helpers.effective_ui_mode()`: Rollläden vorhanden → Experte, sonst einfach; `DEFAULT_OPTIONS`
-setzt `simple`. `save_shutter` und `quick_setup` schreiben den Wert fest, sonst kippt er mit dem
-ersten Rollladen. Eigener Befehl `set_ui_mode` **ohne Neuladen** (save_settings lädt neu und
-bricht Wartezeiten ab; es überspringt den Schlüssel deshalb). Panel: `_expert()`, `_xsec(used,…)`
-für Abschnitte, `_adv(used, tpl)` für Felder, `_modeHint()` am Formularende (zählt über
-`__hidden`), Listen `BASIC_SECS`/`EXPERT_SECS`/`UNFILTERED_SECS`. **`used` = weicht vom Standard
-ab → bleibt sichtbar** (Abschnitt mit Marke „Experte"). Lamellen-Abschnitt zusätzlich, wenn der
-Antrieb Bit 128 meldet (`_hasTilt`, streng). Markisen-/Dachfensterformulare ungefiltert, ihre
-Reiter in „einfach" nur bei vorhandenen Einträgen. Beschattung liegt komplett in „Experte"
-(Schubis Vorgabe: einfach = Zeit, Licht, Sonnenstand). **Geführter Einstieg** (`_renderWizard`):
-aktiv, solange kein Rollladen existiert (Admin, nicht übersprungen, nicht `loading`); drei
-Schritte, speichert über `quick_setup` in einem Schreibvorgang – `save_area` + n×`save_shutter`
-scheitern am Neuladen dazwischen (`_find_entry_data` liefert dann nichts). Bestehender Bereich
-bekommt nur Name, Modus und die Zeiten des Modus. `get_status` meldet im Neulade-Loch
-`loading: true`, sonst blitzt der Einstieg bei jedem Speichern auf. `_newArea()`/`_newShutter(d)`
-aus den Knöpfen herausgezogen. i18n 26 Schlüssel ×11 (je 575). Tests: `tests/test_ui_mode.py`
-(21), `tests/panel/ui_mode.mjs` (69 Prüfungen), Vorlage nach `tests/panel/fixture.mjs`.
-**Verifiziert:** `pytest` 1102 grün; Gegenproben: sechs gezielte Brüche im Panel und ohne das
-Festschreiben in `save_shutter` fällt je mindestens ein Test. Im Browser mit echtem Lit durchgeklickt (Wegwerf-Seite mit
-Stub-`hass`, ohne HA-Theme): Einstieg bis `quick_setup`, einfache Formulare, Marke, Hinweis,
-Umschalten. **Nicht geprüft:** im echten Home Assistant, mobil, HA-Theme (hell/dunkel).
-**Neues Feld künftig:** in `_adv`/`_xsec` einstufen, sonst steht es in beiden Ansichten.
 
 ## graphify
 

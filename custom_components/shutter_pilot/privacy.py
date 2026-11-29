@@ -114,6 +114,7 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         role = _role(shutter)
         pos = role_position(shutter, role)
         tilt = get_tilt_for_role(shutter, role)
+        data.get("_privacy_superseded", set()).discard(cover)
         state[cover] = {
             "pos": resting_position(hass, data, shutter, cover),
             "tilt": _current_tilt(hass, cover),
@@ -134,30 +135,54 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         # A hand move since our last privacy drive is a newer decision: leave it.
         if data.get("_hand_moved_at", {}).get(cover, float("-inf")) > record["at"]:
             return
+        if _superseded(cover):
+            return
         pos = role_position(shutter, role)
         tilt = get_tilt_for_role(shutter, role)
-        record.update(role=role, sent=pos, at=time.monotonic())
+        sent = pos
+        # The new role keeps the height, but the old one had moved it: that
+        # height goes back, or nothing would ever bring it back.
+        if pos is None and record["sent"] is not None:
+            if record["pos"] is None:
+                sent = record["sent"]
+            else:
+                pos = record["pos"]
+        record.update(role=role, sent=sent, at=time.monotonic())
         _LOGGER.info("%s: privacy position -> %s", cover, role)
         await set_cover_position(
             hass, entry, cover, pos, "Privacy", tilt_position=tilt
+        )
+
+    def _superseded(cover: str) -> bool:
+        """A newer drive has happened - not one still waiting for the window."""
+        return cover in data.get("_privacy_superseded", set()) and cover not in (
+            data.get("drive_after_close_pending") or {}
         )
 
     async def _end(shutter: dict, cover: str) -> None:
         record = state.pop(cover, None)
         missed = cover in data.get("_privacy_missed_up", set())
         data.get("_privacy_missed_up", set()).discard(cover)
+        superseded = _superseded(cover)
+        newer_close = cover in data.get("_privacy_superseded", set())
+        data.get("_privacy_superseded", set()).discard(cover)
         if record is None:
             return
         if not (is_system_enabled(hass, entry) and automation_allowed(hass, entry, shutter)):
             return
-        # Newer decisions win: a hand move since the privacy drive, or an
-        # evening close that left the privacy position.
+        # Newer decisions win: an evening close or a service since the privacy
+        # started, or a hand move since the privacy drive.
+        if superseded and not missed:
+            return
         if data.get("_hand_moved_at", {}).get(cover, float("-inf")) > record["at"]:
             return
         sent = record["sent"]
         current = get_tracked_position(hass, shutter, cover)
+        # An opening held back *after* that close (the next morning) is caught
+        # up from wherever the close left the shutter.
         if (
-            sent is not None
+            not (missed and newer_close)
+            and sent is not None
             and current is not None
             and abs(current - sent) > _AT_PRIVACY_TOLERANCE_PCT
         ):
