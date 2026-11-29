@@ -37,6 +37,7 @@ Shutter Pilot is a Home Assistant custom integration that automates your shutter
 - **Weather forecast** – its own daily high, low and condition sensors from your `weather.*` entity, usable directly as conditions
 - **Partial closing, frost protection and automatic ventilation** – each with its own condition per area
 - **Frost lock** – no automatic drive in frost, optional frost position and catch-up afterwards, with one central temperature sensor
+- **Emergency open** – a smoke detector (or any trigger) opens every shutter and stops the automation until someone acknowledges, by hand or automatically
 - **Manual positions are respected** – three modes for how long a position set by hand keeps the automation away
 - **Drive verification** – checks after each automated drive whether the position was reached, and repeats the command if not
 - **Positions survive a restart** – corrected on startup if the cover integration restored the wrong state
@@ -192,6 +193,8 @@ elevation and azimuth, today's forecast high and condition.
 | `shutter_pilot.sun_protect_group` | Move all shutters in an area to sun protection position |
 | `shutter_pilot.ventilate_group` | Move all shutters in an area to the ventilation position |
 | `shutter_pilot.retract_awnings` | Retract every awning at once – no stagger, for an announced storm warning |
+| `shutter_pilot.emergency_open` | Trigger the [emergency open](#emergency-open) by hand |
+| `shutter_pilot.emergency_reset` | Acknowledge the emergency open. Refused while a trigger still reports, unless `force: true` |
 | `shutter_pilot.resume_automation` | Hand shutters back to the automation after an outside drive. Clears the manual override and drives straight to the position that applies right now. With `area_id` it means every shutter the area drives in *either* direction |
 
 `area_id` (e.g. `living`, `bedroom`) is **optional on every service**: left out, the
@@ -212,6 +215,8 @@ Besides the panel, Shutter Pilot creates entities you can use on regular dashboa
 | `sensor.shutter_pilot_<area>_next_action` | Timestamp of the next scheduled movement, attribute `direction` = `up`/`down` |
 | `binary_sensor.shutter_pilot_<area>_sun_protection` | `on` while shading is active |
 | `sensor.shutter_pilot_status` | The house at a glance: state `open` / `closed` / `partial`, attributes `open`, `closed`, `partial`, `awnings_extended`, `awnings_retracted`, `windows_open`, `windows_closed`, `shading_active`, `shading_areas`, `shading_covers`. Awnings and roof windows are counted apart – a retracted awning is at rest, not "the house is shut", and a tilted roof window does not make the house open |
+| `switch.shutter_pilot_notfalloffnung_ausgelost` | **Emergency open triggered** – `on` while it is latched. Turn it off to acknowledge, turn it on to trigger. Attributes: `since`, `triggered_by`, `triggers`, `triggers_active` |
+| `button.shutter_pilot_notfalloffnung_quittieren` | Acknowledges the emergency open – for a dashboard where a toggle is one tap too many |
 | `switch.shutter_pilot_markise_<name>` | Automation per awning (wind and rain protection still applies) |
 | `switch.shutter_pilot_dachfenster_<name>` | Automation per roof window (rain, wind and frost protection still applies) |
 | `binary_sensor.shutter_pilot_<name>_sperre` | `on` while the awning must not extend or the roof window must not open. Attributes: `reasons`, `release_in_seconds` |
@@ -284,6 +289,8 @@ automation:
 ```
 
 Fields: `entity_id`, `position`, `tilt_position`, `reason`, `area_id`, `source`.
+
+The [emergency open](#emergency-open) fires its own event, `shutter_pilot_emergency`, when it starts, ends and when shutters did not open (fields `active`, `since`, `sources`, `failed_covers`).
 
 ## Troubleshooting
 
@@ -897,7 +904,7 @@ Two separate features that do not depend on each other:
 
 | | Frost protection when closing | Frost lock |
 | --- | --- | --- |
-| Where | condition in the **area**, frost-protection position on the shutter under *Positions* | sensor under **Settings**, tick on the shutter under *Frost lock* |
+| Where | condition in the **area**, frost-protection position on the shutter under *Positions* | sensor under **Settings**, tick on the shutter under *Interlocks* |
 | What happens | in the evening the shutter closes only to the frost-protection position, in the morning it optionally opens only to one of its own, everything else runs as scheduled | the shutter makes no automatic drive at all, optionally drives to one position once |
 | What for | slats should not freeze to the frame | ice or snow: the motor should not run at all |
 
@@ -926,6 +933,31 @@ The frost protection above only shortens the evening drive. If you want **no dri
 While locked the shutter makes **no automatic drive**: no schedule, shading, ventilation, window contact, privacy, second opening or closing stage, insect guard or reference run. The one exception is the frost position, driven to once when the frost sets in. **By hand** (dashboard buttons, services, at the motor) everything always works.
 
 With **Catch up after the frost** (default on) the shutter drives to where the schedule wants it now once released, for instance open in the morning. If it was driven by hand meanwhile it stays put; with an open window or the automation off nothing is caught up either. The frost position is not driven onto an open window, over privacy or against the storm guard; the lock still holds. The frost drive itself respects the master switch and the automation switches: with automation off the lock only holds still and does not drive. The hold survives a restart and a reload of the integration, so nothing is driven twice. A sensor that drops out during the frost does not end a running lock.
+
+## Emergency open
+
+A smoke detector goes off and the shutters have to be open, whatever the schedule, shading or window contact says. Emergency open drives them up and keeps the automation from closing them again.
+
+**What happens.** As soon as one of the trigger entities reports `on`, every shutter drives fully open at once – also one that was closed by hand – with the slats at their open angle. "Fully open" is the end of the shutter's own scale (100 %, or 0 % where *open* is set below *closed*), not its configured open position, which may be a deliberate 80 %. While the emergency stands the shutters make **no automatic drive**: no schedule, shading, brightness, ventilation, window contact, privacy, second stage, insect guard or reference run, and no retry from the drive verification. Drives **by hand** (dashboard, services, at the motor) keep working and are not undone. Awnings and roof windows do not take part: an awning must not extend in a fire, and a roof window rests shut.
+
+**Setup.** Under **Settings → Emergency open** pick one or more trigger entities (`binary_sensor`, `input_boolean` or `switch`). One counts as triggered when it reports `on`; a detector that is `unavailable` or `unknown` triggers nothing. *Test emergency open now* in the same place really opens everything – acknowledge it afterwards.
+
+**Acknowledging.** The emergency is latched: it stays when the detector falls silent again, and it survives a restart and a reload of the integration. It ends only when it is acknowledged:
+
+- **By hand**, always possible: turn off the switch `switch.shutter_pilot_notfalloffnung_ausgelost` (*Emergency open triggered*), press the button `button.shutter_pilot_notfalloffnung_quittieren`, use *Acknowledge* in the red banner of the panel, or call `shutter_pilot.emergency_reset`. Switch and button are global and can go on any dashboard. While a detector still reports, acknowledging is refused – the panel asks first, the service takes `force: true`.
+- **Automatically**, with **Acknowledge automatically** ticked in the settings (default off): as soon as every trigger reports "off" again. A detector that dropped out does not count as reset. This only applies when detectors triggered it – one started by hand (service, switch, panel) is also acknowledged by hand.
+
+Without that option nothing ends the emergency by itself, so the shutters stay open and the automation stays held until someone acknowledges.
+
+After acknowledging nothing is caught up; the next scheduled drive applies. With **Resume automation after acknowledging** ticked the shutters instead drive straight to where the automation wants them now – the same as `shutter_pilot.resume_automation`.
+
+**Starting by hand.** `shutter_pilot.emergency_open`, turning the switch on, or *Test emergency open now* in the panel. Calling it again opens once more, for example after a shutter was shut by hand; a second detector going off while it is latched does not.
+
+**Leaving a shutter out.** On the shutter, under **Interlocks**, tick **Ignore emergency open** (default off). That shutter keeps following its automation.
+
+**Reliability.** After 20 seconds Shutter Pilot checks every shutter and repeats the command, up to three times, for those that have not arrived. That does not depend on the drive verification, which is off by default. A shutter closed by hand after it had opened is left alone. If one still has not opened, `failed_covers` in the event names it. A latch found at startup opens everything once more, since a shutter may have been offline the first time; if the alarm is over by then and *Acknowledge automatically* is on, it is acknowledged instead.
+
+This does not replace a certified fire-safety solution. Where shutters are part of an escape route, a hardware contact at the motor remains the more dependable addition.
 
 ## Planned
 

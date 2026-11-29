@@ -44,6 +44,7 @@ from .const import (
     CONF_MIN_DRIVE_GAP,
     CONF_WEATHER_ENTITY,
     CONF_UI_MODE,
+    CONF_EMERGENCY_ENTITIES,
     UI_MODE_EXPERT,
     UI_MODE_SIMPLE,
     DEFAULT_MIN_DRIVE_GAP,
@@ -52,6 +53,15 @@ from .const import (
     DEFAULT_VERIFY_TOLERANCE,
 )
 from .window_trigger import cancel_all_window_close, setup_window_triggers
+from .emergency import (
+    async_load_emergency,
+    async_reset_emergency,
+    async_setup_emergency,
+    async_setup_emergency_services,
+    async_trigger_emergency,
+    async_unload_emergency,
+    emergency_status,
+)
 from .awning_dusk import setup_awning_dusk
 from .open_stage2 import setup_open_stage2
 from .close_stage2 import setup_close_stage2
@@ -103,6 +113,7 @@ PLATFORMS: list[Platform] = [
     Platform.SWITCH,
     Platform.SENSOR,
     Platform.BINARY_SENSOR,
+    Platform.BUTTON,
 ]
 
 # Shutter Pilot is set up from the UI only; there is no YAML configuration.
@@ -112,8 +123,6 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Set up the Shutter Pilot component."""
     hass.data.setdefault(DOMAIN, {})
-    await _async_register_panel(hass)
-    _async_register_websocket(hass)
     return True
 
 
@@ -209,11 +218,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     async def _on_ha_started(_: Any) -> None:
         """Start Shutter Pilot when HA is ready."""
+        # First of all: the emergency latch must be known before the first
+        # module can start a drive, restore_drive_after_close() included.
+        await async_load_emergency(hass, entry)
         store = get_position_store(hass, entry.entry_id)
         await store.async_load()
         apply_covers_driven_from_persisted(hass, entry, shutters, store)
         await restore_drive_after_close(hass, entry, hass.data[DOMAIN][entry.entry_id])
         await setup_cover_position_tracker(hass, entry)
+        await async_setup_emergency(hass, entry)
         await setup_window_triggers(hass, entry)
         await setup_brightness_listener(hass, entry)
         await setup_schedulers(hass, entry)
@@ -256,6 +269,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     await async_setup_services(hass, entry)
+    async_setup_emergency_services(hass)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     # Register sidebar panel (only once)
@@ -307,6 +321,7 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
     await setup_close_stage2(hass, entry)
     await setup_insect_guard(hass, entry)
     await setup_ventilation(hass, entry)
+    await async_setup_emergency(hass, entry)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -330,6 +345,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
             cancel_all_verifications(data)
             cancel_all_window_close(data)
+            async_unload_emergency(data)
 
             ticker = data.pop("_minute_ticker_unsub", None)
             if ticker:
@@ -354,21 +370,14 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
     """Register the Shutter Pilot sidebar panel (idempotent)."""
     if hass.data.get(f"{DOMAIN}_panel_registered"):
         return
+    hass.data[f"{DOMAIN}_panel_registered"] = True
 
     panel_dir = os.path.join(os.path.dirname(__file__), "frontend")
     panel_file = os.path.join(panel_dir, "shutter-pilot-panel.js")
 
-    try:
-        await hass.http.async_register_static_paths(
-            [StaticPathConfig(PANEL_URL, panel_file, cache_headers=False)]
-        )
-    except RuntimeError:
-        _LOGGER.debug(
-            "HTTP router already frozen; skipping static path registration until restart"
-        )
-        return
-
-    hass.data[f"{DOMAIN}_panel_registered"] = True
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(PANEL_URL, panel_file, cache_headers=False)]
+    )
 
     async_register_built_in_panel(
         hass,
@@ -376,6 +385,13 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         sidebar_title=PANEL_TITLE,
         sidebar_icon=PANEL_ICON,
         frontend_url_path="shutter-pilot",
+        # Das Panel bleibt für alle Benutzer sichtbar: Es ist zugleich die
+        # Bedienoberfläche für die Rollläden (hoch, runter, Sonnenschutz,
+        # Lüften) und die läuft über die normalen cover-Dienste, für die Home
+        # Assistant selbst die Rechte prüft. Konfiguriert werden kann hier
+        # nichts ohne Administratorrechte: Jeder ändernde WebSocket-Befehl
+        # trägt @websocket_api.require_admin, und das Panel blendet die
+        # Konfigurationsbereiche bei Nicht-Administratoren aus.
         require_admin=False,
         config={
             "shutter_pilot_version": PANEL_ASSET_VERSION,
@@ -388,7 +404,6 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         },
     )
     _LOGGER.debug("Shutter Pilot sidebar panel registered")
-
 
 
 # ---------------------------------------------------------------------------
@@ -408,6 +423,7 @@ def _async_register_websocket(hass: HomeAssistant) -> None:
         _ws_save_shutter, _ws_delete_shutter, _ws_reorder_shutters,
         _ws_save_settings, _ws_export_config,
         _ws_set_ui_mode, _ws_quick_setup,
+        _ws_emergency_open, _ws_emergency_reset,
     ):
         websocket_api.async_register_command(hass, cmd)
     _LOGGER.debug("Shutter Pilot WebSocket commands registered")
@@ -573,6 +589,7 @@ def _ws_get_status(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
         if isinstance(sun_protect_modes, dict)
         else {},
         "master_enabled": bool(master_enabled),
+        "emergency": emergency_status(hass, entry),
         "sun_protect_status": sun_protect_status,
         "sun": sun_info,
         "area_triggers": _sun_area_triggers(
@@ -608,6 +625,45 @@ def _ws_set_master_enabled(hass: HomeAssistant, connection: websocket_api.Active
                     {"entity_id": master_id},
                 )
             )
+    connection.send_result(msg["id"], {"ok": True})
+
+
+# -- emergency_open / emergency_reset -----------------------------------------
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({
+    vol.Required("type"): "shutter_pilot/emergency_open",
+})
+@websocket_api.async_response
+async def _ws_emergency_open(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Trigger the emergency open from the panel (also the way to test it)."""
+    entry, data = _find_entry_data(hass)
+    if not entry or not data:
+        connection.send_error(msg["id"], "not_found", "No entry found")
+        return
+    await async_trigger_emergency(
+        hass, entry, source="panel", reason="panel", force_drive=True
+    )
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({
+    vol.Required("type"): "shutter_pilot/emergency_reset",
+    vol.Optional("force", default=False): bool,
+})
+@websocket_api.async_response
+async def _ws_emergency_reset(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Acknowledge the emergency from the panel."""
+    entry, data = _find_entry_data(hass)
+    if not entry or not data:
+        connection.send_error(msg["id"], "not_found", "No entry found")
+        return
+    try:
+        await async_reset_emergency(hass, entry, force=bool(msg.get("force")))
+    except Exception as err:  # ServiceValidationError: a trigger still rings
+        connection.send_error(msg["id"], "not_allowed", str(err))
+        return
     connection.send_result(msg["id"], {"ok": True})
 
 
@@ -1012,6 +1068,15 @@ async def _ws_save_settings(hass: HomeAssistant, connection: websocket_api.Activ
             # Has its own command. The settings form holds a copy from when it
             # was opened and would turn the switch back.
             continue
+        if key == CONF_EMERGENCY_ENTITIES:
+            # The panel keeps an empty slot for the next trigger; blanks and
+            # doubles are not triggers.
+            cleaned: list[str] = []
+            for item in value if isinstance(value, list) else []:
+                entity_id = str(item or "").strip()
+                if entity_id and entity_id not in cleaned:
+                    cleaned.append(entity_id)
+            value = cleaned
         opts[key] = value
     _update_entry_options(hass, entry, opts)
     hass.async_create_task(_reload_entry_delayed(hass, entry.entry_id))
