@@ -18,6 +18,8 @@ from .const import (
     AREA_MODE_TIME,
     AREA_MODE_SUN,
     CONF_AREA_DRIVE_DELAY,
+    CONF_AREA_DOWN_ID,
+    CONF_AREA_NO_UP_CATCH_UP,
     DEFAULT_AREA_DRIVE_DELAY,
     CONF_SHUTTERS,
     CONF_COVER_ENTITY_ID,
@@ -29,6 +31,7 @@ from .const import (
 )
 from .helpers import (
     automated_up_blocked,
+    no_up_condition_cleared,
     remember_drive_after_close,
     resolve_close_role,
     resolve_open_role,
@@ -52,6 +55,7 @@ from .schedule_times import (
     get_sun_mode_triggers,
     get_time_mode_triggers,
     parse_time,
+    scheduled_role_now,
 )
 from .window_helper import (
     get_deferred_close_position,
@@ -255,11 +259,23 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
                 "[%s] area=%s: UP blocked (%s) – shutters stay down",
                 trigger, area_id, blocked,
             )
+            if blocked == "condition" and area.get(CONF_AREA_NO_UP_CATCH_UP):
+                no_up_missed[area_id] = dt_util.as_local(dt_util.now()).date()
             return
         filtered = filter_shutters_by_area(
             shutters, area_id, use_up=True, shutters_only=True
         )
         filtered = [s for s in filtered if (s.get(CONF_COVER_ENTITY_ID) or "") not in covers_driven_up]
+        if trigger == "catch-up":
+            # Only who still belongs up: a shutter whose evening has begun stays down.
+            filtered = [
+                s
+                for s in filtered
+                if scheduled_role_now(
+                    hass, area, areas_by_id.get(str(s.get(CONF_AREA_DOWN_ID) or ""))
+                )
+                == ROLE_OPEN
+            ]
         if not filtered:
             return
         pending_up.pop(area_id, None)
@@ -308,6 +324,9 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
     # On setup/reload we pre-mark already-passed times for today to avoid
     # immediate catch-up movement after restart.
     fired_today = data.setdefault("_scheduler_fired", {})
+    # Area id -> day its opening was held back. In memory only, like the fired
+    # markers: after a restart nothing is made up.
+    no_up_missed: dict[str, object] = data.setdefault("_no_up_missed", {})
     setup_now = dt_util.as_local(dt_util.now())
     setup_today = setup_now.date()
     setup_time = setup_now.time()
@@ -353,6 +372,23 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
                 "[sun-scheduler] area=%s: Start nach Sonnenuntergang – DOWN für heute als erledigt markiert",
                 sun_area_id,
             )
+
+    def _catch_up_tick(now_local: datetime) -> None:
+        """Run the openings the "do not open" condition held back (GitHub #14)."""
+        for area_id, day in list(no_up_missed.items()):
+            area = areas_by_id.get(area_id)
+            if area is None or day != now_local.date():
+                no_up_missed.pop(area_id, None)
+                continue
+            if not is_auto_enabled(hass, entry, area):
+                continue
+            if not no_up_condition_cleared(hass, area, data):
+                continue
+            if automated_up_blocked(hass, area, data):
+                continue
+            no_up_missed.pop(area_id, None)
+            _LOGGER.info("[catch-up] area=%s: condition ended – running UP", area_id)
+            _run_up(area, trigger="catch-up")
 
     def _sun_minute_tick(now_local: datetime) -> None:
         """Sun mode: drive by computed trigger times every minute.
@@ -433,6 +469,7 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
                     _run_down(area, trigger="time-scheduler")
 
         _sun_minute_tick(now_local)
+        _catch_up_tick(now_local)
 
     register_minute_callback(data, "scheduler", _scheduler_tick)
 

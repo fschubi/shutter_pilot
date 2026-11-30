@@ -54,7 +54,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1233 Tests)
+tests/               pytest-Suite (1246 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -70,7 +70,7 @@ dürfen verschieden sein (morgens raumweise, abends alle zusammen).
 | --- | --- |
 | `time` | feste Uhrzeiten, getrennt für Woche und Wochenende |
 | `brightness` | Helligkeitssensor mit Schwellen, nur in erlaubten Zeitfenstern |
-| `sun` | Sonnenauf-/-untergang plus Offset, optional in Zeitklammern |
+| `sun` | Sonnenauf-/-untergang plus Offset oder feste Sonnenhöhe (`sun_by_elevation`, 2.46.0), optional in Zeitklammern |
 | `none` | gar nichts – nur Beschattung und Lüften (2.16.0) |
 
 Zwei Sperren je Bereich unterbinden das **Hochfahren** ganz (Runterfahren und
@@ -284,7 +284,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.45.0: je 620 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.46.0: je 628 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -315,7 +315,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1233 Tests, ~60 s
+.venv/bin/pytest            # 1246 Tests, ~60 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -344,12 +344,22 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.45.1**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.46.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-11-30 – 2.46.0: Drei Wünsche (GitHub #27, #14, #22)
+
+Alle Opt-in am Bereich. `sun_by_elevation` + `sun_up_elevation`/`_down_elevation` (0/−6):
+`schedule_times._elevation_time()` rechnet die Uhrzeit vorab (astral), nie erreicht = Offset-Weg.
+`no_up_catch_up`: `scheduler` merkt `_no_up_missed` (nur im Speicher), holt einmal nach, wenn die
+Bedingung **lesbar** „nein“ sagt und `scheduled_role_now()` noch „offen“ will.
+`shade_needs_sensors`: nur der *Beginn* der Beschattung wartet auf alle Sensoren a–d.
+**Verifiziert:** `tests/test_wishes_2_46.py` (12), `tests/panel/wishes_2_46.mjs`, sechs
+Gegenproben je ≥1 Test. Nicht im Browser, nicht im echten HA geprüft.
 
 ### 2026-11-30 – 2.45.1: Sonnenschutz-Knopf und Export (GitHub-Durchsicht)
 
@@ -392,19 +402,6 @@ und fährt auch nach Abendfahrt/Handfahrt, Rückfahrziel wird dabei neu gemerkt;
 4 Schlüssel ×11 (je 598). Lamellen „unverändert“ hat wie bei Stufe 1 keinen Haken im Panel.
 **Verifiziert:** `tests/test_privacy_stage2.py` (11), `tests/panel/privacy2.mjs`, Gegenproben je
 ≥1 Test. Nicht im Browser, nicht im echten HA geprüft.
-
-### 2026-11-29 – 2.42.1: Sichtschutz-Ende hebt neuere Entscheidungen nicht mehr auf (Claus #276)
-
-Sichtschutz-Höhe = Schließposition (beide 0): `_end` erkannte die Abendfahrt nur an der Höhe und
-fuhr auf die alte Stellung zurück. Neu `helpers.note_privacy_superseded()` (Gegenstück zu
-`note_privacy_missed_up`, verwirft die zurückgehaltene Hochfahrt), gesetzt in Scheduler,
-Helligkeit, `services.py` (Gruppen, `resume_automation`) und `async_frost_release`; `_start`
-löscht den Merker. Wartet die Fahrt noch aufs Fenster (`drive_after_close_pending`), gilt die
-Rückfahrt. Mitgefunden: Sonnen-Rollenwechsel überfuhr das Schließen; Wechsel auf „Höhe
-unverändert“ ließ die Höhe hängen; Frostsperren-Ende öffnete über den Sichtschutz; Nachholen
-über Nacht scheiterte an abweichender Höhe. **Neuer Fahrweg, der schließt → Merker setzen.**
-Nicht im echten HA geprüft.
-**Verifiziert:** `tests/test_privacy_superseded.py` (11), Gegenproben je Korrektur.
 
 ## graphify
 

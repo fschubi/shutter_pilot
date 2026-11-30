@@ -333,6 +333,13 @@ CONF_AREA_SUNRISE_OFFSET = "sunrise_offset"  # minutes
 CONF_AREA_SUNSET_OFFSET = "sunset_offset"  # minutes
 DEFAULT_AREA_SUNRISE_OFFSET = 0
 DEFAULT_AREA_SUNSET_OFFSET = 0
+# Sun mode by elevation instead of sunrise/sunset plus offset (GitHub #27):
+# "open at 0 degrees, close at -6". Off by default; the offsets then rest.
+CONF_AREA_SUN_BY_ELEVATION = "sun_by_elevation"
+CONF_AREA_SUN_UP_ELEVATION = "sun_up_elevation"
+CONF_AREA_SUN_DOWN_ELEVATION = "sun_down_elevation"
+DEFAULT_AREA_SUN_UP_ELEVATION = 0.0
+DEFAULT_AREA_SUN_DOWN_ELEVATION = -6.0
 
 # Per-area brightness mode config
 CONF_AREA_BRIGHTNESS_SENSOR = "brightness_sensor"
@@ -382,6 +389,14 @@ CONF_AREA_B_WE_LATEST_DOWN = "b_we_latest_down"
 # and school breaks, not just Saturday and Sunday. Closing is untouched: the
 # request is about sleeping in, not about sitting in the dark all day.
 CONF_AREA_WE_NO_UP = "we_no_up"
+# Make up an opening the "do not open" condition held back, once that condition
+# ends while the day is still running (GitHub #14). Time and sun mode only - the
+# brightness mode catches up by itself.
+CONF_AREA_NO_UP_CATCH_UP = "no_up_catch_up"
+# A shading condition whose sensor delivers nothing keeps the shading from
+# *starting* (GitHub #22). Off = ignored, as before. Never releases a shading
+# that is already running: a sensor blinking must not raise the shutters.
+CONF_AREA_SHADE_NEEDS_SENSORS = "shade_needs_sensors"
 
 # Per-area sun protection (elevation range: active when min <= elev <= max)
 CONF_AREA_SUN_PROTECT_ENABLED = "sun_protect_enabled"

@@ -927,6 +927,33 @@ def _condition_slot_met(
     return True if reading is None else reading
 
 
+def shade_sensor_missing(hass: HomeAssistant, cfg: dict[str, Any]) -> bool:
+    """True if one of the shading conditions has a sensor delivering nothing."""
+    for slot in SUN_CONDITION_SLOTS:
+        entity_id = str(cfg.get(sun_condition_keys(slot)[0]) or "").strip()
+        if not entity_id:
+            continue
+        state = hass.states.get(entity_id)
+        if state is None or state.state in ("unknown", "unavailable"):
+            return True
+    return False
+
+
+def no_up_condition_cleared(
+    hass: HomeAssistant, area: dict[str, Any], data: dict[str, Any]
+) -> bool:
+    """True only if the "do not open" condition is readable and says no.
+
+    Stricter than "does not block": a dead sensor must not trigger the opening
+    it held back a moment ago.
+    """
+    area_id = str(area.get(CONF_AREA_ID) or "")
+    reading = _slot_reading(
+        hass, area, NO_UP_CONDITION_SLOT, condition_memory(data, area_id)
+    )
+    return reading is False
+
+
 def sun_extra_conditions_met(
     hass: HomeAssistant,
     area: dict[str, Any],

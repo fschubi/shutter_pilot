@@ -590,7 +590,7 @@ de:{
   sec_noup:"Hochfahren unterbinden",
   sec_noup_sub:"Wochenende, Ferien, Urlaub",
   f_noup_intro:"Betrifft nur das automatische Hochfahren. Runterfahren und Beschattung laufen weiter – sonst stünde das Haus abends offen.",
-  f_we_no_up:"Am Wochenende gar nicht hochfahren",
+  f_sun_by_elev:"Nach Sonnenhöhe statt Versatz fahren",f_sun_by_elev_hint:"Gefahren wird, wenn die Sonne die eingestellte Höhe erreicht. 0° ist etwa Sonnenauf-/-untergang, -6° Ende der bürgerlichen Dämmerung. Zeitgrenzen und Zufallsversatz gelten weiter. Wird die Höhe an einem Tag nie erreicht, gilt Sonnenauf-/-untergang mit Versatz.",f_sun_up_elev:"Hochfahren bei Sonnenhöhe",f_sun_down_elev:"Runterfahren bei Sonnenhöhe",f_no_up_catch_up:"Ausgefallene Hochfahrt nachholen",f_no_up_catch_up_hint:"Hat die Bedingung die Hochfahrt verhindert und fällt sie weg, solange es noch Tag ist, wird einmal hochgefahren. Nach einem Neustart oder Speichern wird nichts nachgeholt.",f_shade_needs_sensors:"Ohne Sensorwert nicht beschatten",f_shade_needs_sensors_hint:"Liefert ein Bedingungssensor nichts, beginnt die Beschattung nicht. Eine laufende Beschattung bleibt bestehen. Ohne Haken wird der Sensor ignoriert.",f_we_no_up:"Am Wochenende gar nicht hochfahren",
   f_we_no_up_hint:"Ausschlafen statt später aufstehen. Ist oben ein Sondertage-Sensor eingetragen, entscheidet der – damit gilt das auch für Feiertage, Ferien und Schichtdienst, und wer samstags arbeitet, kann Sonnabend zum Arbeitstag erklären.",
   f_no_up_cond:"Bedingung „nicht hochfahren\"",
   f_no_up_hint:"Solange das zutrifft, bleibt der Rollladen morgens unten. Passend für einen Ferien- oder Urlaubshelfer (an/aus), einen Zeitplan-Helfer oder eine Auswahlliste. Nicht eingetragen oder Sensor nicht lesbar heißt: fahren.",
@@ -971,7 +971,7 @@ en:{
   sec_noup:"Block opening",
   sec_noup_sub:"weekend, holidays, leave",
   f_noup_intro:"Affects the automated opening only. Closing and shading keep running – otherwise the house would stand open all evening.",
-  f_we_no_up:"Never open on a weekend",
+  f_sun_by_elev:"Drive by sun elevation instead of offset",f_sun_by_elev_hint:"Drives when the sun reaches the set elevation. 0° is about sunrise/sunset, -6° the end of civil twilight. Time bounds and random offset still apply. On a day the elevation is never reached, sunrise/sunset plus offset is used.",f_sun_up_elev:"Open at sun elevation",f_sun_down_elev:"Close at sun elevation",f_no_up_catch_up:"Make up a held-back opening",f_no_up_catch_up_hint:"If the condition kept the shutters down and ends while it is still daytime, they open once. Nothing is made up after a restart or after saving.",f_shade_needs_sensors:"No shading without a sensor value",f_shade_needs_sensors_hint:"If a condition sensor delivers nothing, shading does not start. A running shading stays. Unticked, the sensor is ignored.",f_we_no_up:"Never open on a weekend",
   f_we_no_up_hint:"Sleeping in rather than getting up later. If a special-days sensor is configured above, that one decides – which covers public holidays, school breaks and shift work, and lets anyone who works Saturdays declare it a working day.",
   f_no_up_cond:"Condition \\u201cdo not open\\u201d",
   f_no_up_hint:"While this holds, the shutter stays down in the morning. Suits a holiday or leave helper (on/off), a schedule helper or a select list. Not configured, or an unreadable sensor, means: drive.",
@@ -1294,7 +1294,7 @@ fr:{
   sec_noup:"Empêcher l'ouverture",
   sec_noup_sub:"week-end, vacances, congés",
   f_noup_intro:"Ne concerne que l'ouverture automatique. La fermeture et l'ombrage continuent – sinon la maison resterait ouverte toute la soirée.",
-  f_we_no_up:"Ne jamais ouvrir le week-end",
+  f_sun_by_elev:"Piloter selon la hauteur du soleil au lieu du décalage",f_sun_by_elev_hint:"Le mouvement a lieu quand le soleil atteint la hauteur réglée. 0° correspond environ au lever/coucher, -6° à la fin du crépuscule civil. Les limites horaires et le décalage aléatoire restent valables. Si la hauteur n’est jamais atteinte, le lever/coucher avec décalage s’applique.",f_sun_up_elev:"Ouvrir à la hauteur du soleil",f_sun_down_elev:"Fermer à la hauteur du soleil",f_no_up_catch_up:"Rattraper l’ouverture empêchée",f_no_up_catch_up_hint:"Si la condition a empêché l’ouverture et cesse pendant la journée, les volets s’ouvrent une fois. Rien n’est rattrapé après un redémarrage ou un enregistrement.",f_shade_needs_sensors:"Pas d’ombrage sans valeur de capteur",f_shade_needs_sensors_hint:"Si un capteur de condition ne renvoie rien, l’ombrage ne démarre pas. Un ombrage en cours reste actif. Sans la case, le capteur est ignoré.",f_we_no_up:"Ne jamais ouvrir le week-end",
   f_we_no_up_hint:"Faire la grasse matinée plutôt que se lever plus tard. Si un capteur de jours particuliers est réglé plus haut, c'est lui qui décide – ce qui couvre jours fériés, vacances scolaires et travail posté, et permet à qui travaille le samedi d'en faire un jour ouvré.",
   f_no_up_cond:"Condition « ne pas ouvrir »",
   f_no_up_hint:"Tant qu'elle est vraie, le volet reste baissé le matin. Convient à un assistant vacances ou congés (marche/arrêt), à un planning ou à une liste de choix. Non renseignée, ou capteur illisible : on ouvre.",
@@ -1617,7 +1617,7 @@ es:{
   sec_noup:"Impedir la apertura",
   sec_noup_sub:"fin de semana, vacaciones, permisos",
   f_noup_intro:"Afecta solo a la apertura automática. El cierre y el sombreado siguen funcionando; de lo contrario la casa quedaría abierta toda la tarde.",
-  f_we_no_up:"No abrir nunca en fin de semana",
+  f_sun_by_elev:"Mover según la altura del sol en vez del desfase",f_sun_by_elev_hint:"Se mueve cuando el sol alcanza la altura indicada. 0° es aproximadamente el amanecer/atardecer, -6° el final del crepúsculo civil. Los límites horarios y el desfase aleatorio siguen vigentes. Si la altura no se alcanza ese día, se usa amanecer/atardecer con desfase.",f_sun_up_elev:"Subir a la altura solar",f_sun_down_elev:"Bajar a la altura solar",f_no_up_catch_up:"Recuperar la subida bloqueada",f_no_up_catch_up_hint:"Si la condición impidió subir y deja de cumplirse cuando aún es de día, se sube una vez. Tras reiniciar o guardar no se recupera nada.",f_shade_needs_sensors:"Sin valor del sensor no sombrear",f_shade_needs_sensors_hint:"Si un sensor de condición no da valor, el sombreado no empieza. Un sombreado activo se mantiene. Sin marcar, el sensor se ignora.",f_we_no_up:"No abrir nunca en fin de semana",
   f_we_no_up_hint:"Dormir hasta tarde en lugar de levantarse más tarde. Si arriba hay un sensor de días especiales, decide ese: cubre festivos, vacaciones escolares y turnos, y quien trabaje los sábados puede declararlo laborable.",
   f_no_up_cond:"Condición «no abrir»",
   f_no_up_hint:"Mientras se cumpla, la persiana se queda abajo por la mañana. Sirve un ayudante de vacaciones (on/off), un ayudante de horario o una lista de selección. Sin configurar, o sensor ilegible: se abre.",
@@ -1940,7 +1940,7 @@ it:{
   sec_noup:"Impedire l'apertura",
   sec_noup_sub:"weekend, vacanze, ferie",
   f_noup_intro:"Riguarda solo l'apertura automatica. Chiusura e ombreggiatura continuano, altrimenti la casa resterebbe aperta tutta la sera.",
-  f_we_no_up:"Non aprire mai nel weekend",
+  f_sun_by_elev:"Muovi in base all’altezza del sole invece dello scostamento",f_sun_by_elev_hint:"Il movimento avviene quando il sole raggiunge l’altezza impostata. 0° è circa alba/tramonto, -6° la fine del crepuscolo civile. Limiti orari e scostamento casuale restano validi. Se l’altezza non viene mai raggiunta, vale alba/tramonto con scostamento.",f_sun_up_elev:"Apri all’altezza del sole",f_sun_down_elev:"Chiudi all’altezza del sole",f_no_up_catch_up:"Recupera l’apertura bloccata",f_no_up_catch_up_hint:"Se la condizione ha impedito l’apertura e termina mentre è ancora giorno, si apre una volta. Dopo un riavvio o un salvataggio non si recupera nulla.",f_shade_needs_sensors:"Niente ombreggiatura senza valore del sensore",f_shade_needs_sensors_hint:"Se un sensore di condizione non fornisce nulla, l’ombreggiatura non inizia. Quella in corso resta. Senza spunta il sensore viene ignorato.",f_we_no_up:"Non aprire mai nel weekend",
   f_we_no_up_hint:"Dormire più a lungo invece di alzarsi più tardi. Se sopra è impostato un sensore giorni speciali, decide quello: copre festivi, vacanze scolastiche e turni, e chi lavora il sabato può dichiararlo feriale.",
   f_no_up_cond:"Condizione «non aprire»",
   f_no_up_hint:"Finché è vera, la tapparella resta giù al mattino. Adatta a un helper vacanze o ferie (on/off), a un helper orario o a una lista di scelta. Non impostata, o sensore illeggibile: si apre.",
@@ -2264,7 +2264,7 @@ nl:{
   sec_noup:"Openen verhinderen",
   sec_noup_sub:"weekend, vakantie, verlof",
   f_noup_intro:"Betreft alleen het automatisch openen. Sluiten en zonwering blijven werken – anders stond het huis de hele avond open.",
-  f_we_no_up:"In het weekend nooit openen",
+  f_sun_by_elev:"Op zonnehoogte in plaats van verschuiving",f_sun_by_elev_hint:"Er wordt gereden wanneer de zon de ingestelde hoogte bereikt. 0° is ongeveer zonsopkomst/-ondergang, -6° het einde van de burgerlijke schemering. Tijdgrenzen en willekeurige verschuiving blijven gelden. Wordt de hoogte nooit bereikt, dan geldt zonsopkomst/-ondergang met verschuiving.",f_sun_up_elev:"Openen bij zonnehoogte",f_sun_down_elev:"Sluiten bij zonnehoogte",f_no_up_catch_up:"Geblokkeerde opening inhalen",f_no_up_catch_up_hint:"Heeft de voorwaarde het openen tegengehouden en vervalt die terwijl het nog dag is, dan wordt één keer geopend. Na een herstart of opslaan wordt niets ingehaald.",f_shade_needs_sensors:"Zonder sensorwaarde niet beschaduwen",f_shade_needs_sensors_hint:"Levert een voorwaardesensor niets, dan begint de zonwering niet. Een lopende blijft staan. Zonder vinkje wordt de sensor genegeerd.",f_we_no_up:"In het weekend nooit openen",
   f_we_no_up_hint:"Uitslapen in plaats van later opstaan. Staat hierboven een sensor voor bijzondere dagen, dan beslist die – dat dekt feestdagen, schoolvakanties en ploegendienst, en wie op zaterdag werkt kan die tot werkdag verklaren.",
   f_no_up_cond:"Voorwaarde \\u201eniet openen\\u201d",
   f_no_up_hint:"Zolang dit geldt, blijft het rolluik 's ochtends beneden. Past bij een vakantie- of verlofhelper (aan/uit), een schema-helper of een keuzelijst. Niet ingesteld of sensor onleesbaar betekent: rijden.",
@@ -2588,7 +2588,7 @@ da:{
   sec_noup:"Forhindr åbning",
   sec_noup_sub:"weekend, ferie, fridage",
   f_noup_intro:"Vedrører kun den automatiske åbning. Lukning og afskærmning kører videre – ellers stod huset åbent hele aftenen.",
-  f_we_no_up:"Åbn aldrig i weekenden",
+  f_sun_by_elev:"Kør efter solhøjde i stedet for forskydning",f_sun_by_elev_hint:"Der køres, når solen når den indstillede højde. 0° er cirka solopgang/-nedgang, -6° slutningen af den borgerlige tusmørke. Tidsgrænser og tilfældig forskydning gælder stadig. Nås højden aldrig, bruges solopgang/-nedgang med forskydning.",f_sun_up_elev:"Op ved solhøjde",f_sun_down_elev:"Ned ved solhøjde",f_no_up_catch_up:"Indhent en forhindret åbning",f_no_up_catch_up_hint:"Har betingelsen forhindret åbningen, og ophører den mens det stadig er dag, åbnes der én gang. Efter genstart eller gem indhentes intet.",f_shade_needs_sensors:"Ingen afskærmning uden sensorværdi",f_shade_needs_sensors_hint:"Leverer en betingelsessensor intet, starter afskærmningen ikke. En igangværende fortsætter. Uden flueben ignoreres sensoren.",f_we_no_up:"Åbn aldrig i weekenden",
   f_we_no_up_hint:"At sove længe frem for at stå senere op. Er der sat en sensor for særlige dage ovenfor, bestemmer den – det dækker helligdage, skoleferier og skifteholdsarbejde, og den, der arbejder om lørdagen, kan gøre lørdag til arbejdsdag.",
   f_no_up_cond:"Betingelse \\u201eåbn ikke\\u201d",
   f_no_up_hint:"Så længe den gælder, bliver rullegardinet nede om morgenen. Passer til en ferie- eller fridagshjælper (til/fra), en tidsplanhjælper eller en valgliste. Ikke angivet eller ulæselig sensor betyder: kør.",
@@ -2912,7 +2912,7 @@ sv:{
   sec_noup:"Hindra öppning",
   sec_noup_sub:"helg, lov, ledighet",
   f_noup_intro:"Gäller bara den automatiska öppningen. Stängning och solskydd fortsätter – annars stod huset öppet hela kvällen.",
-  f_we_no_up:"Öppna aldrig på helgen",
+  f_sun_by_elev:"Kör efter solhöjd i stället för förskjutning",f_sun_by_elev_hint:"Körningen sker när solen når inställd höjd. 0° är ungefär soluppgång/-nedgång, -6° slutet av den borgerliga skymningen. Tidsgränser och slumpförskjutning gäller fortfarande. Nås höjden aldrig används soluppgång/-nedgång med förskjutning.",f_sun_up_elev:"Upp vid solhöjd",f_sun_down_elev:"Ner vid solhöjd",f_no_up_catch_up:"Ta igen en förhindrad öppning",f_no_up_catch_up_hint:"Har villkoret hindrat öppningen och upphör det medan det fortfarande är dag, öppnas det en gång. Efter omstart eller sparande tas inget igen.",f_shade_needs_sensors:"Ingen solskuggning utan sensorvärde",f_shade_needs_sensors_hint:"Ger en villkorssensor inget värde startar inte skuggningen. En pågående fortsätter. Utan kryss ignoreras sensorn.",f_we_no_up:"Öppna aldrig på helgen",
   f_we_no_up_hint:"Sova ut i stället för att stiga upp senare. Finns en sensor för särskilda dagar ovan är det den som bestämmer – det täcker helgdagar, skollov och skiftarbete, och den som jobbar på lördagar kan göra lördag till arbetsdag.",
   f_no_up_cond:"Villkor \\u201döppna inte\\u201d",
   f_no_up_hint:"Så länge det gäller stannar persiennen nere på morgonen. Passar en semester- eller ledighetshjälpare (på/av), en schemahjälpare eller en vallista. Ej angivet eller oläslig sensor betyder: kör.",
@@ -3236,7 +3236,7 @@ pl:{
   sec_noup:"Blokada otwierania",
   sec_noup_sub:"weekend, ferie, urlop",
   f_noup_intro:"Dotyczy tylko automatycznego otwierania. Zamykanie i zacienianie działają dalej – inaczej dom stałby otwarty przez cały wieczór.",
-  f_we_no_up:"W weekend w ogóle nie otwierać",
+  f_sun_by_elev:"Steruj według wysokości słońca zamiast przesunięcia",f_sun_by_elev_hint:"Ruch następuje, gdy słońce osiągnie ustawioną wysokość. 0° to w przybliżeniu wschód/zachód, -6° koniec zmierzchu cywilnego. Granice czasowe i losowe przesunięcie nadal obowiązują. Jeśli wysokość nie zostanie osiągnięta, obowiązuje wschód/zachód z przesunięciem.",f_sun_up_elev:"Otwieraj przy wysokości słońca",f_sun_down_elev:"Zamykaj przy wysokości słońca",f_no_up_catch_up:"Nadrób wstrzymane otwarcie",f_no_up_catch_up_hint:"Jeśli warunek wstrzymał otwarcie i przestaje obowiązywać, gdy wciąż jest dzień, rolety otwierają się raz. Po restarcie lub zapisie nic nie jest nadrabiane.",f_shade_needs_sensors:"Bez wartości czujnika nie zacieniaj",f_shade_needs_sensors_hint:"Jeśli czujnik warunku nic nie podaje, zacienianie się nie rozpoczyna. Trwające pozostaje. Bez zaznaczenia czujnik jest pomijany.",f_we_no_up:"W weekend w ogóle nie otwierać",
   f_we_no_up_hint:"Pospać dłużej zamiast wstawać później. Jeśli powyżej ustawiono czujnik dni szczególnych, decyduje on – obejmuje to święta, ferie i pracę zmianową, a kto pracuje w soboty, może uznać sobotę za dzień roboczy.",
   f_no_up_cond:"Warunek „nie otwierać\\u201d",
   f_no_up_hint:"Dopóki jest spełniony, roleta rano zostaje na dole. Pasuje pomocnik ferii lub urlopu (wł./wył.), pomocnik harmonogramu albo lista wyboru. Brak ustawienia lub nieczytelny czujnik oznacza: jedź.",
@@ -3560,7 +3560,7 @@ pt:{
   sec_noup:"Impedir a abertura",
   sec_noup_sub:"fim de semana, férias, folgas",
   f_noup_intro:"Diz respeito apenas à abertura automática. O fecho e o sombreamento continuam – caso contrário a casa ficaria aberta toda a noite.",
-  f_we_no_up:"Nunca abrir ao fim de semana",
+  f_sun_by_elev:"Mover pela altura do sol em vez do desvio",f_sun_by_elev_hint:"Move quando o sol atinge a altura definida. 0° é cerca do nascer/pôr do sol, -6° o fim do crepúsculo civil. Os limites horários e o desvio aleatório continuam válidos. Se a altura nunca for atingida, usa-se nascer/pôr do sol com desvio.",f_sun_up_elev:"Abrir à altura do sol",f_sun_down_elev:"Fechar à altura do sol",f_no_up_catch_up:"Recuperar a abertura impedida",f_no_up_catch_up_hint:"Se a condição impediu a abertura e terminar ainda de dia, abre uma vez. Após reiniciar ou guardar nada é recuperado.",f_shade_needs_sensors:"Sem valor do sensor não sombrear",f_shade_needs_sensors_hint:"Se um sensor de condição não der valor, o sombreamento não começa. Um sombreamento ativo mantém-se. Sem a marca, o sensor é ignorado.",f_we_no_up:"Nunca abrir ao fim de semana",
   f_we_no_up_hint:"Dormir até tarde em vez de levantar mais tarde. Se acima estiver definido um sensor de dias especiais, é ele que decide – cobre feriados, férias escolares e turnos, e quem trabalha ao sábado pode declará-lo dia útil.",
   f_no_up_cond:"Condição «não abrir»",
   f_no_up_hint:"Enquanto se verificar, o estore fica em baixo de manhã. Serve um ajudante de férias ou folgas (ligado/desligado), um ajudante de horário ou uma lista de seleção. Não definido, ou sensor ilegível, significa: abrir.",
@@ -3884,7 +3884,7 @@ nb:{
   sec_noup:"Hindre åpning",
   sec_noup_sub:"helg, ferie, fridager",
   f_noup_intro:"Gjelder bare den automatiske åpningen. Lukking og skjerming går videre – ellers ville huset stå åpent hele kvelden.",
-  f_we_no_up:"Aldri åpne i helgen",
+  f_sun_by_elev:"Kjør etter solhøyde i stedet for forskyvning",f_sun_by_elev_hint:"Det kjøres når solen når innstilt høyde. 0° er omtrent soloppgang/-nedgang, -6° slutten på borgerlig skumring. Tidsgrenser og tilfeldig forskyvning gjelder fortsatt. Nås høyden aldri, brukes soloppgang/-nedgang med forskyvning.",f_sun_up_elev:"Opp ved solhøyde",f_sun_down_elev:"Ned ved solhøyde",f_no_up_catch_up:"Ta igjen en hindret åpning",f_no_up_catch_up_hint:"Har betingelsen hindret åpningen og den opphører mens det ennå er dag, åpnes det én gang. Etter omstart eller lagring tas ingenting igjen.",f_shade_needs_sensors:"Ingen solskjerming uten sensorverdi",f_shade_needs_sensors_hint:"Gir en betingelsessensor ingenting, starter ikke skjermingen. En pågående fortsetter. Uten hake ignoreres sensoren.",f_we_no_up:"Aldri åpne i helgen",
   f_we_no_up_hint:"Sove lenge i stedet for å stå opp senere. Er det satt en sensor for spesielle dager over, er det den som bestemmer – det dekker helligdager, skoleferier og skiftarbeid, og den som jobber lørdager kan gjøre lørdag til arbeidsdag.",
   f_no_up_cond:"Betingelse \\u201eikke åpne\\u201d",
   f_no_up_hint:"Så lenge den gjelder, blir rullegardinet nede om morgenen. Passer til en ferie- eller fridagshjelper (på/av), en tidsplanhjelper eller en valgliste. Ikke satt eller uleselig sensor betyr: kjør.",
@@ -5484,8 +5484,11 @@ class ShutterPilotPanel extends PanelBase {
   }
   _renderSunInfo(area,d){
     const sun=d.sun||{};
-    const offUp=parseInt(area.sunrise_offset)||0;
-    const offDown=parseInt(area.sunset_offset)||0;
+    /* Nach Sonnenhoehe ruhen die Versaetze; die Zeit kommt vom Backend. */
+    const byElev=!!area.sun_by_elevation;
+    const offUp=byElev?0:parseInt(area.sunrise_offset)||0;
+    const offDown=byElev?0:parseInt(area.sunset_offset)||0;
+    const atElev=(v,dflt)=>byElev?html`<span class="sun-off">(${this.t("sun_elevation")} ${Number(v??dflt)}°)</span>`:"";
     const fmtTime=(iso,offsetMin)=>{
       if(!iso)return "–";
       try{const dt=new Date(iso);dt.setMinutes(dt.getMinutes()+offsetMin);return dt.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});}catch(e){return "–";}
@@ -5512,12 +5515,12 @@ class ShutterPilotPanel extends PanelBase {
         <span>${this.t("sun_next_rise")}: <b>${fmtRaw(sun.next_rising)}</b></span>
         ${offUp?html`<span class="sun-off">(${this.t("sun_offset")}: ${offUp>0?"+":""}${offUp} min → ${this.t("sun_trigger_up")} <b>${triggerUp}</b>)</span>`:
           html`<span class="sun-off">(${this.t("sun_trigger_up")} <b>${triggerUp}</b>)</span>`}
-        ${tr?bound(tr.up_bound,tr.up_bound_time):""} ${tr?jitter(tr.up_jitter):""}</div>
+        ${atElev(area.sun_up_elevation,0)} ${tr?bound(tr.up_bound,tr.up_bound_time):""} ${tr?jitter(tr.up_jitter):""}</div>
       <div class="sun-row"><ha-icon icon="mdi:weather-sunset-down"></ha-icon>
         <span>${this.t("sun_next_set")}: <b>${fmtRaw(sun.next_setting)}</b></span>
         ${offDown?html`<span class="sun-off">(${this.t("sun_offset")}: ${offDown>0?"+":""}${offDown} min → ${this.t("sun_trigger_down")} <b>${triggerDown}</b>)</span>`:
           html`<span class="sun-off">(${this.t("sun_trigger_down")} <b>${triggerDown}</b>)</span>`}
-        ${tr?bound(tr.down_bound,tr.down_bound_time):""} ${tr?jitter(tr.down_jitter):""}</div>
+        ${atElev(area.sun_down_elevation,-6)} ${tr?bound(tr.down_bound,tr.down_bound_time):""} ${tr?jitter(tr.down_jitter):""}</div>
       <div class="sun-row"><ha-icon icon="mdi:angle-acute"></ha-icon>
         <span>${this.t("sun_elevation")}: <b>${elev}</b></span></div>
     </div>`;
@@ -5691,8 +5694,16 @@ class ShutterPilotPanel extends PanelBase {
            Optionen stehen und gelten wieder, sobald ein Modus gewählt wird. */""}
       `)}${m==="none"?"":this._sec(MODE_ICONS[m]||"mdi:clock-outline","sec_schedule","sec_schedule_"+m,html`
       ${m==="time"?html`${tm("time_up",T("f_time_up"))}${tm("time_down",T("f_time_down"))}${tm("time_we_up",T("f_time_we_up"))}${tm("time_we_down",T("f_time_we_down"))}`:
-        m==="sun"?html`${rng("sunrise_offset",T("f_sunrise_off"),-60,60,1," min")}${rng("sunset_offset",T("f_sunset_off"),-60,60,1," min")}
-          <div class="hint">${T("f_sun_off_hint")}</div>
+        m==="sun"?html`${a.sun_by_elevation
+          ?html`${rng("sun_up_elevation",T("f_sun_up_elev"),-18,30,0.5,"°")}${rng("sun_down_elevation",T("f_sun_down_elev"),-18,30,0.5,"°")}`
+          :html`${rng("sunrise_offset",T("f_sunrise_off"),-60,60,1," min")}${rng("sunset_offset",T("f_sunset_off"),-60,60,1," min")}
+          <div class="hint">${T("f_sun_off_hint")}</div>`}
+          ${this._adv(!!a.sun_by_elevation,html`<div class="field"><label><input type="checkbox" .checked=${!!a.sun_by_elevation}
+            @change=${e=>{a.sun_by_elevation=e.target.checked;
+              /* Sonst zeigt der Schieber sein Minimum, gefahren wird die Vorgabe. */
+              if(a.sun_by_elevation){if(a.sun_up_elevation==null)a.sun_up_elevation=0;if(a.sun_down_elevation==null)a.sun_down_elevation=-6;}
+              this.requestUpdate();}}> ${T("f_sun_by_elev")}</label>
+            <div class="hint">${T("f_sun_by_elev_hint")}</div></div>`)}
           ${this._adv(["sun_earliest_up","sun_latest_up","sun_earliest_down","sun_latest_down","sun_we_earliest_up","sun_we_latest_up","sun_we_earliest_down","sun_we_latest_down"].some(k=>!!a[k]),html`<div class="hint" style="margin-top:10px"><b>${T("f_bounds_title")}</b><br>${T("f_bounds_hint")}</div>
           ${bd("sun_earliest_up",T("f_earliest_up"),"07:30")}${bd("sun_latest_up",T("f_latest_up"),"09:00")}
           ${bd("sun_earliest_down",T("f_earliest_down"),"17:00")}${bd("sun_latest_down",T("f_latest_down"),"22:30")}
@@ -5790,6 +5801,9 @@ class ShutterPilotPanel extends PanelBase {
           <div class="hint">${T("f_shade_only_when_open_hint")}</div></div>
         <div class="hint" style="margin-top:10px"><b>${T("f_sun_cond_title")}</b><br>${T("f_sun_cond_hint")}</div>
         ${this._renderConditionSlots(a,ep)}
+        ${["a","b","c","d"].some(x=>a[`sun_cond_${x}_entity`])?html`<div class="field"><label><input type="checkbox" .checked=${!!a.shade_needs_sensors}
+          @change=${e=>{a.shade_needs_sensors=e.target.checked;this.requestUpdate();}}> ${T("f_shade_needs_sensors")}</label>
+          <div class="hint">${T("f_shade_needs_sensors_hint")}</div></div>`:""}
         ${/* Zweite Beschattungsposition: die Bedingung steht am Bereich, die
              Position am Rollladen – dasselbe Paar wie beim abweichenden
              Schliessen. Ohne hinterlegte Position an einem Rollladen bleibt
@@ -5848,6 +5862,9 @@ class ShutterPilotPanel extends PanelBase {
       ${ep("sun_cond_no_up_entity",T("f_no_up_cond"),COND_DOMAINS,HINTS.condition)}
       ${a.sun_cond_no_up_entity?this._renderCondDetail(a,"no_up",a.sun_cond_no_up_entity):""}
       <div class="hint">${T("f_no_up_hint")}</div>
+      ${a.sun_cond_no_up_entity&&(m==="time"||m==="sun")?html`<div class="field"><label><input type="checkbox" .checked=${!!a.no_up_catch_up}
+        @change=${e=>{a.no_up_catch_up=e.target.checked;this.requestUpdate();}}> ${T("f_no_up_catch_up")}</label>
+        <div class="hint">${T("f_no_up_catch_up_hint")}</div></div>`:""}
 
       `)}${this._xsec(!!a.down_light_entity,"mdi:lightbulb-outline","sec_light","sec_light_sub",html`
       ${m==="none"?html`<div class="hint warn">⚠️ ${T("f_needs_schedule")}</div>`:""}

@@ -4,6 +4,19 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-11-29 – 2.42.1: Sichtschutz-Ende hebt neuere Entscheidungen nicht mehr auf (Claus #276)
+
+Sichtschutz-Höhe = Schließposition (beide 0): `_end` erkannte die Abendfahrt nur an der Höhe und
+fuhr auf die alte Stellung zurück. Neu `helpers.note_privacy_superseded()` (Gegenstück zu
+`note_privacy_missed_up`, verwirft die zurückgehaltene Hochfahrt), gesetzt in Scheduler,
+Helligkeit, `services.py` (Gruppen, `resume_automation`) und `async_frost_release`; `_start`
+löscht den Merker. Wartet die Fahrt noch aufs Fenster (`drive_after_close_pending`), gilt die
+Rückfahrt. Mitgefunden: Sonnen-Rollenwechsel überfuhr das Schließen; Wechsel auf „Höhe
+unverändert“ ließ die Höhe hängen; Frostsperren-Ende öffnete über den Sichtschutz; Nachholen
+über Nacht scheiterte an abweichender Höhe. **Neuer Fahrweg, der schließt → Merker setzen.**
+Nicht im echten HA geprüft.
+**Verifiziert:** `tests/test_privacy_superseded.py` (11), Gegenproben je Korrektur.
+
 ### 2026-11-26 – 2.42.0: Insektenschutz (Claus #267), Frostschutz beim Öffnen (MartyBr #268)
 
 **Insektenschutz** (`insect_guard.py`, Callback `insect_guard`, Vorlage Referenzfahrt): je

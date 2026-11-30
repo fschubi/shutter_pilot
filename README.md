@@ -564,6 +564,10 @@ Each area can be limited to certain months, e.g. April to September. Ranges may 
 
 A temperature condition usually makes this unnecessary: if the winter forecast stays below the threshold, no shading happens anyway.
 
+### When a condition sensor drops out
+
+A sensor without a value is ignored by the shading. With **“No shading without a sensor value”** (area, below the conditions, off by default) shading does not **start** then, for example right after a restart while the weather station has not reported yet. A running shading stays.
+
 ### Shading only during certain hours
 
 Elevation, window direction, conditions and the shading season all describe
@@ -660,6 +664,8 @@ morning. **An unreadable sensor never blocks** – the other way round every
 shutter would stay down until somebody noticed, and there is no way around that
 from inside the room.
 
+**Make up a held-back opening** (tick in the same section, time and sun mode, off by default): if the condition ends while it is still daytime, the shutters open once. A sensor that reports nothing does not trigger it. Nothing is made up after a restart or after saving. Brightness mode needs no tick, it opens by itself on the next matching reading.
+
 ### Opening later on holidays and school breaks
 
 The **special-days sensor** per area (formerly "workday sensor") switches
@@ -743,6 +749,10 @@ In sun mode the computed moment can be clamped into a clock window:
 Weekends have their own values. Left empty, the weekday values apply. Empty fields generally mean no limit.
 
 All times are local time — the timezone from your Home Assistant settings. The dashboard shows next to each drive time why it differs from the sun time: "· no earlier than 07:30" when a bound applies, or "· Presence: +4 min" with presence simulation enabled.
+
+### By sun elevation instead of offset
+
+The offset reaches ±60 minutes. With **“Drive by sun elevation instead of offset”** (area in sun mode, expert view) the area drives when the sun reaches a set elevation, separately for up and down (−18° to +30°). About 0° is sunrise or sunset, −6° the end of civil twilight. Time bounds and the random offset still apply. On a day the elevation is never reached (for example −18° in summer), sunrise/sunset plus the stored offset is used.
 
 ## Order of the shutters
 

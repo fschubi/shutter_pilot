@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 from .const import (
+    CONF_AREA_SHADE_NEEDS_SENSORS,
     DOMAIN,
     CONF_AREAS,
     CONF_AREA_ID,
@@ -70,6 +71,7 @@ from .helpers import (
     shading_time_window_ok,
     set_cover_sun_protected,
     set_sun_protect_active,
+    shade_sensor_missing,
     sun_extra_conditions_met,
     sun_protect_conditions_met,
     find_area,
@@ -449,6 +451,14 @@ async def setup_elevation_listener(hass: HomeAssistant, entry: ConfigEntry) -> N
                 protect_on and geometry_ok and conditions_ok and season_ok and window_ok
             )
             was_active = is_cover_sun_protected(data, cover)
+            # Only the start waits for the sensors; a running shading carries on.
+            if (
+                should_protect
+                and not was_active
+                and geo.get(CONF_AREA_SHADE_NEEDS_SENSORS)
+                and shade_sensor_missing(hass, geo)
+            ):
+                should_protect = False
 
             # Pause nach Handfahrt (Claus #229): wer die Lamellen gegen die
             # Blendung selbst verstellt hat, will sie nicht bei der naechsten

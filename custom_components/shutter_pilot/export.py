@@ -35,6 +35,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_AREA_SHADE_NEEDS_SENSORS,
     CLOSE_CONDITION_SLOTS,
     FROST_CONDITION_SLOT,
     NO_UP_CONDITION_SLOT,
@@ -403,6 +404,13 @@ def _condition_rows(
         state = hass.states.get(entity_id)
         if labels and (state is None or state.state in ("unknown", "unavailable")):
             note = "Sensor liefert nichts – gilt als nicht erfüllt"
+        if (
+            not labels
+            and cfg.get(CONF_AREA_SHADE_NEEDS_SENSORS)
+            and (state is None or state.state in ("unknown", "unavailable"))
+        ):
+            met = all_met = False
+            note = "Sensor liefert nichts – Beschattung beginnt nicht"
         rows.append(
             f"| {labels[slot] if labels else slot} | `{entity_id}` | "
             f"{_state_of(hass, entity_id)} | "

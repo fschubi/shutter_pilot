@@ -385,3 +385,10 @@ def test_sun_button_drives_the_current_shade_target() -> None:
     result = _run("shade_button.mjs")
     assert result.returncode == 0, "shade_button:\n" + result.stdout + result.stderr
     assert "FAIL" not in result.stdout, result.stdout
+
+
+def test_new_area_fields_of_2_46() -> None:
+    """Sonnenhöhe, Nachholen, Sensorsperre (GitHub #27, #14, #22)."""
+    result = _run("wishes_2_46.mjs")
+    assert result.returncode == 0, "wishes_2_46:\n" + result.stdout + result.stderr
+    assert "FAIL" not in result.stdout, result.stdout

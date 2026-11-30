@@ -4,6 +4,19 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.46.0]
+
+### Neu
+- **Sonnenmodus nach Sonnenhöhe** (GitHub #27). Statt ±60 Minuten Versatz fährt der Bereich bei
+  einer eingestellten Sonnenhöhe, getrennt für Hoch und Runter. Zeitgrenzen und Zufallsversatz
+  gelten weiter; wird die Höhe nie erreicht, gilt Sonnenauf-/-untergang mit Versatz.
+- **Ausgefallene Hochfahrt nachholen** (GitHub #14). Fällt „nicht hochfahren“ tagsüber weg, wird
+  im Zeit- und Sonnenmodus einmal hochgefahren.
+- **Ohne Sensorwert nicht beschatten** (GitHub #22). Ein ausgefallener Bedingungssensor
+  verhindert den Beginn der Beschattung; eine laufende bleibt.
+
+Alle drei sind abgeschaltet, bis du sie anhakst.
+
 ## [2.45.1]
 
 ### Behoben

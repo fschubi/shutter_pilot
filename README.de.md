@@ -575,6 +575,10 @@ Pro Bereich lässt sich einstellen, in welchen Monaten überhaupt beschattet wir
 
 Meist erübrigt sich das durch eine Temperaturbedingung: Wenn die Vorhersage im Winter ohnehin unter der Schwelle bleibt, wird gar nicht erst beschattet.
 
+### Wenn ein Bedingungssensor ausfällt
+
+Ein Sensor ohne Wert wird bei der Beschattung ignoriert. Mit **„Ohne Sensorwert nicht beschatten“** (Bereich, unter den Bedingungen, Vorgabe aus) **beginnt** die Beschattung dann nicht, etwa direkt nach einem Neustart, wenn die Wetterstation noch nicht gemeldet hat. Eine laufende Beschattung bleibt bestehen.
+
 ### Beschattung nur zu bestimmten Uhrzeiten
 
 Elevation, Fensterrichtung, Bedingungen und Beschattungszeitraum beschreiben
@@ -675,6 +679,8 @@ morgens unten. **Ein nicht lesbarer Sensor blockiert nicht** – andersherum
 bliebe jeder Rollladen unten, bis es jemand merkt, und aus dem Zimmer heraus
 kommt man daran nicht vorbei.
 
+**Ausgefallene Hochfahrt nachholen** (Haken im selben Abschnitt, Zeit- und Sonnenmodus, Vorgabe aus): Fällt die Bedingung weg, solange es noch Tag ist, wird einmal hochgefahren. Ein Sensor, der nichts meldet, löst kein Nachholen aus. Nach einem Neustart oder Speichern wird nichts nachgeholt. Im Helligkeitsmodus braucht es den Haken nicht, er fährt bei der nächsten passenden Meldung selbst.
+
 ### Später hochfahren an Ferien- und Feiertagen
 
 Der **Sondertage-Sensor** je Bereich (früher „Workday-Sensor") schaltet zwischen
@@ -760,6 +766,10 @@ Im Sonnenmodus lässt sich der berechnete Zeitpunkt in ein Uhrzeitfenster klemme
 Für das Wochenende gibt es eigene Werte. Bleiben die leer, gelten die Wochentagswerte. Leere Felder bedeuten generell: keine Grenze.
 
 Alle Uhrzeiten sind Ortszeit – die Zeitzone aus den Home-Assistant-Einstellungen. Im Dashboard steht neben der Fahrzeit, warum sie von der Sonnenzeit abweicht: „· frühestens 07:30", wenn die Klammer greift, oder „· Präsenz: +4 min" bei aktiver Präsenzsimulation.
+
+### Nach Sonnenhöhe statt Versatz
+
+Der Versatz reicht bis ±60 Minuten. Mit **„Nach Sonnenhöhe statt Versatz fahren“** (Bereich im Sonnenmodus, Experten-Ansicht) fährt der Bereich stattdessen, wenn die Sonne eine eingestellte Höhe erreicht, getrennt für Hoch und Runter (−18° bis +30°). Etwa 0° ist Sonnenauf- bzw. -untergang, −6° das Ende der bürgerlichen Dämmerung. Zeitgrenzen und Zufallsversatz gelten weiter. Wird die Höhe an einem Tag nie erreicht (z. B. −18° im Sommer), gilt Sonnenauf-/-untergang mit dem gespeicherten Versatz.
 
 ## Reihenfolge der Rollläden
 

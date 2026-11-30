@@ -32,6 +32,11 @@ from .const import (
     CONF_AREA_SUN_WE_LATEST_UP,
     CONF_AREA_SUNRISE_OFFSET,
     CONF_AREA_SUNSET_OFFSET,
+    CONF_AREA_SUN_BY_ELEVATION,
+    CONF_AREA_SUN_DOWN_ELEVATION,
+    CONF_AREA_SUN_UP_ELEVATION,
+    DEFAULT_AREA_SUN_DOWN_ELEVATION,
+    DEFAULT_AREA_SUN_UP_ELEVATION,
     CONF_AREA_TIME_DOWN,
     CONF_AREA_TIME_UP,
     CONF_AREA_TIME_WE_DOWN,
@@ -219,6 +224,43 @@ def _local_sun_time(value: Any) -> datetime | None:
     return dt_util.as_local(moment)
 
 
+def _elevation_time(
+    hass: HomeAssistant, area: dict, day: date, rising: bool
+) -> datetime | None:
+    """When the sun passes the area's elevation on `day`, or None if it does not.
+
+    Computed ahead rather than watched: bounds, jitter and the "next action"
+    sensor all want a clock time. None covers the angles a season never
+    reaches (-18 degrees in a northern June) - the caller falls back to
+    sunrise/sunset, so the shutter is driven either way.
+    """
+    from astral import SunDirection
+
+    from homeassistant.helpers.sun import get_astral_location
+
+    key, fallback = (
+        (CONF_AREA_SUN_UP_ELEVATION, DEFAULT_AREA_SUN_UP_ELEVATION)
+        if rising
+        else (CONF_AREA_SUN_DOWN_ELEVATION, DEFAULT_AREA_SUN_DOWN_ELEVATION)
+    )
+    try:
+        raw = area.get(key)
+        elevation = float(fallback if raw is None or raw == "" else raw)
+        location, _ = get_astral_location(hass)
+        when = location.time_at_elevation(
+            elevation,
+            day,
+            SunDirection.RISING if rising else SunDirection.SETTING,
+        )
+    except (TypeError, ValueError):
+        return None
+    when = dt_util.as_local(when)
+    # An evening time past midnight would never count as "today".
+    if when.date() != day or (not rising and when.hour < 12):
+        return None
+    return when
+
+
 def get_sun_mode_trigger_details(
     hass: HomeAssistant, area: dict, now: datetime
 ) -> dict[str, Any]:
@@ -252,14 +294,24 @@ def get_sun_mode_trigger_details(
     jitter_down = get_random_offset(area, day, DIRECTION_DOWN)
     off_up += jitter_up
     off_down += jitter_down
+    base_up = today_sr + timedelta(minutes=off_up)
+    base_down = today_ss + timedelta(minutes=off_down)
+    if area.get(CONF_AREA_SUN_BY_ELEVATION):
+        # The offsets belong to the other way of asking; only the jitter stays.
+        at_up = _elevation_time(hass, area, day, True)
+        at_down = _elevation_time(hass, area, day, False)
+        if at_up is not None:
+            base_up = at_up + timedelta(minutes=jitter_up)
+        if at_down is not None:
+            base_down = at_down + timedelta(minutes=jitter_down)
 
     trigger_up, bound_up, bound_up_time = _clamp_with_reason(
-        today_sr + timedelta(minutes=off_up),
+        base_up,
         _bound(hass, area, now_local, CONF_AREA_SUN_EARLIEST_UP, CONF_AREA_SUN_WE_EARLIEST_UP),
         _bound(hass, area, now_local, CONF_AREA_SUN_LATEST_UP, CONF_AREA_SUN_WE_LATEST_UP),
     )
     trigger_down, bound_down, bound_down_time = _clamp_with_reason(
-        today_ss + timedelta(minutes=off_down),
+        base_down,
         _bound(hass, area, now_local, CONF_AREA_SUN_EARLIEST_DOWN, CONF_AREA_SUN_WE_EARLIEST_DOWN),
         _bound(hass, area, now_local, CONF_AREA_SUN_LATEST_DOWN, CONF_AREA_SUN_WE_LATEST_DOWN),
     )
