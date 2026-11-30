@@ -54,6 +54,7 @@ from .helpers import (
     is_system_enabled,
     only_shutters,
     set_cover_position,
+    privacy_hold_tilt,
 )
 from .schedule_times import DIRECTION_UP, get_next_action
 from .window_helper import (
@@ -277,7 +278,9 @@ async def setup_window_triggers(hass: HomeAssistant, entry: ConfigEntry) -> None
                     cover_entity,
                     target_pos,
                     reason,
-                    tilt_position=pending_entry.get("tilt"),
+                    tilt_position=privacy_hold_tilt(
+                        hass, data, shutter, cover_entity, pending_entry.get("tilt")
+                    ),
                 )
             )
             _LOGGER.info(

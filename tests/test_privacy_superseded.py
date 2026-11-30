@@ -113,7 +113,8 @@ class TestEveningCloseDuringPrivacy:
         await _set(hass, "off")
 
         assert _positions(calls) == []
-        assert _tilts(calls) == []
+        # Der Winkel des Schliessens wird jetzt erst hier gesendet (#280).
+        assert _tilts(calls) == [90]
 
     async def test_with_the_height_kept_the_slats_stay_closed(self, hass, calls):
         shutter = _claus(**{CONF_KEEP_POSITION_PRIVACY: True})
@@ -126,7 +127,8 @@ class TestEveningCloseDuringPrivacy:
         await _set(hass, "off")
 
         assert _positions(calls) == []
-        assert _tilts(calls) == []
+        # Der Winkel des Schliessens wird jetzt erst hier gesendet (#280).
+        assert _tilts(calls) == [90]
 
     async def test_a_held_opening_is_void_after_the_close(self, hass, calls):
         _, data = await _setup(hass, shutter=_claus(), position=0)
@@ -167,7 +169,8 @@ class TestEveningCloseDuringPrivacy:
         await _set(hass, "off")
 
         assert _positions(calls) == []
-        assert _tilts(calls) == []
+        # Der Winkel des Schliessens wird jetzt erst hier gesendet (#280).
+        assert _tilts(calls) == [90]
 
     async def test_a_close_before_the_privacy_does_not_count(self, hass, calls):
         await _setup(hass, shutter=_claus(), position=62)
@@ -294,4 +297,5 @@ class TestFrostReleaseDuringPrivacy:
         await _set(hass, "off")
 
         assert _positions(calls) == []
-        assert _tilts(calls) == []
+        # Der Winkel des Schliessens wird jetzt erst hier gesendet (#280).
+        assert _tilts(calls) == [90]

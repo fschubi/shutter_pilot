@@ -4,6 +4,17 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-11-29 – 2.43.0: Zweite Sichtschutz-Stufe (Claus #276)
+
+`privacy2_entity`/`_invert`, `position_privacy2`/`tilt_privacy2` (Rückfall 0/0), `keep_*`, Rolle
+`ROLE_PRIVACY2`. `privacy_active()` = Stufe 1 **oder** 2 (alle Sperren erben das), `privacy_role()`
+gibt Stufe 2 Vorrang (auch vor Sonne). `_switch_role`: Einschalten der Stufe 2 ist ein neuer Wunsch
+und fährt auch nach Abendfahrt/Handfahrt, Rückfahrziel wird dabei neu gemerkt; beim Wechsel auf
+„unverändert“ kommen Höhe **und** Winkel von vorher zurück (`record["tilted"]`). Panel `_adv`,
+4 Schlüssel ×11 (je 598). Lamellen „unverändert“ hat wie bei Stufe 1 keinen Haken im Panel.
+**Verifiziert:** `tests/test_privacy_stage2.py` (11), `tests/panel/privacy2.mjs`, Gegenproben je
+≥1 Test. Nicht im Browser, nicht im echten HA geprüft.
+
 ### 2026-11-29 – 2.42.1: Sichtschutz-Ende hebt neuere Entscheidungen nicht mehr auf (Claus #276)
 
 Sichtschutz-Höhe = Schließposition (beide 0): `_end` erkannte die Abendfahrt nur an der Höhe und

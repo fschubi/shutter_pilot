@@ -44,6 +44,7 @@ from .helpers import (
     is_shutter_automation_enabled,
     shutter_held,
     privacy_active,
+    privacy_hold_tilt,
     note_privacy_missed_up,
     note_privacy_superseded,
     register_minute_callback,
@@ -216,6 +217,8 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
                     continue
                 if moved > 0 and delay > 0:
                     await asyncio.sleep(delay)
+                if not direction_up:
+                    tilt = privacy_hold_tilt(hass, data, shutter, cover, tilt)
                 await set_cover_position(
                     hass,
                     entry,

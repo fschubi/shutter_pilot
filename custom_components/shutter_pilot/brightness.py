@@ -66,6 +66,7 @@ from .helpers import (
     is_shutter_automation_enabled,
     shutter_held,
     privacy_active,
+    privacy_hold_tilt,
     note_privacy_missed_up,
     note_privacy_superseded,
     only_shutters,
@@ -239,9 +240,12 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
         index: int,
         tilt: float | None = None,
         area_id: str = "",
+        closing: dict | None = None,
     ) -> None:
         if delay > 0 and index > 0:
             await asyncio.sleep(delay * index)
+        if closing is not None:
+            tilt = privacy_hold_tilt(hass, data, closing, entity_id, tilt)
         await set_cover_position(
             hass,
             entry,
@@ -376,7 +380,7 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
             hass.async_create_task(
                 _set_cover_position_with_delay(
                     cover_entity, pos, reason, drive_delay, idx,
-                    tilt=tilt, area_id=area_id,
+                    tilt=tilt, area_id=area_id, closing=shutter,
                 )
             )
             idx += 1

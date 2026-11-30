@@ -54,7 +54,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1246 Tests)
+tests/               pytest-Suite (1257 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -315,7 +315,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1246 Tests, ~60 s
+.venv/bin/pytest            # 1257 Tests, ~70 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -344,12 +344,22 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.46.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.46.1**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-11-30 – 2.46.1: Abendfahrt lässt die Sichtschutz-Lamellen (Claus #280)
+
+`helpers.privacy_hold_tilt()`: solange der Sichtschutz einen eigenen Winkel hat, bekommt ein
+automatisches Schließen (Zeitplan, Helligkeit, Fenster-Nachholfahrt, Frost-Ende) die Höhe, aber
+den Sichtschutz-Winkel; der Winkel des Schließens liegt in `_privacy_held_tilt` (nur im Speicher)
+und wird in `_end` gesendet. Handfahrt davor/danach und Dienste gehen vor.
+**Verifiziert:** `tests/test_privacy_close_tilt.py` (11, sechs rot auf altem Stand), neun
+Gegenproben je ≥1 Test; vier Erwartungen in `test_privacy_superseded.py` angepasst (Winkel kommt
+jetzt erst beim Ende). Nicht im echten HA geprüft.
 
 ### 2026-11-30 – 2.46.0: Drei Wünsche (GitHub #27, #14, #22)
 
@@ -391,17 +401,6 @@ Claus hängte `…_raff_nicht_hochfahren` als `insect_guard_entity` ein – „a
 genau verkehrt. Neu `insect_guard_invert` (Panel-Haken erst mit Bedingung, 1 Schlüssel ×11,
 je 599). Toter Sensor bleibt auch umgekehrt „nein“. **Verifiziert:** 4 neue Fälle in
 `test_insect_guard.py`, Gegenproben. Nicht im echten HA geprüft.
-
-### 2026-11-29 – 2.43.0: Zweite Sichtschutz-Stufe (Claus #276)
-
-`privacy2_entity`/`_invert`, `position_privacy2`/`tilt_privacy2` (Rückfall 0/0), `keep_*`, Rolle
-`ROLE_PRIVACY2`. `privacy_active()` = Stufe 1 **oder** 2 (alle Sperren erben das), `privacy_role()`
-gibt Stufe 2 Vorrang (auch vor Sonne). `_switch_role`: Einschalten der Stufe 2 ist ein neuer Wunsch
-und fährt auch nach Abendfahrt/Handfahrt, Rückfahrziel wird dabei neu gemerkt; beim Wechsel auf
-„unverändert“ kommen Höhe **und** Winkel von vorher zurück (`record["tilted"]`). Panel `_adv`,
-4 Schlüssel ×11 (je 598). Lamellen „unverändert“ hat wie bei Stufe 1 keinen Haken im Panel.
-**Verifiziert:** `tests/test_privacy_stage2.py` (11), `tests/panel/privacy2.mjs`, Gegenproben je
-≥1 Test. Nicht im Browser, nicht im echten HA geprüft.
 
 ## graphify
 

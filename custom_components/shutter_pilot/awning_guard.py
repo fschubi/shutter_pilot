@@ -86,6 +86,7 @@ from .helpers import (
     only_frost_locked,
     note_privacy_missed_up,
     note_privacy_superseded,
+    privacy_hold_tilt,
     privacy_active,
     storm_barred,
     emergency_held,
@@ -591,6 +592,8 @@ async def async_frost_release(
         _forget_stale_window_state(hass, entry, data, cover)
         _drop_frost_marker(hass, entry, data, cover)
         return
+    if role != ROLE_OPEN:
+        tilt = privacy_hold_tilt(hass, data, shutter, cover, tilt)
     ok = await set_cover_position(
         hass, entry, cover, position, "Frost lock released – catch up", tilt_position=tilt
     )

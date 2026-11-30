@@ -364,6 +364,41 @@ def privacy_role(
     return ROLE_PRIVACY
 
 
+def privacy_hold_tilt(
+    hass: HomeAssistant,
+    data: dict[str, Any],
+    shutter: dict[str, Any],
+    cover: str,
+    tilt: float | None,
+) -> float | None:
+    """The slat angle an automatic close may send while privacy holds.
+
+    The height still closes, the slats stay at the privacy angle, and the angle
+    of the close is kept for when privacy ends (Claus, simon42 #280). Slats
+    moved by hand since the privacy drive are not held.
+    """
+    held: dict[str, tuple[float, float]] = data.setdefault("_privacy_held_tilt", {})
+    record = data.get("_privacy", {}).get(cover)
+    own = None
+    if (
+        tilt is not None
+        and record is not None
+        and privacy_active(hass, shutter)
+        and data.get("_hand_moved_at", {}).get(cover, float("-inf")) <= record["at"]
+    ):
+        own = get_tilt_for_role(shutter, record.get("role", ROLE_PRIVACY))
+    if own is None:
+        held.pop(cover, None)
+        return tilt
+    held[cover] = (tilt, time.monotonic())
+    return own
+
+
+def forget_privacy_held_tilt(data: dict[str, Any], cover: str) -> None:
+    """A drive somebody asked for replaces the angle that was waiting."""
+    data.get("_privacy_held_tilt", {}).pop(cover, None)
+
+
 def note_privacy_missed_up(data: dict[str, Any], cover: str) -> None:
     """An opening drive was held back by privacy - catch it up when it ends."""
     data.setdefault("_privacy_missed_up", set()).add(cover)

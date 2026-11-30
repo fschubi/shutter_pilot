@@ -42,6 +42,7 @@ from .const import (
 )
 from .helpers import (
     automation_allowed,
+    forget_privacy_held_tilt,
     get_tilt_for_role,
     get_tracked_position,
     is_system_enabled,
@@ -122,6 +123,7 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         pos = role_position(shutter, role)
         tilt = get_tilt_for_role(shutter, role)
         data.get("_privacy_superseded", set()).discard(cover)
+        forget_privacy_held_tilt(data, cover)
         state[cover] = {
             "pos": resting_position(hass, data, shutter, cover),
             "tilt": _current_tilt(hass, cover),
@@ -151,9 +153,12 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
             # Switching the second stage on is a fresh request, so it drives even
             # after a close or a hand move - and returns to where that left it.
             if newer:
+                # A close that was held back set no angle yet: its own is the
+                # one to return to, not the one privacy is still showing.
+                held = data.get("_privacy_held_tilt", {}).get(cover)
                 record.update(
                     pos=resting_position(hass, data, shutter, cover),
-                    tilt=_current_tilt(hass, cover),
+                    tilt=held[0] if held else _current_tilt(hass, cover),
                     sent=None,
                     tilted=False,
                 )
@@ -192,15 +197,23 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         superseded = _superseded(cover)
         newer_close = cover in data.get("_privacy_superseded", set())
         data.get("_privacy_superseded", set()).discard(cover)
+        held = data.get("_privacy_held_tilt", {}).pop(cover, None)
         if record is None:
             return
         if not (is_system_enabled(hass, entry) and automation_allowed(hass, entry, shutter)):
             return
         # Newer decisions win: an evening close or a service since the privacy
         # started, or a hand move since the privacy drive.
+        hand_at = data.get("_hand_moved_at", {}).get(cover, float("-inf"))
         if superseded and not missed:
+            if held is not None and hand_at <= held[1]:
+                _LOGGER.info("%s: privacy off -> slats of the close", cover)
+                await set_cover_position(
+                    hass, entry, cover, None, "Privacy end - slats of the close",
+                    tilt_position=held[0],
+                )
             return
-        if data.get("_hand_moved_at", {}).get(cover, float("-inf")) > record["at"]:
+        if hand_at > record["at"]:
             return
         sent = record["sent"]
         current = get_tracked_position(hass, shutter, cover)

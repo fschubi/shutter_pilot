@@ -4,6 +4,15 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.46.1]
+
+### Behoben
+- **Abendfahrt während des Sichtschutzes lässt die Lamellen stehen** (Claus, simon42 #280). Die
+  Höhe fährt wie bisher zu, die Lamellen bleiben auf der Sichtschutz-Stellung. Endet der
+  Sichtschutz, stellen sie sich auf den Winkel des Schließens. Gilt für Zeitplan, Helligkeit, die
+  auf das Fenster wartende Fahrt und das Nachholen nach der Frostsperre. Dienste fahren wie
+  verlangt.
+
 ## [2.46.0]
 
 ### Neu
