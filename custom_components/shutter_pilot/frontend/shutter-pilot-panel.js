@@ -6818,6 +6818,13 @@ class ShutterPilotPanel extends PanelBase {
        Klick auf "Runter" ist genau dieser Fall. Gerechnet wird je Rollladen mit
        dem Bereich, der fuer diese Aktion zustaendig ist, wie im Backend. */
     const delays=list.map((s,i)=>i?this._driveDelaySec(s,action,gap):0);
+    /* Beim Klick gefragt: zweite Position, Stufen und Positions-Entitaet
+       haengen an Sensoren. Ohne Antwort gilt die eingetragene Position. */
+    let targets={};
+    if(action==="sun"){
+      try{targets=(await this.hass.callWS({type:"shutter_pilot/shade_targets"}))?.targets||{};}
+      catch(e){targets={};}
+    }
     const call=(s)=>{
       const eid=s.cover_entity_id;
       if(action==="stop")return this.hass.callService("cover","stop_cover",{entity_id:eid});
@@ -6831,9 +6838,22 @@ class ShutterPilotPanel extends PanelBase {
         return this.hass.callService("cover","set_cover_position",{entity_id:eid,position:capped});
       }
       // Lüften nutzt dieselbe Position wie ein gekipptes Fenster.
-      const raw=action==="sun"?(s.position_sun_protect??50):(s.position_when_window_tilted??50);
-      const pos=this._lockClamp(s,Number(raw));
-      return this.hass.callService("cover","set_cover_position",{entity_id:eid,position:pos});
+      const target=action==="sun"?targets[eid]:null;
+      const raw=action==="sun"
+        ?(target?target.position:(s.position_sun_protect??50))
+        :(s.position_when_window_tilted??50);
+      const calls=[];
+      // null = "Höhe unverändert": dann faehrt nur der Winkel.
+      if(raw!==null){
+        const pos=this._lockClamp(s,Number(raw));
+        calls.push(this.hass.callService("cover","set_cover_position",{entity_id:eid,position:pos}));
+      }
+      /* Wer die Lamellen erst nach erreichter Hoehe will, bekommt sie hier
+         nicht gleichzeitig mit der Fahrt – das Warten kann nur der Dienst. */
+      const tilt=target?.tilt;
+      if(tilt!=null&&(raw===null||!s.tilt_after_position))
+        calls.push(this.hass.callService("cover","set_cover_tilt_position",{entity_id:eid,tilt_position:tilt}));
+      return Promise.all(calls);
     };
     if(!delays.some(d=>d>0)){await Promise.all(list.map(call));return;}
     for(let i=0;i<list.length;i++){

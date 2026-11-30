@@ -378,3 +378,10 @@ def test_panel_slider_fallbacks_match_the_backend() -> None:
         "position_closed": DEFAULT_WINDOW_POSITION_CLOSED,
         "position_sun_protect": DEFAULT_WINDOW_POSITION_VENT,
     }
+
+
+def test_sun_button_drives_the_current_shade_target() -> None:
+    """Der Knopf kennt zweite Position und Stufen (GitHub #10)."""
+    result = _run("shade_button.mjs")
+    assert result.returncode == 0, "shade_button:\n" + result.stdout + result.stderr
+    assert "FAIL" not in result.stdout, result.stdout

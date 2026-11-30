@@ -4,6 +4,18 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.45.1]
+
+### Behoben
+- **Sonnenschutz-Knopf im Dashboard** (Alfe-66, GitHub #10). Er fuhr immer die normale
+  Beschattungsposition. Jetzt nimmt er dieselbe wie der Dienst `sun_protect_group`: zweite
+  Position, Beschattungsstufen und Positions-Entität. Steht die Höhe auf „unverändert“, fahren
+  nur die Lamellen. Bei „Lamellen erst nach erreichter Höhe senden“ schickt der Knopf zusammen
+  mit der Höhe keinen Winkel.
+- **Export** nennt jetzt auch die aktuellen Werte der übrigen Bereichsbedingungen:
+  abweichendes Schließen, Frostschutz, „nicht hochfahren“, zweite Position, Stufen und Lüften
+  (angestoßen durch GitHub #33).
+
 ## [2.45.0]
 
 ### Neu

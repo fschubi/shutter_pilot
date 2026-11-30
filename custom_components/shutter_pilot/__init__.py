@@ -24,6 +24,7 @@ from homeassistant.util import dt as dt_util
 from copy import deepcopy
 
 from .const import (
+    CONF_AREA_DOWN_ID,
     DOMAIN,
     AREA_MODE_SUN,
     CONF_SHUTTERS,
@@ -83,6 +84,7 @@ from .cover_tracker import (
 from .position_store import get_position_store
 from .schedule_times import get_sun_mode_trigger_details
 from .helpers import (
+    manual_shade_target,
     apply_covers_driven_from_persisted,
     effective_ui_mode,
     get_sun_protect_status_for_areas,
@@ -424,6 +426,7 @@ def _async_register_websocket(hass: HomeAssistant) -> None:
         _ws_save_settings, _ws_export_config,
         _ws_set_ui_mode, _ws_quick_setup,
         _ws_emergency_open, _ws_emergency_reset,
+        _ws_shade_targets,
     ):
         websocket_api.async_register_command(hass, cmd)
     _LOGGER.debug("Shutter Pilot WebSocket commands registered")
@@ -486,6 +489,44 @@ def _sun_area_triggers(hass: HomeAssistant, areas: list) -> dict:
             "down_jitter": details.get("down_jitter", 0),
         }
     return triggers
+
+
+# -- shade_targets ------------------------------------------------------------
+
+@websocket_api.websocket_command({vol.Required("type"): "shutter_pilot/shade_targets"})
+@callback
+def _ws_shade_targets(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Where the dashboard's sun protection button should drive each cover now.
+
+    Asked at the click rather than carried in get_status: the second position
+    and the levels follow sensors. Read-only, so no admin requirement - the
+    drive itself runs through the cover services, which check the rights.
+    """
+    entry, data = _find_entry_data(hass)
+    if not entry or not data:
+        connection.send_result(msg["id"], {"targets": {}})
+        return
+    areas = {
+        str(a.get(CONF_AREA_ID) or "").strip(): a
+        for a in entry.options.get(CONF_AREAS, [])
+        if isinstance(a, dict)
+    }
+    # Evaluating records hysteresis and level hold; looking must not move them.
+    shadow = {
+        "sun_cond_state": deepcopy(data.get("sun_cond_state", {})),
+        "_shade_level_hold": dict(data.get("_shade_level_hold", {})),
+    }
+    targets: dict[str, dict] = {}
+    for shutter in entry.options.get(CONF_SHUTTERS, []):
+        if not isinstance(shutter, dict):
+            continue
+        cover = str(shutter.get(CONF_COVER_ENTITY_ID) or "").strip()
+        if not cover:
+            continue
+        area = areas.get(str(shutter.get(CONF_AREA_DOWN_ID) or "").strip())
+        position, tilt = manual_shade_target(hass, area, shutter, shadow)
+        targets[cover] = {"position": position, "tilt": tilt}
+    connection.send_result(msg["id"], {"targets": targets})
 
 
 # -- get_status ---------------------------------------------------------------

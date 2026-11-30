@@ -1730,6 +1730,27 @@ def resolve_shade_position(
     return get_position_for_role(shutter, role), role
 
 
+def manual_shade_target(
+    hass: HomeAssistant,
+    area: dict[str, Any] | None,
+    shutter: dict[str, Any],
+    data: dict[str, Any],
+) -> tuple[float | None, float | None]:
+    """Height and slat angle a requested "sun protection" drive goes to.
+
+    One answer for the group service and the dashboard button: the button used
+    to send the plain shading position, ignoring the second one, the levels and
+    the helper entity (Alfe-66, GitHub #10).
+    """
+    position, why = resolve_shade_position(hass, area, shutter, data)
+    if why in (ROLE_SUN_PROTECT, *ROLE_SUN_PROTECT_LEVELS) and position_kept(
+        shutter, why
+    ):
+        position = None
+    tilt_role = why if why in ROLE_SUN_PROTECT_LEVELS else ROLE_SUN_PROTECT
+    return position, get_tilt_for_role(shutter, tilt_role)
+
+
 def shading_enabled(shutter: dict[str, Any]) -> bool:
     """True if this shutter takes part in the shading of its area.
 

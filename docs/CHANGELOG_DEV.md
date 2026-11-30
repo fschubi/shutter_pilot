@@ -4,6 +4,28 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-11-26 – 2.42.0: Insektenschutz (Claus #267), Frostschutz beim Öffnen (MartyBr #268)
+
+**Insektenschutz** (`insect_guard.py`, Callback `insect_guard`, Vorlage Referenzfahrt): je
+Rollladen `insect_guard`, Fenster `insect_guard_from`/`_to` (11–16, über Mitternacht = Wrap),
+`insect_guard_temp_entity` + `_temp_min` (15, ≥; leer = kein Kriterium, tot = nein),
+`insect_guard_entity` (leer = ja, tot = nein). Einmal am Tag bis `top_position()` (100, bei
+umgekehrter Skala 0), warten wie Referenzfahrt, zurück auf `resting_position` + Lamellen – auch
+aus der Beschattung (Claus' Fall). Schon oben = erledigt. `Store` je Entry (Neustart fährt nicht
+doppelt); ohne Position: erledigt ohne Fahrt. Sperren: `automation_allowed`, Sichtschutz, Fenster,
+Fensterzyklus, `frost_opening_applies`. **Frostschutz beim Öffnen**: `ROLE_OPEN_FROST`,
+`position_open_frost` (Rückfall 80, Lamellen = `tilt_open`), `helpers.resolve_open_role()` mit
+der Frost-Bedingung des **Hoch**-Bereichs; eingebaut in `scheduler.drive_shutters` (Zeit/Sonne),
+`brightness._run_up`, Sichtschutz-Nachholen, Beschattungsfreigabe (`elevation`, nur wenn
+`rest_role` = offen). `find_area(entry, id)` und `frost_opening_applies()` neu; zweite
+Öffnungsstufe wartet (ohne „erledigt"). Panel: beide `_adv`, 10 Schlüssel ×11 (je 594),
+Schlüssel in `AWNING_/WINDOW_UNUSED_KEYS`. **Verifiziert:** `pytest` 1162 grün
+(`test_insect_guard.py` 16, `test_frost_open.py` 10, +1 in `test_open_stage2.py`,
+`tests/panel/insect_frost.mjs`); Gegenproben: sechs Brüche im Insektenschutz und die
+Scheduler-Zeile je ≥1 Test; altes Panel → 10 FAIL. **Nicht abgedeckt:** Frostende tagsüber
+holt die volle Öffnung nicht nach; Dienste/Knöpfe (von Hand) fahren weiter ganz auf. Nicht im
+Browser, nicht im echten HA geprüft.
+
 ### 2026-11-26 – 2.41.0: Zweite Schließstufe (Claus, simon42 #267)
 
 Claus' Wunsch 2 aus #267: Abendfahrt Höhe 0 / Lamellen 80, bei völliger Dunkelheit (5 min unter

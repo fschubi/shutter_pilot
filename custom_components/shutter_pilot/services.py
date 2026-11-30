@@ -25,7 +25,6 @@ from .const import (
     ROLE_CLOSED,
     ROLE_OPEN,
     ROLE_SUN_PROTECT,
-    ROLE_SUN_PROTECT_LEVELS,
     ROLE_VENTILATION,
 )
 from .awning_guard import (
@@ -41,7 +40,7 @@ from .helpers import (
     forget_window_cycle,
     get_position_for_role,
     get_tilt_for_role,
-    position_kept,
+    manual_shade_target,
     role_position,
     is_awning,
     has_guard,
@@ -52,7 +51,6 @@ from .helpers import (
     is_cover_sun_protected,
     note_privacy_superseded,
     only_awnings,
-    resolve_shade_position,
     set_cover_position,
     shading_enabled,
 )
@@ -132,7 +130,6 @@ async def _drive_group(
         # repair. The dashboard's area buttons do skip it: there the switch sits
         # two lines above the button, and driving it anyway read as a fault to
         # two people independently.
-        tilt_role = role
         if role == ROLE_SUN_PROTECT:
             if not shading_enabled(shutter):
                 _LOGGER.info(
@@ -141,15 +138,10 @@ async def _drive_group(
                     cover,
                 )
                 continue
-            position, why = resolve_shade_position(hass, area_cfg, shutter, data)
-            if why in (ROLE_SUN_PROTECT, *ROLE_SUN_PROTECT_LEVELS) and position_kept(
-                shutter, why
-            ):
-                position = None
-            if why in ROLE_SUN_PROTECT_LEVELS:
-                tilt_role = why
+            position, tilt = manual_shade_target(hass, area_cfg, shutter, data)
         else:
             position = role_position(shutter, role)
+            tilt = get_tilt_for_role(shutter, role)
         # An awning that must not be out stays in, whoever asked. Judged by the
         # target rather than by the role: close_group on an awning means
         # "retract it", and refusing *that* during a storm would be absurd.
@@ -162,7 +154,6 @@ async def _drive_group(
                     describe_reasons(guard_status(data, cover).get("reasons")),
                 )
                 continue
-        tilt = get_tilt_for_role(shutter, tilt_role)
         eff_pos = position
         if apply_lock_protection:
             eff_pos = get_effective_close_position(hass, shutter, position)

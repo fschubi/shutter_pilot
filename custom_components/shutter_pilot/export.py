@@ -35,6 +35,10 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CLOSE_CONDITION_SLOTS,
+    FROST_CONDITION_SLOT,
+    NO_UP_CONDITION_SLOT,
+    VENT_CONDITION_SLOTS,
     UI_MODE_SIMPLE,
     CONF_DRIVE_AFTER_CLOSE,
     CONF_WINDOW_ENTITY_ID_2,
@@ -329,25 +333,50 @@ def _condition_note(
     return ""
 
 
+# The area conditions with a job of their own, as the report names them.
+_OWN_CONDITION_LABELS = {
+    CLOSE_CONDITION_SLOTS[0]: "Abweichendes Schließen",
+    CLOSE_CONDITION_SLOTS[1]: "Abweichendes Schließen 2",
+    FROST_CONDITION_SLOT: "Frostschutz",
+    NO_UP_CONDITION_SLOT: "Nicht hochfahren",
+    SUN_PROTECT_ALT_CONDITION_SLOT: "Zweite Beschattungsposition",
+    **{
+        slot: f"Beschattungsstufe {level}"
+        for level, slot in enumerate(SHADE_LEVEL_CONDITION_SLOTS, start=1)
+    },
+    VENT_CONDITION_SLOTS[0]: "Lüften",
+    VENT_CONDITION_SLOTS[1]: "Lüften 2",
+}
+
+
 def _condition_rows(
-    hass: HomeAssistant, cfg: dict[str, Any], memory: dict[str, Any]
+    hass: HomeAssistant,
+    cfg: dict[str, Any],
+    memory: dict[str, Any],
+    labels: dict[str, str] | None = None,
 ) -> tuple[list[str], bool]:
     """The extra shading conditions of one config, with their live values.
+
+    With `labels` the area's own conditions are listed instead; those are fail
+    closed, so an unreadable sensor shows as not met.
 
     Returns the markdown rows and whether every condition holds. `memory` must
     be a copy – see the module docstring.
     """
     # Imported here so the private evaluator stays private to helpers.
-    from .helpers import _condition_slot_met
+    from .helpers import _condition_slot_met, _slot_reading
 
     rows: list[str] = []
     all_met = True
-    for slot in SUN_CONDITION_SLOTS:
+    for slot in labels or SUN_CONDITION_SLOTS:
         entity_key, on_key, off_key, states_key = sun_condition_keys(slot)
         entity_id = str(cfg.get(entity_key) or "").strip()
         if not entity_id:
             continue
-        met = _condition_slot_met(hass, cfg, slot, memory)
+        if labels:
+            met = _slot_reading(hass, cfg, slot, memory) is True
+        else:
+            met = _condition_slot_met(hass, cfg, slot, memory)
         all_met = all_met and met
         allowed = cfg.get(states_key)
         if _is_set(allowed):
@@ -370,10 +399,14 @@ def _condition_rows(
                 if inverted
                 else f"ab {_fmt(cfg.get(on_key))} / auf unter {_fmt(cfg.get(off_key))}"
             )
+        note = _condition_note(hass, cfg, slot, entity_id)
+        state = hass.states.get(entity_id)
+        if labels and (state is None or state.state in ("unknown", "unavailable")):
+            note = "Sensor liefert nichts – gilt als nicht erfüllt"
         rows.append(
-            f"| {slot} | `{entity_id}` | {_state_of(hass, entity_id)} | "
-            f"{limits} | {'✅' if met else '❌'} | "
-            f"{_condition_note(hass, cfg, slot, entity_id) or '–'} |"
+            f"| {labels[slot] if labels else slot} | `{entity_id}` | "
+            f"{_state_of(hass, entity_id)} | "
+            f"{limits} | {'✅' if met else '❌'} | {note or '–'} |"
         )
     if not rows:
         return [], True
@@ -1319,6 +1352,11 @@ async def async_build_export(
         rows, _ = _condition_rows(hass, area, _memory_copy(data, area_id))
         if rows:
             out += ["Bedingungen des Bereichs, Werte von jetzt:", "", *rows]
+        own_rows, _ = _condition_rows(
+            hass, area, _memory_copy(data, area_id), _OWN_CONDITION_LABELS
+        )
+        if own_rows:
+            out += ["Weitere Bedingungen des Bereichs, Werte von jetzt:", "", *own_rows]
         # "Warum ist der Rollladen heute unten geblieben" ist sonst nirgends
         # ablesbar: beide Sperren wirken lautlos und lassen keine Spur in den
         # Merkern – da steht dann nur, dass nichts gefahren ist.

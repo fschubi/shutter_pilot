@@ -54,7 +54,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1226 Tests)
+tests/               pytest-Suite (1233 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -269,6 +269,8 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
   Fahrknöpfe nicht – dieselbe Trennung wie auf den Karten.
 - **Die Bedienknöpfe rufen die `cover`-Dienste direkt auf** (damit HA die Rechte
   je Entität prüft). Sie kommen damit an *jedem* Riegel im Backend vorbei.
+  Der Sonnenschutz-Knopf fragt sein Ziel beim Klick ab (`shade_targets` →
+  `manual_shade_target()`, dieselbe Antwort wie der Gruppendienst).
   Viermal doppelt gebaut: Mindestabstand, Markisensperre, Aussperrschutz, Bereichs-Verzögerung (2.27.0). Bei
   einem neuen Riegel ist die erste Frage, ob das Panel ihn kennt. Trennung:
   **Gruppenknopf = Bereich handelt** (Rollladenschalter gilt), **Zeilenknopf und
@@ -289,7 +291,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 
 | Befehl | Rechte |
 | --- | --- |
-| `shutter_pilot/get_status` | alle (lesend) |
+| `shutter_pilot/get_status`, `shade_targets` | alle (lesend) |
 | `save_area`, `delete_area`, `save_shutter`, `delete_shutter` | **Admin** |
 | `save_settings`, `set_master_enabled`, `set_auto_mode`, `set_shutter_automation`, `set_sun_protect` | **Admin** |
 | `emergency_open`, `emergency_reset` | **Admin** |
@@ -313,7 +315,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1226 Tests, ~60 s
+.venv/bin/pytest            # 1233 Tests, ~60 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -342,12 +344,22 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.45.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.45.1**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-11-30 – 2.45.1: Sonnenschutz-Knopf und Export (GitHub-Durchsicht)
+
+Aus der Prüfung aller offenen Issues. Der Dashboard-Knopf schickte `position_sun_protect`, der
+Dienst `resolve_shade_position()` (Alfe-66, #10). Neu `helpers.manual_shade_target()` für beide
+und lesender WebSocket-Befehl `shade_targets` (Schattenkopie des Hysteresespeichers); ohne
+Antwort gilt die eingetragene Zahl. Export: Tabelle „Weitere Bedingungen“ (eigene Slots, fail
+closed) – vorher fehlte u. a. der Frostschutz (#33). **Verifiziert:**
+`tests/test_shade_button_and_export.py` (6), `tests/panel/shade_button.mjs`, Gegenproben gegen
+den alten Stand. Nicht im Browser, nicht im echten HA geprüft.
 
 ### 2026-11-29 – 2.45.0: Fenster-Öffnungsverzögerung und Notfallöffnung (wildcs, GitHub #37)
 
@@ -393,28 +405,6 @@ unverändert“ ließ die Höhe hängen; Frostsperren-Ende öffnete über den Si
 über Nacht scheiterte an abweichender Höhe. **Neuer Fahrweg, der schließt → Merker setzen.**
 Nicht im echten HA geprüft.
 **Verifiziert:** `tests/test_privacy_superseded.py` (11), Gegenproben je Korrektur.
-
-### 2026-11-26 – 2.42.0: Insektenschutz (Claus #267), Frostschutz beim Öffnen (MartyBr #268)
-
-**Insektenschutz** (`insect_guard.py`, Callback `insect_guard`, Vorlage Referenzfahrt): je
-Rollladen `insect_guard`, Fenster `insect_guard_from`/`_to` (11–16, über Mitternacht = Wrap),
-`insect_guard_temp_entity` + `_temp_min` (15, ≥; leer = kein Kriterium, tot = nein),
-`insect_guard_entity` (leer = ja, tot = nein). Einmal am Tag bis `top_position()` (100, bei
-umgekehrter Skala 0), warten wie Referenzfahrt, zurück auf `resting_position` + Lamellen – auch
-aus der Beschattung (Claus' Fall). Schon oben = erledigt. `Store` je Entry (Neustart fährt nicht
-doppelt); ohne Position: erledigt ohne Fahrt. Sperren: `automation_allowed`, Sichtschutz, Fenster,
-Fensterzyklus, `frost_opening_applies`. **Frostschutz beim Öffnen**: `ROLE_OPEN_FROST`,
-`position_open_frost` (Rückfall 80, Lamellen = `tilt_open`), `helpers.resolve_open_role()` mit
-der Frost-Bedingung des **Hoch**-Bereichs; eingebaut in `scheduler.drive_shutters` (Zeit/Sonne),
-`brightness._run_up`, Sichtschutz-Nachholen, Beschattungsfreigabe (`elevation`, nur wenn
-`rest_role` = offen). `find_area(entry, id)` und `frost_opening_applies()` neu; zweite
-Öffnungsstufe wartet (ohne „erledigt"). Panel: beide `_adv`, 10 Schlüssel ×11 (je 594),
-Schlüssel in `AWNING_/WINDOW_UNUSED_KEYS`. **Verifiziert:** `pytest` 1162 grün
-(`test_insect_guard.py` 16, `test_frost_open.py` 10, +1 in `test_open_stage2.py`,
-`tests/panel/insect_frost.mjs`); Gegenproben: sechs Brüche im Insektenschutz und die
-Scheduler-Zeile je ≥1 Test; altes Panel → 10 FAIL. **Nicht abgedeckt:** Frostende tagsüber
-holt die volle Öffnung nicht nach; Dienste/Knöpfe (von Hand) fahren weiter ganz auf. Nicht im
-Browser, nicht im echten HA geprüft.
 
 ## graphify
 
