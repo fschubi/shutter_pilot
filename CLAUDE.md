@@ -54,7 +54,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1257 Tests)
+tests/               pytest-Suite (1258 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -315,7 +315,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1257 Tests, ~70 s
+.venv/bin/pytest            # 1258 Tests, ~70 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -344,12 +344,20 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.46.1**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.46.2**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-03 – 2.46.2: Speichern schaltete die Automatik ab (eurofinder #286)
+
+Dashboard-Schalter und `switch.*` setzen nur den Laufzeitwert, das Formular las `automation_enabled`
+aus den Optionen, `_apply_shutter_automation_state()` schob den alten Wert beim Speichern auf den
+Schalter. Neu `_shutterForEdit()` im Panel: der Entwurf startet mit `!_shutterAutoOff(s)`.
+**Verifiziert:** `tests/panel/auto_seed.mjs` (5), rot vor der Korrektur, Gegenprobe 3 rot. Nicht im
+echten HA geprüft.
 
 ### 2026-11-30 – 2.46.1: Abendfahrt lässt die Sichtschutz-Lamellen (Claus #280)
 
@@ -394,13 +402,6 @@ Gehaltene; fremde Änderung an der Panel-Registrierung zurückgenommen; Schieber
 Entity-ID im deutschen README. **Verifiziert:** `tests/test_window_open_delay.py`,
 `tests/test_emergency.py` (18), `tests/panel/emergency.mjs`, Gegenproben je ≥1 Test. Nicht im
 Browser, nicht im echten HA geprüft.
-
-### 2026-11-29 – 2.44.0: Insektenschutz-Bedingung umkehrbar (Claus #276)
-
-Claus hängte `…_raff_nicht_hochfahren` als `insect_guard_entity` ein – „an = fahren“ ist dort
-genau verkehrt. Neu `insect_guard_invert` (Panel-Haken erst mit Bedingung, 1 Schlüssel ×11,
-je 599). Toter Sensor bleibt auch umgekehrt „nein“. **Verifiziert:** 4 neue Fälle in
-`test_insect_guard.py`, Gegenproben. Nicht im echten HA geprüft.
 
 ## graphify
 

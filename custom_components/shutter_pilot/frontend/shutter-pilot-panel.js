@@ -4306,6 +4306,13 @@ class ShutterPilotPanel extends PanelBase {
     if(st&&(st.state==="on"||st.state==="off"))return st.state==="off";
     return s.automation_enabled===false;
   }
+  /* Bearbeiten startet mit dem Stand des Schalters. Dashboard und Schalter
+     ändern nur den Laufzeitwert, der gespeicherte Haken bleibt alt – ohne
+     diesen Abgleich zeigt das Formular „aus“, und Speichern schaltet die
+     Automatik ab (eurofinder, simon42 #286). */
+  _shutterForEdit(s,i){
+    return {...s,automation_enabled:!this._shutterAutoOff(s),_isNew:false,_index:i};
+  }
   /* Schalter für die Automatik eines einzelnen Rollladens – dasselbe Muster
      wie der Automatik-Schalter am Bereich. Ohne Administratorrechte nur
      Anzeige; der Server weist die Änderung ohnehin ab. */
@@ -5920,7 +5927,7 @@ class ShutterPilotPanel extends PanelBase {
                   <div class="k">${T("col_window")}</div><div class="v">${s.window_entity_id||"–"}</div>
                 </div>
                 <div class="row-actions">
-                  <button class="btn edit" @click=${()=>{this._copyFrom="";this._editShutter={window_close_debounce:5,...s,_isNew:false,_index:i};this.requestUpdate();}}><ha-icon icon="mdi:pencil"></ha-icon></button>
+                  <button class="btn edit" @click=${()=>{this._copyFrom="";this._editShutter={window_close_debounce:5,...this._shutterForEdit(s,i)};this.requestUpdate();}}><ha-icon icon="mdi:pencil"></ha-icon></button>
                   <button class="btn del" @click=${()=>this._deleteShutter(i)}><ha-icon icon="mdi:delete"></ha-icon></button>
                 </div>
               </div>`;})}
@@ -5936,7 +5943,7 @@ class ShutterPilotPanel extends PanelBase {
                 <td>${s.window_entity_id||"–"}</td>
                 <td>${this._shutterAutoSwitch(s)}</td>
                 <td style="text-align:right">
-                  <button class="btn edit" @click=${()=>{this._copyFrom="";this._editShutter={window_close_debounce:5,...s,_isNew:false,_index:i};this.requestUpdate();}}><ha-icon icon="mdi:pencil"></ha-icon></button>
+                  <button class="btn edit" @click=${()=>{this._copyFrom="";this._editShutter={window_close_debounce:5,...this._shutterForEdit(s,i)};this.requestUpdate();}}><ha-icon icon="mdi:pencil"></ha-icon></button>
                   <button class="btn del" @click=${()=>this._deleteShutter(i)}><ha-icon icon="mdi:delete"></ha-icon></button></td></tr>`;})}
           </table></div></div>
         `}`;
@@ -5977,7 +5984,7 @@ class ShutterPilotPanel extends PanelBase {
     const emptyKey=win?"empty_windows_list":"empty_awnings_list";
     const areaName=id=>{const a=d.areas.find(x=>x.id===id);return a?a.name:id;};const T=k=>this.t(k);
     const rows=this._byKind(d,kind);
-    const edit=(s,i)=>{this._copyFrom="";this._editShutter={...s,_isNew:false,_index:i};this.requestUpdate();};
+    const edit=(s,i)=>{this._copyFrom="";this._editShutter=this._shutterForEdit(s,i);this.requestUpdate();};
     return html`
       <div style="margin-bottom:16px"><button class="btn add" @click=${()=>{this._editShutter=win?this._newWindow(d):this._newAwning(d);this.requestUpdate();}}><ha-icon icon="mdi:plus"></ha-icon>${T(addKey)}</button></div>
       ${!rows.length?html`<div class="empty">${T(emptyKey)}</div>`:

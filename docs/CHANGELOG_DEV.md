@@ -4,6 +4,13 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-11-29 – 2.44.0: Insektenschutz-Bedingung umkehrbar (Claus #276)
+
+Claus hängte `…_raff_nicht_hochfahren` als `insect_guard_entity` ein – „an = fahren“ ist dort
+genau verkehrt. Neu `insect_guard_invert` (Panel-Haken erst mit Bedingung, 1 Schlüssel ×11,
+je 599). Toter Sensor bleibt auch umgekehrt „nein“. **Verifiziert:** 4 neue Fälle in
+`test_insect_guard.py`, Gegenproben. Nicht im echten HA geprüft.
+
 ### 2026-11-29 – 2.43.0: Zweite Sichtschutz-Stufe (Claus #276)
 
 `privacy2_entity`/`_invert`, `position_privacy2`/`tilt_privacy2` (Rückfall 0/0), `keep_*`, Rolle

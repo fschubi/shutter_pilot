@@ -4,6 +4,15 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.46.2]
+
+### Behoben
+- **Speichern eines Rollladens schaltete die Automatik ab** (eurofinder, simon42 #286). Der
+  Automatik-Schalter im Dashboard und die Schalter-Entität ändern nur den laufenden Zustand, das
+  Häkchen „Automatik aktiv“ im Formular zeigte aber den zuletzt gespeicherten Wert. Stand der auf
+  „aus“, schaltete Speichern die gerade eingeschaltete Automatik wieder ab. Das Formular übernimmt
+  beim Öffnen jetzt den Stand des Schalters, bei Rollläden, Markisen und Dachfenstern.
+
 ## [2.46.1]
 
 ### Behoben

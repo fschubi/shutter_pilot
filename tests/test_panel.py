@@ -392,3 +392,12 @@ def test_new_area_fields_of_2_46() -> None:
     result = _run("wishes_2_46.mjs")
     assert result.returncode == 0, "wishes_2_46:\n" + result.stdout + result.stderr
     assert "FAIL" not in result.stdout, result.stdout
+
+
+def test_edit_form_starts_with_the_automation_switch() -> None:
+    """eurofinder (simon42 #286): Dashboard und Schalter aendern nur den
+    Laufzeitwert. Das Formular zeigte den alten gespeicherten Haken, und
+    Speichern schaltete die Automatik aus."""
+    result = _run("auto_seed.mjs")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "FAIL" not in result.stdout
