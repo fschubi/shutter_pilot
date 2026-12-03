@@ -43,6 +43,7 @@ custom_components/shutter_pilot/
   schedule_times.py  Zeitmathematik: Wochenende, Jitter, Zeitklammern
   window_trigger.py  Reaktion auf Fensterkontakte
   emergency.py       Notfallöffnung: Auslöser, gespeicherter Latch, Quittieren
+  notifications.py   Benachrichtigungen: hört auf die Events, nie in einem Fahrweg
   window_helper.py   Fensterzustand und Aussperrschutz
   cover_tracker.py   Positionen mitschreiben, nach Neustart wiederherstellen
   cover_verify.py    Fahrtkontrolle: erreicht der Rollladen die Position?
@@ -54,7 +55,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1258 Tests)
+tests/               pytest-Suite (1290 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -239,6 +240,7 @@ Wiederholungen.
 | Schalter | `switch.shutter_pilot_system` (Hauptschalter), je Bereich und je Rollladen ein Auto-Schalter, je Bereich mit Beschattung ein Sonnenschutz-Schalter |
 | Sensor | je Bereich „nächste Fahrt"; **einer fürs ganze Haus** (`shutter_pilot_status`: offen/geschlossen/teilweise, dazu Zahlen je Gruppe und die beschatteten Bereiche); Vorhersage Höchst-/Tiefsttemperatur und Wetterlage nur, wenn eine Wetter-Entität hinterlegt ist |
 | Notfall | `switch.shutter_pilot_notfalloffnung_ausgelost`, `button.shutter_pilot_notfalloffnung_quittieren` |
+| Benachrichtigungen | `switch.shutter_pilot_benachrichtigungen` – zeigt und schreibt `notify_enabled`, kein eigener Zustand |
 | Binärsensor | je Bereich „Sonnenschutz aktiv"; je Markise „Sperre" mit Grund und Restzeit |
 
 Dienste: `open_group`, `close_group`, `sun_protect_group`, `ventilate_group`,
@@ -284,7 +286,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.46.0: je 628 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.47.0: je 648 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -295,6 +297,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 | `save_area`, `delete_area`, `save_shutter`, `delete_shutter` | **Admin** |
 | `save_settings`, `set_master_enabled`, `set_auto_mode`, `set_shutter_automation`, `set_sun_protect` | **Admin** |
 | `emergency_open`, `emergency_reset` | **Admin** |
+| `set_notify_enabled` (ohne Neuladen), `notify_test` | **Admin** |
 | `set_ui_mode` (Ansicht, ohne Neuladen), `quick_setup` (Bereich + Rollläden in einem Zug) | **Admin** |
 
 Alle ändernden Befehle tragen `@websocket_api.require_admin` (außen, darunter
@@ -315,7 +318,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1258 Tests, ~70 s
+.venv/bin/pytest            # 1290 Tests, ~70 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -344,12 +347,23 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.46.2**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.47.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-03 – 2.47.0: Benachrichtigungen (hamanni #285)
+
+`notifications.py` hört auf `EVENT_COVER_FAILED`, `EVENT_AWNING_RETRACTED`, `EVENT_EMERGENCY` und
+liest im Minutentakt die Guard-Zustände (`…:sensor_unavailable`, Frostsperre `unreadable`); nur
+angemeldet, wenn `notify_enabled` und ein Ziel gesetzt sind. `_may_send()`: Schalter, Ziel, Haken,
+Ruhezeit, dann Drossel (1 h je Anlass|Cover). Texte ×11 in `_TEXTS` (Python, nicht das Panel).
+`notify_enabled` nur über `set_notify_enabled`/Schalter, `save_settings` und `_saveSettings()`
+lassen ihn aus – dieselbe Lehre wie 2.46.2. Modul bewusst nicht `notify.py` (HA-Plattformname).
+**Verifiziert:** `tests/test_notifications.py` (31), `tests/panel/notify.mjs`, zwölf Gegenproben
+je ≥1 rot (eine Lücke dabei gefunden und mit Test geschlossen). Nicht im echten HA geprüft.
 
 ### 2026-12-03 – 2.46.2: Speichern schaltete die Automatik ab (eurofinder #286)
 
@@ -388,20 +402,6 @@ Antwort gilt die eingetragene Zahl. Export: Tabelle „Weitere Bedingungen“ (e
 closed) – vorher fehlte u. a. der Frostschutz (#33). **Verifiziert:**
 `tests/test_shade_button_and_export.py` (6), `tests/panel/shade_button.mjs`, Gegenproben gegen
 den alten Stand. Nicht im Browser, nicht im echten HA geprüft.
-
-### 2026-11-29 – 2.45.0: Fenster-Öffnungsverzögerung und Notfallöffnung (wildcs, GitHub #37)
-
-Beitrag von Christian (wildcs), mit seinen Commits übernommen. `window_open_delay` (0–60 s,
-Vorgabe 0) in `window_trigger.py`. `emergency.py`: Latch per `Store`, Auslöser
-`emergency_entities`, `emergency_auto_reset`, `emergency_resume_after_reset`, je Rollladen
-`emergency_ignore`; nur Rollläden; fährt `urgent`, auch bei Automatik aus/Sperre; Sperre über
-`shutter_held()` und ein zweites Netz in `set_cover_position()`. **Beim Übernehmen korrigiert:**
-`button.py` war eine Kopie von `const.py` (kein Button); Gruppendienste prallten am Netz ab
-(neu `by_hand=True`, `source` bleibt); `resume_automation` und Frost-Halten überspringen
-Gehaltene; fremde Änderung an der Panel-Registrierung zurückgenommen; Schieber 30 → 60 s;
-Entity-ID im deutschen README. **Verifiziert:** `tests/test_window_open_delay.py`,
-`tests/test_emergency.py` (18), `tests/panel/emergency.mjs`, Gegenproben je ≥1 Test. Nicht im
-Browser, nicht im echten HA geprüft.
 
 ## graphify
 

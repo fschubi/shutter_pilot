@@ -215,6 +215,7 @@ Besides the panel, Shutter Pilot creates entities you can use on regular dashboa
 | `sensor.shutter_pilot_<area>_next_action` | Timestamp of the next scheduled movement, attribute `direction` = `up`/`down` |
 | `binary_sensor.shutter_pilot_<area>_sun_protection` | `on` while shading is active |
 | `sensor.shutter_pilot_status` | The house at a glance: state `open` / `closed` / `partial`, attributes `open`, `closed`, `partial`, `awnings_extended`, `awnings_retracted`, `windows_open`, `windows_closed`, `shading_active`, `shading_areas`, `shading_covers`. Awnings and roof windows are counted apart – a retracted awning is at rest, not "the house is shut", and a tilted roof window does not make the house open |
+| `switch.shutter_pilot_benachrichtigungen` | Notifications on/off – the same value as the tick under Settings |
 | `switch.shutter_pilot_notfalloffnung_ausgelost` | **Emergency open triggered** – `on` while it is latched. Turn it off to acknowledge, turn it on to trigger. Attributes: `since`, `triggered_by`, `triggers`, `triggers_active` |
 | `button.shutter_pilot_notfalloffnung_quittieren` | Acknowledges the emergency open – for a dashboard where a toggle is one tap too many |
 | `switch.shutter_pilot_markise_<name>` | Automation per awning (wind and rain protection still applies) |
@@ -796,6 +797,25 @@ automation:
 ```
 
 Shutters that only report open/closed without a position are skipped automatically.
+
+Since 2.47.0 this works without an automation of your own through **notifications** (next section).
+
+## Notifications
+
+Shutter Pilot sends a message to your phone when something goes wrong. Set it up under **Settings → Notifications** (expert view):
+
+| Setting | Meaning |
+|---|---|
+| Send notifications | main switch, takes effect at once without saving. Also the entity `switch.shutter_pilot_benachrichtigungen`. Off by default |
+| Recipients | Home Assistant notify services, for the Companion app `notify.mobile_app_…`. Several allowed |
+| Drive failed | needs **Verify drives** and a shutter that reports its position |
+| Protection drive for wind, rain or frost | awnings, roof windows and the wind protection of venetian blinds |
+| Emergency open | once per trigger, plus a message when a shutter did not open |
+| Protection sensor reports no value | wind, rain, frost or frost-lock sensor reports `unknown`/`unavailable`; once when it goes silent |
+| Quiet from / until | nothing is sent in this time, except for the emergency open |
+| Send test message | to the chosen recipients, even before saving |
+
+At most one message per shutter and occasion per hour. Texts follow the Home Assistant language.
 
 ## Rooms with windows facing several directions
 

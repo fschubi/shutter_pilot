@@ -401,3 +401,11 @@ def test_edit_form_starts_with_the_automation_switch() -> None:
     result = _run("auto_seed.mjs")
     assert result.returncode == 0, result.stdout + result.stderr
     assert "FAIL" not in result.stdout
+
+
+def test_notifications_panel() -> None:
+    """Benachrichtigungen (hamanni, simon42 #285): Abschnitt, Empfaenger aus
+    den notify-Diensten, eigener Befehl fuer den Haken, Testknopf."""
+    result = _run("notify.mjs")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "FAIL" not in result.stdout

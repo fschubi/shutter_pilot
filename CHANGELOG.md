@@ -4,6 +4,19 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.47.0]
+
+### Neu
+- **Benachrichtigungen aufs Handy** (hamanni, simon42 #285). Unter *Einstellungen →
+  Benachrichtigungen* (Experten-Ansicht): Empfänger aus den `notify`-Diensten von Home Assistant
+  (Companion App: `notify.mobile_app_…`), je ein Haken für fehlgeschlagene Fahrt, Schutzfahrt bei
+  Wind/Regen/Frost, Notfallöffnung und Schutzsensor ohne Wert, dazu eine Ruhezeit und ein
+  Testknopf. Höchstens eine Nachricht je Rollladen und Anlass pro Stunde, die Notfallöffnung kommt
+  auch in der Ruhezeit. Texte in der Sprache von Home Assistant. Vorgabe aus.
+- **`switch.shutter_pilot_benachrichtigungen`** schaltet die Benachrichtigungen, für Dashboards und
+  Automationen. Er hat keinen eigenen Zustand, sondern zeigt und schreibt die Einstellung. Der Haken
+  im Panel wirkt sofort und wird beim Speichern der Einstellungen nicht mitgeschickt.
+
 ## [2.46.2]
 
 ### Behoben

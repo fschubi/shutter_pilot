@@ -45,6 +45,7 @@ from .const import (
     CONF_MIN_DRIVE_GAP,
     CONF_WEATHER_ENTITY,
     CONF_UI_MODE,
+    CONF_NOTIFY_ENABLED,
     CONF_EMERGENCY_ENTITIES,
     UI_MODE_EXPERT,
     UI_MODE_SIMPLE,
@@ -66,6 +67,7 @@ from .emergency import (
 from .awning_dusk import setup_awning_dusk
 from .open_stage2 import setup_open_stage2
 from .close_stage2 import setup_close_stage2
+from .notifications import async_send_test, async_set_notify_enabled, setup_notifications
 from .insect_guard import setup_insect_guard
 from .privacy import setup_privacy
 from .reference_run import setup_reference_run
@@ -257,6 +259,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await setup_reference_run(hass, entry)
         await setup_open_stage2(hass, entry)
         await setup_close_stage2(hass, entry)
+        await setup_notifications(hass, entry)
         await setup_insect_guard(hass, entry)
         await setup_ventilation(hass, entry)
         await setup_weather(hass, entry)
@@ -321,6 +324,7 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
     await setup_reference_run(hass, entry)
     await setup_open_stage2(hass, entry)
     await setup_close_stage2(hass, entry)
+    await setup_notifications(hass, entry)
     await setup_insect_guard(hass, entry)
     await setup_ventilation(hass, entry)
     await async_setup_emergency(hass, entry)
@@ -337,6 +341,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 "_cover_tracker_unsubs",
                 "_awning_guard_unsubs",
                 "_privacy_unsubs",
+                "_notify_unsubs",
             ):
                 for unsub in data.get(key, []):
                     try:
@@ -427,6 +432,7 @@ def _async_register_websocket(hass: HomeAssistant) -> None:
         _ws_set_ui_mode, _ws_quick_setup,
         _ws_emergency_open, _ws_emergency_reset,
         _ws_shade_targets,
+        _ws_set_notify_enabled, _ws_notify_test,
     ):
         websocket_api.async_register_command(hass, cmd)
     _LOGGER.debug("Shutter Pilot WebSocket commands registered")
@@ -1105,6 +1111,10 @@ async def _ws_save_settings(hass: HomeAssistant, connection: websocket_api.Activ
     for key, value in msg["settings"].items():
         if key in (CONF_AREAS, CONF_SHUTTERS):
             continue  # areas and shutters have their own commands
+        if key == CONF_NOTIFY_ENABLED:
+            # Own command, same reason as the view: the form's copy may be
+            # older than the switch (the 2.46.2 bug, for notifications).
+            continue
         if key == CONF_UI_MODE:
             # Has its own command. The settings form holds a copy from when it
             # was opened and would turn the switch back.
@@ -1122,6 +1132,36 @@ async def _ws_save_settings(hass: HomeAssistant, connection: websocket_api.Activ
     _update_entry_options(hass, entry, opts)
     hass.async_create_task(_reload_entry_delayed(hass, entry.entry_id))
     connection.send_result(msg["id"], {"ok": True})
+
+
+# -- notifications -------------------------------------------------------------
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({
+    vol.Required("type"): "shutter_pilot/set_notify_enabled",
+    vol.Required("enabled"): bool,
+})
+@callback
+def _ws_set_notify_enabled(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Notifications on or off, without a reload - like the view switch."""
+    entry, _ = _find_entry_data(hass)
+    if not entry:
+        connection.send_error(msg["id"], "not_found", "No entry found")
+        return
+    async_set_notify_enabled(hass, entry, msg["enabled"])
+    connection.send_result(msg["id"], {"ok": True, "enabled": msg["enabled"]})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({
+    vol.Required("type"): "shutter_pilot/notify_test",
+    vol.Required("targets"): [str],
+})
+@websocket_api.async_response
+async def _ws_notify_test(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Send a test message to the targets in the form, saved or not."""
+    sent = await async_send_test(hass, msg["targets"])
+    connection.send_result(msg["id"], {"sent": sent})
 
 
 # -- set_ui_mode (simple / expert panel) --------------------------------------

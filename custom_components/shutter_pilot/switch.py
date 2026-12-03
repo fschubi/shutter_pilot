@@ -35,6 +35,7 @@ from .emergency import (
     emergency_status,
 )
 from .helpers import device_kind, emergency_active
+from .notifications import async_set_notify_enabled, notify_enabled, notify_signal
 
 # Zustände, die keine Nutzerentscheidung sind: Die Entität war beim letzten
 # Beenden noch nicht bereit oder der Wert stammt aus einer früheren
@@ -75,6 +76,7 @@ async def async_setup_entry(
     entities: list[SwitchEntity] = [
         ShutterPilotMasterSwitch(hass=hass, entry=entry),
         ShutterPilotEmergencySwitch(hass=hass, entry=entry),
+        ShutterPilotNotifySwitch(hass=hass, entry=entry),
     ]
 
     areas = entry.options.get(CONF_AREAS, [])
@@ -157,6 +159,44 @@ _KIND_LABELS = {KIND_AWNING: "Markise", KIND_WINDOW: "Dachfenster"}
 def _kind_label(shutter: dict) -> str:
     """The German word this switch is named after."""
     return _KIND_LABELS.get(device_kind(shutter), "Rollladen")
+
+
+class ShutterPilotNotifySwitch(SwitchEntity):
+    """Notifications on or off, for dashboards and automations.
+
+    No state of its own and no RestoreEntity: it shows the stored option and
+    writes it. A second truth next to the option is exactly what made saving
+    a shutter switch its automation off (2.46.2).
+    """
+
+    _attr_has_entity_name = False
+    _attr_icon = "mdi:bell-ring-outline"
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        self._hass = hass
+        self._entry = entry
+        self._attr_name = "Shutter Pilot Benachrichtigungen"
+        self._attr_unique_id = f"{entry.entry_id}_notify"
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            async_dispatcher_connect(
+                self._hass, notify_signal(self._entry.entry_id), self.async_write_ha_state
+            )
+        )
+
+    @property
+    def is_on(self) -> bool:
+        return notify_enabled(self._entry)
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        async_set_notify_enabled(self._hass, self._entry, True)
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        async_set_notify_enabled(self._hass, self._entry, False)
+        self.async_write_ha_state()
 
 
 class ShutterPilotMasterSwitch(RestoreEntity, SwitchEntity):

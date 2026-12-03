@@ -219,6 +219,7 @@ Zusätzlich zum Panel legt Shutter Pilot Entitäten an, die du auf normalen Dash
 | `binary_sensor.shutter_pilot_<bereich>_sonnenschutz` | `on`, solange die Beschattung aktiv ist |
 | `sensor.shutter_pilot_status` | Das Haus auf einen Blick: Zustand `open` / `closed` / `partial`, Attribute `open`, `closed`, `partial`, `awnings_extended`, `awnings_retracted`, `windows_open`, `windows_closed`, `shading_active`, `shading_areas`, `shading_covers`. Markisen und Dachfenster zählen getrennt – eine eingefahrene Markise ist in Ruhe, nicht „das Haus ist zu", und ein gekipptes Dachfenster macht das Haus nicht offen |
 | `switch.shutter_pilot_notfalloffnung_ausgelost` | **Notfallöffnung ausgelöst** – `on`, solange sie steht. Ausschalten quittiert, Einschalten löst aus. Attribute: `since`, `triggered_by`, `triggers`, `triggers_active` |
+| `switch.shutter_pilot_benachrichtigungen` | Benachrichtigungen an/aus – derselbe Wert wie der Haken unter Einstellungen |
 | `button.shutter_pilot_notfalloffnung_quittieren` | Quittiert die Notfallöffnung – für ein Dashboard, auf dem ein Schalter einen Tipp zu nah am Auslösen ist |
 | `switch.shutter_pilot_markise_<name>` | Automatik pro Markise (der Wind- und Regenschutz gilt trotzdem) |
 | `switch.shutter_pilot_dachfenster_<name>` | Automatik pro Dachfenster (der Regen-, Wind- und Frostschutz gilt trotzdem) |
@@ -813,6 +814,25 @@ automation:
 ```
 
 Rollläden, die nur auf und zu kennen und keine Position melden, werden automatisch übersprungen.
+
+Ohne eigene Automation geht es seit 2.47.0 mit den **Benachrichtigungen** (nächster Abschnitt).
+
+## Benachrichtigungen
+
+Shutter Pilot schickt eine Nachricht aufs Handy, wenn etwas nicht klappt. Einrichten unter **Einstellungen → Benachrichtigungen** (Experten-Ansicht):
+
+| Einstellung | Bedeutung |
+|---|---|
+| Benachrichtigungen senden | Hauptschalter, wirkt sofort ohne Speichern. Auch als Entität `switch.shutter_pilot_benachrichtigungen`. Vorgabe aus |
+| Empfänger | die Benachrichtigungsdienste von Home Assistant, für die Companion App `notify.mobile_app_…`. Mehrere möglich |
+| Fahrt fehlgeschlagen | braucht **Fahrten überprüfen** und einen Rollladen mit Positionsmeldung |
+| Schutzfahrt bei Wind, Regen oder Frost | Markisen, Dachfenster und der Windschutz der Raffstores |
+| Notfallöffnung | einmal je Auslösung, dazu eine Nachricht, wenn ein Rollladen nicht aufgegangen ist |
+| Schutzsensor liefert keinen Wert | Wind-, Regen-, Frost- oder Frostsperren-Sensor meldet `unknown`/`unavailable`; einmal, wenn er verstummt |
+| Ruhezeit ab / bis | in dieser Zeit wird nichts geschickt, außer bei der Notfallöffnung |
+| Testnachricht senden | an die gewählten Empfänger, auch vor dem Speichern |
+
+Je Rollladen und Anlass kommt höchstens eine Nachricht pro Stunde. Die Texte kommen in der Sprache von Home Assistant.
 
 ## Räume mit Fenstern in mehreren Himmelsrichtungen
 

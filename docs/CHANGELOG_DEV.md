@@ -4,6 +4,20 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-11-29 – 2.45.0: Fenster-Öffnungsverzögerung und Notfallöffnung (wildcs, GitHub #37)
+
+Beitrag von Christian (wildcs), mit seinen Commits übernommen. `window_open_delay` (0–60 s,
+Vorgabe 0) in `window_trigger.py`. `emergency.py`: Latch per `Store`, Auslöser
+`emergency_entities`, `emergency_auto_reset`, `emergency_resume_after_reset`, je Rollladen
+`emergency_ignore`; nur Rollläden; fährt `urgent`, auch bei Automatik aus/Sperre; Sperre über
+`shutter_held()` und ein zweites Netz in `set_cover_position()`. **Beim Übernehmen korrigiert:**
+`button.py` war eine Kopie von `const.py` (kein Button); Gruppendienste prallten am Netz ab
+(neu `by_hand=True`, `source` bleibt); `resume_automation` und Frost-Halten überspringen
+Gehaltene; fremde Änderung an der Panel-Registrierung zurückgenommen; Schieber 30 → 60 s;
+Entity-ID im deutschen README. **Verifiziert:** `tests/test_window_open_delay.py`,
+`tests/test_emergency.py` (18), `tests/panel/emergency.mjs`, Gegenproben je ≥1 Test. Nicht im
+Browser, nicht im echten HA geprüft.
+
 ### 2026-11-29 – 2.44.0: Insektenschutz-Bedingung umkehrbar (Claus #276)
 
 Claus hängte `…_raff_nicht_hochfahren` als `insect_guard_entity` ein – „an = fahren“ ist dort

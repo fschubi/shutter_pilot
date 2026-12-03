@@ -649,6 +649,24 @@ DEFAULT_VERIFY_TOLERANCE = 8
 DEFAULT_VERIFY_RETRIES = 1
 EVENT_COVER_FAILED = "shutter_pilot_cover_failed"
 
+# Notifications (2.47.0, hamanni simon42 #285). Off by default and without a
+# target nothing is sent. The switch is the one truth: the panel toggles it
+# with its own command, never through save_settings - the settings form holds
+# a copy from when it was opened and would turn it back (the 2.46.2 bug).
+CONF_NOTIFY_ENABLED = "notify_enabled"
+# Names of notify services, "mobile_app_pixel" or "notify.mobile_app_pixel".
+CONF_NOTIFY_TARGETS = "notify_targets"
+CONF_NOTIFY_FAILED = "notify_failed"
+CONF_NOTIFY_WEATHER = "notify_weather"
+CONF_NOTIFY_EMERGENCY = "notify_emergency"
+CONF_NOTIFY_SENSOR = "notify_sensor"
+# Quiet hours "HH:MM"; both set or nothing happens. The emergency ignores them.
+CONF_NOTIFY_QUIET_FROM = "notify_quiet_from"
+CONF_NOTIFY_QUIET_TO = "notify_quiet_to"
+# One message per cover and occasion at most this often: a flapping sensor
+# must not flood the phone.
+NOTIFY_THROTTLE_SECONDS = 3600
+
 # Global minimum distance between two drive commands, in seconds. The per-area
 # delay cannot cover this: every area drives in its own task, so two areas still
 # fire at the same moment – and radio protocols (433 MHz, HmIP) swallow commands
