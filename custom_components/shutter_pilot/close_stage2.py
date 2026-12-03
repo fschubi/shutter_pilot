@@ -18,6 +18,11 @@ alone (both stop part way on purpose) and also a drive the lock protection cut
 short. Nor does it overrule a decision made since: a hand move after the
 evening drive, an open window, privacy, a lock or the automation switch keep
 it where it is. Once a night: the next morning's opening clears the marker.
+
+While the Advent season holds the evening (advent.py), there is nothing to
+complete yet: the stage waits for the late close. The height check alone does
+not see that - an Advent position at the closed height with open slats, or an
+"unchanged" closed height, would pass it at dusk.
 """
 
 from __future__ import annotations
@@ -31,7 +36,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
+from .advent import advent_role
 from .const import (
+    CONF_AREA_DOWN_ID,
+    CONF_AREA_ID,
+    CONF_AREAS,
     CONF_CLOSE_STAGE2,
     CONF_CLOSE_STAGE2_ENTITY,
     CONF_CLOSE_STAGE2_LUX,
@@ -161,6 +170,11 @@ async def setup_close_stage2(hass: HomeAssistant, entry: ConfigEntry) -> None:
     if not flagged:
         register_minute_callback(data, "close_stage2", None)
         return
+    areas = {
+        _text(a, CONF_AREA_ID): a
+        for a in entry.options.get(CONF_AREAS, []) or []
+        if isinstance(a, dict)
+    }
 
     # When the cover was first seen closed, so a hand move *after* the evening
     # drive counts and one from the afternoon does not. Monotonic, like
@@ -205,6 +219,8 @@ async def setup_close_stage2(hass: HomeAssistant, entry: ConfigEntry) -> None:
         if data.get("_hand_moved_at", {}).get(cover, float("-inf")) > since:
             return False
         if not _at_closed_position(hass, shutter, cover):
+            return False
+        if advent_role(hass, areas.get(_text(shutter, CONF_AREA_DOWN_ID)), shutter, now) is not None:
             return False
         return _condition_met(hass, shutter)
 

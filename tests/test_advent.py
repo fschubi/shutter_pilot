@@ -465,3 +465,105 @@ class TestDashboard:
         reply = await client.receive_json()
         assert reply["result"]["advent"]["wohnen"]["late"] == "22:00"
         assert "advent" not in reply["result"]["areas"][0] or reply["result"]["areas"][0]["advent"] is True
+
+
+@pytest.fixture
+def moves(hass):
+    """Height and slat commands in order; the cover follows the height."""
+    sent: list[tuple] = []
+
+    async def _pos(call):
+        cover = call.data["entity_id"]
+        sent.append(("pos", call.data["position"]))
+        hass.states.async_set(cover, "open", {"current_position": call.data["position"], "supported_features": 255})
+
+    async def _tilt(call):
+        sent.append(("tilt", call.data["tilt_position"]))
+
+    hass.services.async_register("cover", "set_cover_position", _pos)
+    hass.services.async_register("cover", "set_cover_tilt_position", _tilt)
+    return sent
+
+
+async def _night(hass, data, monkeypatch, hour, minute=0) -> None:
+    """One minute of the shared ticker, both modules."""
+    moment = _at(monkeypatch, THURSDAY, hour, minute)
+    for name in ("advent", "close_stage2"):
+        if name in data["_minute_callbacks"]:
+            data["_minute_callbacks"][name](moment)
+    await hass.async_block_till_done()
+
+
+STAGE2 = {
+    "close_stage2": True,
+    "close_stage2_time": "20:00",
+    "position_closed_stage2": 0,
+    "tilt_closed_stage2": 60,
+}
+
+
+class TestWithSecondClosingStage:
+    """Adventszeit und zweite Schliessstufe am selben Rollladen.
+
+    Die zweite Stufe vollendet die normale Abendfahrt. Solange der Advent den
+    Abend haelt, gibt es nichts zu vollenden - sie kommt erst nach dem spaeten
+    Schliessen.
+    """
+
+    async def test_stage_two_follows_the_late_close(self, hass, moves, monkeypatch):
+        _, data = await _setup(hass, shutters=[_shutter(**STAGE2)])
+        await _evening(hass, data, monkeypatch)
+        assert moves == [("pos", 40)]
+
+        await _night(hass, data, monkeypatch, 20, 0)
+        await _night(hass, data, monkeypatch, 21, 0)
+        assert moves == [("pos", 40)]
+
+        await _night(hass, data, monkeypatch, 22, 0)
+        await _night(hass, data, monkeypatch, 22, 1)
+        assert moves == [("pos", 40), ("pos", 0), ("pos", 0)]
+
+    async def test_same_height_other_slats_waits(self, hass, moves, monkeypatch):
+        """Raffstore: Advent = unten mit offenen Lamellen. Gleiche Hoehe wie zu."""
+        shutter = _shutter(**STAGE2, **{CONF_TILT_ENABLED: True, CONF_POSITION_ADVENT: 0,
+                                         CONF_TILT_ADVENT: 80, CONF_TILT_CLOSED: 0})
+        _, data = await _setup(hass, shutters=[shutter])
+        await _evening(hass, data, monkeypatch)
+        assert moves == [("pos", 0), ("tilt", 80)]
+
+        await _night(hass, data, monkeypatch, 20, 0)
+        await _night(hass, data, monkeypatch, 21, 0)
+        assert moves == [("pos", 0), ("tilt", 80)]
+
+        await _night(hass, data, monkeypatch, 22, 0)
+        await _night(hass, data, monkeypatch, 22, 1)
+        assert moves[2:] == [("pos", 0), ("tilt", 0), ("pos", 0), ("tilt", 60)]
+
+    async def test_stay_without_position_report_waits(self, hass, moves, monkeypatch):
+        """Abends stehen lassen, Antrieb ohne Positionsmeldung."""
+        area = {**AREA, CONF_AREA_ADVENT_EVENING: ADVENT_EVENING_STAY}
+        _, data = await _setup(hass, area=area, shutters=[_shutter(**STAGE2)])
+        hass.states.async_set(COVER, "open", {"supported_features": 3})
+        await _evening(hass, data, monkeypatch)
+        hass.states.async_set(COVER, "open", {"supported_features": 3})
+
+        await _night(hass, data, monkeypatch, 20, 0)
+        await _night(hass, data, monkeypatch, 21, 0)
+        assert moves == []
+
+    async def test_closed_height_unchanged_waits(self, hass, moves, monkeypatch):
+        shutter = _shutter(**STAGE2, **{"keep_position_closed": True, CONF_TILT_ENABLED: True})
+        _, data = await _setup(hass, shutters=[shutter])
+        await _evening(hass, data, monkeypatch)
+        moves.clear()
+
+        await _night(hass, data, monkeypatch, 20, 0)
+
+        assert moves == []
+
+    async def test_outside_advent_stage_two_as_before(self, hass, moves, monkeypatch):
+        _, data = await _setup(hass, area={**AREA, CONF_AREA_ADVENT: False}, shutters=[_shutter(**STAGE2)])
+        await _evening(hass, data, monkeypatch)
+        await _night(hass, data, monkeypatch, 20, 0)
+
+        assert moves == [("pos", 0), ("pos", 0)]

@@ -56,7 +56,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1320 Tests)
+tests/               pytest-Suite (1325 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -326,7 +326,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1320 Tests, ~70 s
+.venv/bin/pytest            # 1325 Tests, ~70 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -355,12 +355,20 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.48.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.48.1**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-03 – 2.48.1: Zweite Schließstufe und Adventszeit
+
+`close_stage2._ready()` prüfte nur die Schließhöhe (`_at_closed_position`), nicht ob der Advent
+den Abend hält. Bei gleicher Höhe (Raffstore, Lamellen offen) oder `keep_position_closed` griff
+sie mitten im Advent-Abend. Neu: `advent_role()` für den Down-Bereich muss None sein.
+**Verifiziert:** fünf Tests `TestWithSecondClosingStage` in `tests/test_advent.py` (zwei rot vor
+der Korrektur), drei Gegenproben rot. Nicht im echten HA geprüft.
 
 ### 2026-12-03 – 2.48.0: Adventszeit (eurofinder #286)
 
@@ -405,16 +413,6 @@ und wird in `_end` gesendet. Handfahrt davor/danach und Dienste gehen vor.
 **Verifiziert:** `tests/test_privacy_close_tilt.py` (11, sechs rot auf altem Stand), neun
 Gegenproben je ≥1 Test; vier Erwartungen in `test_privacy_superseded.py` angepasst (Winkel kommt
 jetzt erst beim Ende). Nicht im echten HA geprüft.
-
-### 2026-11-30 – 2.46.0: Drei Wünsche (GitHub #27, #14, #22)
-
-Alle Opt-in am Bereich. `sun_by_elevation` + `sun_up_elevation`/`_down_elevation` (0/−6):
-`schedule_times._elevation_time()` rechnet die Uhrzeit vorab (astral), nie erreicht = Offset-Weg.
-`no_up_catch_up`: `scheduler` merkt `_no_up_missed` (nur im Speicher), holt einmal nach, wenn die
-Bedingung **lesbar** „nein“ sagt und `scheduled_role_now()` noch „offen“ will.
-`shade_needs_sensors`: nur der *Beginn* der Beschattung wartet auf alle Sensoren a–d.
-**Verifiziert:** `tests/test_wishes_2_46.py` (12), `tests/panel/wishes_2_46.mjs`, sechs
-Gegenproben je ≥1 Test. Nicht im Browser, nicht im echten HA geprüft.
 
 ## graphify
 

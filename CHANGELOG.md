@@ -4,6 +4,15 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.48.1]
+
+### Behoben
+- **Zweite Schließstufe wartet auf die Adventszeit.** Hatte ein Rollladen beides, griff die zweite
+  Stufe schon am Advent-Abend, wenn die Adventsstellung dieselbe Höhe wie „geschlossen“ hat
+  (Raffstore unten mit offenen Lamellen) oder die Schließhöhe auf „unverändert“ steht – die
+  Lamellen drehten zu, bevor das späte Schließen kam. Jetzt wartet die zweite Stufe, solange die
+  Adventszeit den Abend hält, und folgt erst nach dem späten Schließen.
+
 ## [2.48.0]
 
 ### Neu

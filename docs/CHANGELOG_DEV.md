@@ -4,6 +4,16 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-11-30 – 2.46.0: Drei Wünsche (GitHub #27, #14, #22)
+
+Alle Opt-in am Bereich. `sun_by_elevation` + `sun_up_elevation`/`_down_elevation` (0/−6):
+`schedule_times._elevation_time()` rechnet die Uhrzeit vorab (astral), nie erreicht = Offset-Weg.
+`no_up_catch_up`: `scheduler` merkt `_no_up_missed` (nur im Speicher), holt einmal nach, wenn die
+Bedingung **lesbar** „nein“ sagt und `scheduled_role_now()` noch „offen“ will.
+`shade_needs_sensors`: nur der *Beginn* der Beschattung wartet auf alle Sensoren a–d.
+**Verifiziert:** `tests/test_wishes_2_46.py` (12), `tests/panel/wishes_2_46.mjs`, sechs
+Gegenproben je ≥1 Test. Nicht im Browser, nicht im echten HA geprüft.
+
 ### 2026-11-30 – 2.45.1: Sonnenschutz-Knopf und Export (GitHub-Durchsicht)
 
 Aus der Prüfung aller offenen Issues. Der Dashboard-Knopf schickte `position_sun_protect`, der
