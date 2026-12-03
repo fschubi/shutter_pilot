@@ -36,6 +36,7 @@ Shutter Pilot is a Home Assistant custom integration that automates your shutter
 - **Up to four shading conditions** – binary sensor, numeric value with hysteresis or text state (weather condition), per area and overridable per shutter
 - **Weather forecast** – its own daily high, low and condition sensors from your `weather.*` entity, usable directly as conditions
 - **Partial closing, frost protection and automatic ventilation** – each with its own condition per area
+- **Advent season** – in the evening only to an Advent position (or not at all), fully closed later, so the window decorations stay visible
 - **Frost lock** – no automatic drive in frost, optional frost position and catch-up afterwards, with one central temperature sensor
 - **Emergency open** – a smoke detector (or any trigger) opens every shutter and stops the automation until someone acknowledges, by hand or automatically
 - **Manual positions are respected** – three modes for how long a position set by hand keeps the automation away
@@ -832,6 +833,37 @@ To keep certain shutters from closing fully on hot evenings so the room can keep
 3. On the relevant **shutters**, set a partial position, e.g. 50 %
 
 Only shutters with a partial position deviate; all others close normally. A dead sensor counts as *not met* here, so the shutters close normally rather than standing part way open all night.
+
+## Advent season
+
+From the first Sunday of Advent to Epiphany the shutters behind the window decorations should not close fully at dusk. It is set in two places (expert view):
+
+**On the area**, section *Advent season*:
+
+| Setting | Meaning |
+| --- | --- |
+| Advent season for this area | Main switch, default off |
+| Start / End (DD.MM.) | empty = first Sunday of Advent (computed every year) to 06.01.; may span the new year |
+| In the evening | move the shutters to their Advent position – or don't move at all |
+| Close fully at | time, with its own for weekends (empty = as on weekdays); times after midnight work |
+| Or at once when this entity is on | e.g. a "bedtime" switch; with **Invert** it closes when the fairy lights go off |
+
+**On the shutter**: *Takes part in the Advent season* and the **Advent position** (height and slats, each may be "unchanged"). Only shutters with the tick take part; the others close as always.
+
+An evening goes like this:
+
+1. The normal evening drive (time, brightness or sun) moves the participating shutters to the Advent position – or leaves them.
+2. At the time (or when the entity switches) they close fully – to the normal, the partial or the frost closing position, whichever applies that evening.
+3. Next morning everything opens as usual, and in the evening it starts again.
+
+What takes precedence:
+
+- **Frost protection** wins already in the evening – in frost they close to the frost position as usual.
+- **A manual move** after the evening drive is the last word for the night; the late close is skipped.
+- **An open window, privacy, automation switched off** hold the late close back until they are over.
+- If the evening drive only comes **after** the late time (brightness, restart), it closes fully straight away.
+
+In the season the dashboard shows 🎄 with the late closing time on the area card.
 
 ## Copying settings from another shutter
 

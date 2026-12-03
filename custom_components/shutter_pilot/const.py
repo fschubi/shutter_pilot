@@ -240,6 +240,33 @@ CONF_KEEP_POSITION_CLOSED_STAGE2 = "keep_position_closed_stage2"
 CONF_KEEP_TILT_CLOSED_STAGE2 = "keep_tilt_closed_stage2"
 DEFAULT_CLOSE_STAGE2_LUX = 2
 DEFAULT_CLOSE_STAGE2_MINUTES = 5
+# Adventszeit (2.48.0, eurofinder simon42 #286, nach ASC_Adv aus FHEM). Der
+# Bereich sagt, wann (Zeitraum, spaete Uhrzeit, Ausloeser), der Rollladen, ob er
+# mitmacht und wie weit - dieselbe Teilung wie bei closed_alt. Abends faehrt er
+# erst auf die Adventsstellung (oder gar nicht), spaeter ganz zu. Die Rollen
+# beginnen mit "closed", damit der Aussperrschutz sie wie jedes Schliessen
+# behandelt.
+ROLE_ADVENT = "closed_advent"
+ROLE_ADVENT_STAY = "closed_advent_stay"
+CONF_AREA_ADVENT = "advent"
+# Leer = 1. Advent, jedes Jahr neu berechnet; sonst "MM-DD".
+CONF_AREA_ADVENT_FROM = "advent_from"
+CONF_AREA_ADVENT_TO = "advent_to"
+DEFAULT_ADVENT_TO = "01-06"
+# "position" = Adventsstellung, "stay" = abends gar nicht fahren.
+CONF_AREA_ADVENT_EVENING = "advent_evening"
+ADVENT_EVENING_POSITION = "position"
+ADVENT_EVENING_STAY = "stay"
+CONF_AREA_ADVENT_TIME = "advent_close_time"
+CONF_AREA_ADVENT_TIME_WE = "advent_close_time_we"
+CONF_AREA_ADVENT_ENTITY = "advent_close_entity"
+CONF_AREA_ADVENT_INVERT = "advent_close_invert"
+CONF_ADVENT = "advent"
+CONF_POSITION_ADVENT = "position_advent"
+CONF_TILT_ADVENT = "tilt_advent"
+CONF_KEEP_POSITION_ADVENT = "keep_position_advent"
+CONF_KEEP_TILT_ADVENT = "keep_tilt_advent"
+DEFAULT_POSITION_ADVENT = 50
 # Insektenschutz (Claus, simon42 #267): Wespen nisten in Raffstore-Kaesten,
 # die lange nicht ganz hochfahren. Einmal am Tag kurz bis zum echten oberen
 # Anschlag und zurueck - in einem Zeitfenster, optional nur ab einer
@@ -887,6 +914,11 @@ AWNING_UNUSED_KEYS = (
     CONF_CLOSE_STAGE2_MINUTES,
     CONF_CLOSE_STAGE2_TIME,
     CONF_CLOSE_STAGE2_ENTITY,
+    CONF_ADVENT,
+    CONF_POSITION_ADVENT,
+    CONF_TILT_ADVENT,
+    CONF_KEEP_POSITION_ADVENT,
+    CONF_KEEP_TILT_ADVENT,
     CONF_POSITION_CLOSED_STAGE2,
     CONF_TILT_CLOSED_STAGE2,
     CONF_KEEP_POSITION_CLOSED_STAGE2,
@@ -987,6 +1019,11 @@ WINDOW_UNUSED_KEYS = (
     CONF_CLOSE_STAGE2_MINUTES,
     CONF_CLOSE_STAGE2_TIME,
     CONF_CLOSE_STAGE2_ENTITY,
+    CONF_ADVENT,
+    CONF_POSITION_ADVENT,
+    CONF_TILT_ADVENT,
+    CONF_KEEP_POSITION_ADVENT,
+    CONF_KEEP_TILT_ADVENT,
     CONF_POSITION_CLOSED_STAGE2,
     CONF_TILT_CLOSED_STAGE2,
     CONF_KEEP_POSITION_CLOSED_STAGE2,

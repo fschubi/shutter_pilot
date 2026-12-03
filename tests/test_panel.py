@@ -409,3 +409,10 @@ def test_notifications_panel() -> None:
     result = _run("notify.mjs")
     assert result.returncode == 0, result.stdout + result.stderr
     assert "FAIL" not in result.stdout
+
+
+def test_advent_panel():
+    """Adventszeit: Bereichsabschnitt, Rollladenfelder, Datumsfeld, Dashboardzeile."""
+    result = _run("advent.mjs")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "FAIL" not in result.stdout

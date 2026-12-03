@@ -67,6 +67,7 @@ from .emergency import (
 from .awning_dusk import setup_awning_dusk
 from .open_stage2 import setup_open_stage2
 from .close_stage2 import setup_close_stage2
+from .advent import advent_status, setup_advent
 from .notifications import async_send_test, async_set_notify_enabled, setup_notifications
 from .insect_guard import setup_insect_guard
 from .privacy import setup_privacy
@@ -259,6 +260,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await setup_reference_run(hass, entry)
         await setup_open_stage2(hass, entry)
         await setup_close_stage2(hass, entry)
+        await setup_advent(hass, entry)
         await setup_notifications(hass, entry)
         await setup_insect_guard(hass, entry)
         await setup_ventilation(hass, entry)
@@ -324,6 +326,7 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
     await setup_reference_run(hass, entry)
     await setup_open_stage2(hass, entry)
     await setup_close_stage2(hass, entry)
+    await setup_advent(hass, entry)
     await setup_notifications(hass, entry)
     await setup_insect_guard(hass, entry)
     await setup_ventilation(hass, entry)
@@ -600,6 +603,8 @@ def _ws_get_status(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
     connection.send_result(msg["id"], {
         "areas": areas_out,
         "shutters": shutters_out,
+        # Not inside the area dicts: the form saves those back as they are.
+        "advent": advent_status(hass, raw_areas if isinstance(raw_areas, list) else []),
         # An exclusion list, not an allow list. The awning protection settings
         # were saved and applied but never sent back, so the form stood empty
         # every time it was reopened – it looked as if nothing had been stored,

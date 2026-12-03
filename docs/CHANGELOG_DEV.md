@@ -4,6 +4,16 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-11-30 – 2.45.1: Sonnenschutz-Knopf und Export (GitHub-Durchsicht)
+
+Aus der Prüfung aller offenen Issues. Der Dashboard-Knopf schickte `position_sun_protect`, der
+Dienst `resolve_shade_position()` (Alfe-66, #10). Neu `helpers.manual_shade_target()` für beide
+und lesender WebSocket-Befehl `shade_targets` (Schattenkopie des Hysteresespeichers); ohne
+Antwort gilt die eingetragene Zahl. Export: Tabelle „Weitere Bedingungen“ (eigene Slots, fail
+closed) – vorher fehlte u. a. der Frostschutz (#33). **Verifiziert:**
+`tests/test_shade_button_and_export.py` (6), `tests/panel/shade_button.mjs`, Gegenproben gegen
+den alten Stand. Nicht im Browser, nicht im echten HA geprüft.
+
 ### 2026-11-29 – 2.45.0: Fenster-Öffnungsverzögerung und Notfallöffnung (wildcs, GitHub #37)
 
 Beitrag von Christian (wildcs), mit seinen Commits übernommen. `window_open_delay` (0–60 s,

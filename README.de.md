@@ -36,6 +36,7 @@ Shutter Pilot ist eine Home Assistant Custom Integration, die Rollläden, Jalous
 - **Bis zu vier Beschattungsbedingungen** – Binärsensor, Zahlenwert mit Hysterese oder Textzustand (Wetterlage), je Bereich und je Rollladen überschreibbar
 - **Wettervorhersage** – eigene Sensoren für Tageshöchst-, Tiefsttemperatur und Wetterlage aus deiner `weather.*`-Entität, direkt als Bedingung nutzbar
 - **Teilweise schließen, Frostschutz und automatisches Lüften** – jeweils mit eigener Bedingung je Bereich
+- **Adventszeit** – abends nur auf eine Adventsstellung (oder gar nicht), ganz zu erst später, damit die Fensterdeko zu sehen ist
 - **Frostsperre** – bei Frost keine automatische Fahrt, optional Frostposition und Nachholen danach, mit einem zentralen Temperatursensor
 - **Notfallöffnung** – ein Rauchmelder (oder ein anderer Auslöser) öffnet alle Rollläden und hält die Automatik an, bis von Hand oder automatisch quittiert wird
 - **Handfahrten werden respektiert** – drei Modi, wie lange eine von Hand gesetzte Position die Automatik fernhält
@@ -849,6 +850,37 @@ Sollen bestimmte Rollläden an heißen Abenden nicht ganz zufahren, um weiter zu
 3. Bei den betreffenden **Rollläden** eine Teilposition setzen, z. B. 50 %
 
 Nur Rollläden mit gesetzter Teilposition weichen ab, alle anderen schließen normal. Ein toter Sensor gilt hier als *nicht erfüllt* – dann wird normal geschlossen, statt jeden Rollladen die Nacht über halb offen stehen zu lassen.
+
+## Adventszeit
+
+Vom 1. Advent bis Heilige Drei Könige sollen die Rollläden hinter der Fensterdeko abends nicht gleich ganz zugehen. Eingestellt wird an zwei Stellen (Experten-Ansicht):
+
+**Am Bereich**, Abschnitt *Adventszeit*:
+
+| Einstellung | Bedeutung |
+| --- | --- |
+| Adventszeit für diesen Bereich | Hauptschalter, Vorgabe aus |
+| Beginn / Ende (TT.MM.) | leer = 1. Advent (jedes Jahr neu berechnet) bis 06.01.; über den Jahreswechsel möglich |
+| Abends | auf die Adventsstellung der Rollläden fahren – oder gar nicht fahren |
+| Ganz schließen um | Uhrzeit, für das Wochenende eine eigene (leer = wie unter der Woche); Zeiten nach Mitternacht gehen |
+| Oder sofort, wenn diese Entität an ist | z. B. ein Schalter „Schlafenszeit“; mit **Umkehren** schließt es, wenn die Lichterkette ausgeht |
+
+**Am Rollladen**: *Nimmt an der Adventszeit teil* und die **Adventsstellung** (Höhe und Lamellen, je auch „unverändert“). Nur Rollläden mit dem Haken machen mit, die anderen schließen wie immer.
+
+So läuft ein Abend:
+
+1. Die normale Abendfahrt (Zeit, Helligkeit oder Sonnenstand) fährt die beteiligten Rollläden auf die Adventsstellung – oder lässt sie stehen.
+2. Zur Uhrzeit (oder wenn die Entität schaltet) fahren sie ganz zu – auf die normale, die abweichende oder die Frost-Schließposition, je nachdem, was an diesem Abend gilt.
+3. Am nächsten Morgen fährt alles wie gewohnt hoch, abends beginnt es von vorn.
+
+Was Vorrang hat:
+
+- **Frostschutz** gewinnt schon am Abend – bei Frost wird ganz normal auf die Frostposition geschlossen.
+- **Eine Handfahrt** nach der Abendfahrt ist das letzte Wort für die Nacht; das späte Schließen fällt aus.
+- **Offenes Fenster, Sichtschutz, ausgeschaltete Automatik** halten das späte Schließen zurück, bis sie vorbei sind.
+- Kommt die Abendfahrt erst **nach** der späten Uhrzeit (Helligkeit, Neustart), schließt sie gleich ganz.
+
+Das Dashboard zeigt in der Saison auf der Bereichskarte 🎄 mit der Uhrzeit des späten Schließens.
 
 ## Einstellungen von einem anderen Rollladen übernehmen
 

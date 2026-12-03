@@ -4,6 +4,19 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.48.0]
+
+### Neu
+- **Adventszeit** (eurofinder, simon42 #286, nach ASC_Adv aus FHEM). Am Bereich, Abschnitt
+  *Adventszeit* (Experten-Ansicht): Zeitraum (leer = 1. Advent, jedes Jahr neu berechnet, bis
+  06.01.), abends auf die Adventsstellung fahren oder gar nicht fahren, Uhrzeit fürs ganze
+  Schließen (Woche und Wochenende getrennt, auch nach Mitternacht) und/oder eine Entität, die
+  sofort ganz schließt – umkehrbar für „Lichterkette aus“. Am Rollladen: *Nimmt an der
+  Adventszeit teil* und die Adventsstellung (Höhe und Lamellen, je auch „unverändert“).
+  Frostschutz geht vor, eine Handfahrt nach der Abendfahrt gilt bis zum Morgen, offenes Fenster,
+  Sichtschutz und ausgeschaltete Automatik halten das späte Schließen zurück. Das Dashboard zeigt
+  in der Saison 🎄 mit der Uhrzeit. Vorgabe aus, keine Migration.
+
 ## [2.47.0]
 
 ### Neu

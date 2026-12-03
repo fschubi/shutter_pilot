@@ -91,6 +91,13 @@ from .const import (
     CONF_TILT_OPEN_STAGE2,
     ROLE_OPEN_STAGE2,
     ROLE_CLOSED_STAGE2,
+    ROLE_ADVENT,
+    ROLE_ADVENT_STAY,
+    CONF_POSITION_ADVENT,
+    CONF_TILT_ADVENT,
+    CONF_KEEP_POSITION_ADVENT,
+    CONF_KEEP_TILT_ADVENT,
+    DEFAULT_POSITION_ADVENT,
     CONF_POSITION_CLOSED_STAGE2,
     CONF_TILT_CLOSED_STAGE2,
     CONF_KEEP_POSITION_CLOSED_STAGE2,
@@ -1501,6 +1508,7 @@ _ROLE_POSITION_KEYS = {
     ROLE_OPEN: (CONF_POSITION_OPEN, 100),
     ROLE_OPEN_STAGE2: (CONF_POSITION_OPEN_STAGE2, 100),
     ROLE_CLOSED_STAGE2: (CONF_POSITION_CLOSED_STAGE2, 0),
+    ROLE_ADVENT: (CONF_POSITION_ADVENT, DEFAULT_POSITION_ADVENT),
     ROLE_CLOSED: (CONF_POSITION_CLOSED, 0),
     ROLE_SUN_PROTECT: (CONF_POSITION_SUN_PROTECT, 50),
     # Ventilation deliberately reuses the tilted-window position instead of
@@ -1614,6 +1622,13 @@ def resolve_close_role(
         return ROLE_CLOSED
     if has_frost_close_position(shutter) and frost_condition_met(hass, area, data):
         return ROLE_CLOSED_FROST
+    # Advent before the mild evening: decoration first, the partial or full
+    # close comes later - advent_role() returns None once that time has come.
+    from .advent import advent_role  # late: advent imports helpers
+
+    advent = advent_role(hass, area, shutter)
+    if advent is not None:
+        return advent
     if has_alt_close_position(shutter) and close_condition_met(hass, area, data):
         return ROLE_CLOSED_ALT
     return ROLE_CLOSED
@@ -1826,6 +1841,7 @@ _ROLE_TILT_KEYS = {
     ROLE_OPEN: (CONF_TILT_OPEN, DEFAULT_TILT_OPEN),
     ROLE_OPEN_STAGE2: (CONF_TILT_OPEN_STAGE2, DEFAULT_TILT_OPEN),
     ROLE_CLOSED_STAGE2: (CONF_TILT_CLOSED_STAGE2, DEFAULT_TILT_CLOSED),
+    ROLE_ADVENT: (CONF_TILT_ADVENT, DEFAULT_TILT_CLOSED),
     ROLE_CLOSED: (CONF_TILT_CLOSED, DEFAULT_TILT_CLOSED),
     ROLE_SUN_PROTECT: (CONF_TILT_SUN_PROTECT, DEFAULT_TILT_SUN_PROTECT),
     ROLE_VENTILATION: (CONF_TILT_SUN_PROTECT, DEFAULT_TILT_SUN_PROTECT),
@@ -1950,6 +1966,7 @@ _ROLE_KEEP_POSITION_KEYS = {
     ROLE_OPEN: CONF_KEEP_POSITION_OPEN,
     ROLE_OPEN_STAGE2: CONF_KEEP_POSITION_OPEN_STAGE2,
     ROLE_CLOSED_STAGE2: CONF_KEEP_POSITION_CLOSED_STAGE2,
+    ROLE_ADVENT: CONF_KEEP_POSITION_ADVENT,
     ROLE_CLOSED: CONF_KEEP_POSITION_CLOSED,
     ROLE_SUN_PROTECT: CONF_KEEP_POSITION_SUN_PROTECT,
     ROLE_PRIVACY: CONF_KEEP_POSITION_PRIVACY,
@@ -1963,6 +1980,7 @@ _ROLE_KEEP_TILT_KEYS = {
     ROLE_OPEN: CONF_KEEP_TILT_OPEN,
     ROLE_OPEN_STAGE2: CONF_KEEP_TILT_OPEN_STAGE2,
     ROLE_CLOSED_STAGE2: CONF_KEEP_TILT_CLOSED_STAGE2,
+    ROLE_ADVENT: CONF_KEEP_TILT_ADVENT,
     ROLE_CLOSED: CONF_KEEP_TILT_CLOSED,
     ROLE_CLOSED_ALT: CONF_KEEP_TILT_CLOSED,
     ROLE_CLOSED_FROST: CONF_KEEP_TILT_CLOSED,
@@ -1999,7 +2017,8 @@ def role_position(shutter: dict[str, Any], role: str) -> float | None:
     get_position_for_role() stays the number every decision reads; this is the
     one the *drive* asks, at the places that actually send the command.
     """
-    if position_kept(shutter, role):
+    # "Not at all in the evening": nothing to drive, the late close follows.
+    if role == ROLE_ADVENT_STAY or position_kept(shutter, role):
         return None
     return get_position_for_role(shutter, role)
 
@@ -2010,7 +2029,7 @@ def get_tilt_for_role(shutter: dict[str, Any], role: str) -> float | None:
     None also means "leave the angle alone" for a role the owner marked
     unchanged - every caller already treats None as "send no angle".
     """
-    if not bool(shutter.get(CONF_TILT_ENABLED, False)):
+    if role == ROLE_ADVENT_STAY or not bool(shutter.get(CONF_TILT_ENABLED, False)):
         return None
     keep_key = _ROLE_KEEP_TILT_KEYS.get(role)
     if keep_key and shutter.get(keep_key, False):

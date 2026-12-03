@@ -39,6 +39,7 @@ custom_components/shutter_pilot/
   awning_dusk.py     Markisen: bei Dämmerung einfahren, nie automatisch wieder aus
   open_stage2.py     Zweite Öffnungsstufe: später ganz hoch
   close_stage2.py    Zweite Schließstufe: bei Dunkelheit in die Nachtstellung
+  advent.py          Adventszeit: abends Adventsstellung, später ganz zu
   insect_guard.py    Insektenschutz: einmal am Tag kurz ganz hoch und zurück
   schedule_times.py  Zeitmathematik: Wochenende, Jitter, Zeitklammern
   window_trigger.py  Reaktion auf Fensterkontakte
@@ -55,7 +56,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1290 Tests)
+tests/               pytest-Suite (1320 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -203,6 +204,13 @@ weg) löst **keine** Fahrt aus – ausfahren bleibt Sache der Beschattung
 (`condition_memory(data, "dusk", cover)`), nicht an einer Bereichs-ID, sonst
 würden Markisen ohne echten Bereich in denselben Hysterese-Topf fallen.
 
+### Adventszeit (2.48.0)
+
+Bereich sagt *wann* (Saison, späte Uhrzeit Woche/Wochenende, Auslöser-Entität), Rollladen *ob* und
+*wie weit* (`advent`, `position_advent`/`tilt_advent`). Kein eigener Abendweg: `advent_role()`
+sitzt in `resolve_close_role()` nach Frost. Abends `closed_advent` oder `closed_advent_stay` (keine
+Fahrt), später einmal je Nacht ganz zu über den Minutentakt. Handfahrt danach = Schluss für die Nacht.
+
 ### Manuelle Übersteuerung
 
 Drei Modi je Bereich: `never` (manuelle Position blockiert bis zum nächsten
@@ -286,7 +294,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.47.0: je 648 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.48.0: je 673 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -318,7 +326,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1290 Tests, ~70 s
+.venv/bin/pytest            # 1320 Tests, ~70 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -347,12 +355,27 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.47.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.48.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-03 – 2.48.0: Adventszeit (eurofinder #286)
+
+`advent.py`: `advent_role()` hängt in `resolve_close_role()` (nach Frost, vor `closed_alt`), damit
+Zeit, Helligkeit und Sonne ohne eigene Zeile dieselbe Abendrolle bekommen. `ROLE_ADVENT_STAY` gibt
+keine Höhe und keinen Winkel (`role_position`/`get_tilt_for_role` → None), der Rollladen steht
+trotzdem in `covers_driven_down`. Minutentakt „advent“ schließt einmal je Nacht ganz
+(`_advent_done`), nur wenn er noch auf der Adventsstellung steht; nach der späten Zeit gibt
+`advent_role()` None, also schließen Neustart und späte Helligkeitsfahrt gleich ganz. Nacht ab
+Mittag gezählt wie `close_stage2`. Panel: Datumsfelder als Text TT.MM. (gespeichert MM-DD), weil
+die nativen Picker in der Mac-App nicht gehen. `PCT_FALLBACK` um `position_advent`/`tilt_advent`
+ergänzt – der Abgleichtest gegen die Konstanten hat es gemeldet. **Verifiziert:**
+`tests/test_advent.py` (29), `tests/panel/advent.mjs` (24), 17 Gegenproben je ≥1 rot (drei
+Lücken – Fenster, Sichtschutz, einmal je Nacht – mit schärferen Tests geschlossen). Nicht im
+echten HA geprüft.
 
 ### 2026-12-03 – 2.47.0: Benachrichtigungen (hamanni #285)
 
@@ -392,16 +415,6 @@ Bedingung **lesbar** „nein“ sagt und `scheduled_role_now()` noch „offen“
 `shade_needs_sensors`: nur der *Beginn* der Beschattung wartet auf alle Sensoren a–d.
 **Verifiziert:** `tests/test_wishes_2_46.py` (12), `tests/panel/wishes_2_46.mjs`, sechs
 Gegenproben je ≥1 Test. Nicht im Browser, nicht im echten HA geprüft.
-
-### 2026-11-30 – 2.45.1: Sonnenschutz-Knopf und Export (GitHub-Durchsicht)
-
-Aus der Prüfung aller offenen Issues. Der Dashboard-Knopf schickte `position_sun_protect`, der
-Dienst `resolve_shade_position()` (Alfe-66, #10). Neu `helpers.manual_shade_target()` für beide
-und lesender WebSocket-Befehl `shade_targets` (Schattenkopie des Hysteresespeichers); ohne
-Antwort gilt die eingetragene Zahl. Export: Tabelle „Weitere Bedingungen“ (eigene Slots, fail
-closed) – vorher fehlte u. a. der Frostschutz (#33). **Verifiziert:**
-`tests/test_shade_button_and_export.py` (6), `tests/panel/shade_button.mjs`, Gegenproben gegen
-den alten Stand. Nicht im Browser, nicht im echten HA geprüft.
 
 ## graphify
 
