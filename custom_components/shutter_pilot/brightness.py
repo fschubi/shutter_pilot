@@ -56,6 +56,7 @@ from .const import (
     ROLE_CLOSED,
     ROLE_OPEN,
 )
+from .close_hold import close_hold_active, note_close_held, register_down_runner
 from .helpers import (
     automated_up_blocked,
     clear_manual_override_for_covers,
@@ -302,6 +303,12 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
         area: dict, area_id: str, reason: str, episode: float | None = None
     ) -> bool:
         """Close every shutter of this area that is not closed already."""
+        # Lux and the deadline both come through here, so "do not close yet"
+        # holds both. The made-up drive comes from close_hold's minute tick.
+        if close_hold_active(hass, area, data):
+            _LOGGER.info("%s: area %s held (do not close yet) – made up later", reason, area_id)
+            note_close_held(data, area_id)
+            return False
         drive_delay = _delay_for(area)
         idx = 0
         moved = False
@@ -396,6 +403,14 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
             )
             hass.async_create_task(run_group_light_action(hass, entry, area_id, "down"))
         return moved
+
+    for b_area in brightness_areas:
+        b_id = str(b_area.get(CONF_AREA_ID) or "").strip()
+        if b_id:
+            register_down_runner(
+                data, b_id,
+                lambda a, b_id=b_id: _run_down(a, b_id, "Brightness down (nachgeholt)"),
+            )
 
     # Spiegelbild fuer die Hochfahrt: eine Handfahrt auf die Schliessposition
     # ist laut manual_position_is_a_close() keine Uebersteuerung, sondern

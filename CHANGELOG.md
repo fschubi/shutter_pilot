@@ -4,6 +4,20 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.50.0]
+
+### Neu
+- **Noch nicht schließen, solange jemand im Raum ist** (Tristan, Forum #197). Neuer Abschnitt am
+  Bereich: Solange eine Bedingung zutrifft – etwa ein Präsenzmelder im Wohnzimmer –, wartet die
+  Abendfahrt. Ist die Bedingung eine einstellbare **Nachlaufzeit** lang vorbei (Vorgabe 5 Minuten),
+  wird sie nachgeholt, auch nach Mitternacht, aber nicht mehr am Morgen. Gilt für Zeit-, Sonnen- und
+  Helligkeitsmodus; die zurückgehaltene Fahrt übersteht einen Neustart. Ein nicht lesbarer Sensor
+  hält nichts zurück, Handfahrten und Dienste sind nie betroffen.
+- **Spätestens schließen um** (optional, im selben Abschnitt): Zu dieser Uhrzeit schließt der
+  Bereich trotzdem, auch wenn die Bedingung noch zutrifft – falls ein Präsenzmelder hängt oder
+  jemand auf dem Sofa einschläft. Auch nach Mitternacht möglich (z. B. 00:30); leer heißt keine
+  Grenze.
+
 ## [2.49.0]
 
 Ein Paket aus Rückmeldungen von Tristan (TristansSmartesHeim, Forum #197): weniger suchen,

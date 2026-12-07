@@ -4,6 +4,21 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-12-03 – 2.48.0: Adventszeit (eurofinder #286)
+
+`advent.py`: `advent_role()` hängt in `resolve_close_role()` (nach Frost, vor `closed_alt`), damit
+Zeit, Helligkeit und Sonne ohne eigene Zeile dieselbe Abendrolle bekommen. `ROLE_ADVENT_STAY` gibt
+keine Höhe und keinen Winkel (`role_position`/`get_tilt_for_role` → None), der Rollladen steht
+trotzdem in `covers_driven_down`. Minutentakt „advent“ schließt einmal je Nacht ganz
+(`_advent_done`), nur wenn er noch auf der Adventsstellung steht; nach der späten Zeit gibt
+`advent_role()` None, also schließen Neustart und späte Helligkeitsfahrt gleich ganz. Nacht ab
+Mittag gezählt wie `close_stage2`. Panel: Datumsfelder als Text TT.MM. (gespeichert MM-DD), weil
+die nativen Picker in der Mac-App nicht gehen. `PCT_FALLBACK` um `position_advent`/`tilt_advent`
+ergänzt – der Abgleichtest gegen die Konstanten hat es gemeldet. **Verifiziert:**
+`tests/test_advent.py` (29), `tests/panel/advent.mjs` (24), 17 Gegenproben je ≥1 rot (drei
+Lücken – Fenster, Sichtschutz, einmal je Nacht – mit schärferen Tests geschlossen). Nicht im
+echten HA geprüft.
+
 ### 2026-12-03 – 2.47.0: Benachrichtigungen (hamanni #285)
 
 `notifications.py` hört auf `EVENT_COVER_FAILED`, `EVENT_AWNING_RETRACTED`, `EVENT_EMERGENCY` und

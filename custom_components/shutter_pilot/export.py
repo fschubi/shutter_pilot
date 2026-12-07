@@ -39,6 +39,7 @@ from .const import (
     CLOSE_CONDITION_SLOTS,
     FROST_CONDITION_SLOT,
     NO_UP_CONDITION_SLOT,
+    NO_DOWN_CONDITION_SLOT,
     VENT_CONDITION_SLOTS,
     UI_MODE_SIMPLE,
     CONF_DRIVE_AFTER_CLOSE,
@@ -340,6 +341,7 @@ _OWN_CONDITION_LABELS = {
     CLOSE_CONDITION_SLOTS[1]: "Abweichendes Schließen 2",
     FROST_CONDITION_SLOT: "Frostschutz",
     NO_UP_CONDITION_SLOT: "Nicht hochfahren",
+    NO_DOWN_CONDITION_SLOT: "Noch nicht schließen",
     SUN_PROTECT_ALT_CONDITION_SLOT: "Zweite Beschattungsposition",
     **{
         slot: f"Beschattungsstufe {level}"

@@ -668,6 +668,25 @@ from inside the room.
 
 **Make up a held-back opening** (tick in the same section, time and sun mode, off by default): if the condition ends while it is still daytime, the shutters open once. A sensor that reports nothing does not trigger it. Nothing is made up after a restart or after saving. Brightness mode needs no tick, it opens by itself on the next matching reading.
 
+### Not closing yet – while somebody is in the room
+
+The evening counterpart, in the area's **"Do not close yet"** section: while
+the condition holds, the evening drive waits – for example a presence sensor in
+the living room, so you can still look out into the garden.
+
+| Setting | Meaning |
+| --- | --- |
+| Do not close while | presence sensor, TV switch, schedule helper, a number – the same options as every condition |
+| Grace period | how long the condition must be over, default **5 minutes**. If somebody comes back it starts again |
+| Close at the latest at | optional: the area closes anyway, even with somebody still there – against a presence sensor that hangs or falling asleep on the sofa. After midnight is possible (00:30), empty = no limit |
+
+- Applies to time, sun and brightness mode, including "close at the latest at".
+- The evening drive is **always made up** once the room has been empty long
+  enough – also after midnight, but no longer once the morning has begun.
+- The held drive survives a restart.
+- **An unreadable sensor holds nothing back** – otherwise the house would stay
+  open all night. Hand drives and services such as `close_group` are never affected.
+
 ### Opening later on holidays and school breaks
 
 The **special-days sensor** per area (formerly "workday sensor") switches

@@ -420,6 +420,18 @@ CONF_AREA_WE_NO_UP = "we_no_up"
 # ends while the day is still running (GitHub #14). Time and sun mode only - the
 # brightness mode catches up by itself.
 CONF_AREA_NO_UP_CATCH_UP = "no_up_catch_up"
+# The mirror image for the evening (Tristan, Forum #197): somebody is still in
+# the living room and wants to look into the garden. The evening drive waits
+# while the condition holds and for this many minutes after it ends, then it
+# is made up – always, unlike no_up: an evening drive that never comes leaves
+# the house open to the street all night.
+CONF_AREA_NO_DOWN_DELAY = "no_down_delay"
+DEFAULT_AREA_NO_DOWN_DELAY = 5
+# Close at this time at the latest, whatever the condition says. A presence
+# sensor that hangs on "on" – or somebody asleep on the sofa – would otherwise
+# keep the house open until morning. Empty = no limit. Counted from noon, so
+# 00:30 is later than 23:30.
+CONF_AREA_NO_DOWN_LATEST = "no_down_latest"
 # A shading condition whose sensor delivers nothing keeps the shading from
 # *starting* (GitHub #22). Off = ignored, as before. Never releases a shading
 # that is already running: a sensor blinking must not raise the shutters.
@@ -596,6 +608,11 @@ VENT_CONDITION_SLOTS = ("vent_a", "vent_b")
 # somebody notices, and a shutter that stays shut is the one fault nobody can
 # work around from inside the room.
 NO_UP_CONDITION_SLOT = "no_up"
+
+# "Do not close yet" – presence in the room, a TV that is on. Same polarity as
+# no_up: unset or unreadable never holds. A dead presence sensor must not
+# leave the windows uncovered all night.
+NO_DOWN_CONDITION_SLOT = "no_down"
 
 # Frost protection: do not close all the way, so the slats cannot freeze shut.
 FROST_CONDITION_SLOT = "frost"

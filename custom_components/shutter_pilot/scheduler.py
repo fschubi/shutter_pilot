@@ -29,6 +29,7 @@ from .const import (
     ROLE_CLOSED_ALT,
     ROLE_OPEN,
 )
+from .close_hold import close_hold_active, note_close_held, register_down_runner
 from .helpers import (
     automated_up_blocked,
     no_up_condition_cleared,
@@ -303,6 +304,10 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
         if not is_auto_enabled(hass, entry, area):
             _LOGGER.info("[%s] area=%s: auto disabled – skipping DOWN", trigger, area_id)
             return
+        if close_hold_active(hass, area, data):
+            _LOGGER.info("[%s] area=%s: DOWN held (do not close yet) – made up later", trigger, area_id)
+            note_close_held(data, area_id)
+            return
         filtered = filter_shutters_by_area(
             shutters, area_id, use_up=False, shutters_only=True
         )
@@ -322,6 +327,13 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     def _run_down(area: dict, trigger: str = "scheduler") -> None:
         hass.async_create_task(_run_down_async(area, trigger=trigger))
+
+    for area in areas:
+        if isinstance(area, dict) and str(area.get(CONF_AREA_MODE) or "") in (AREA_MODE_TIME, AREA_MODE_SUN):
+            register_down_runner(
+                data, str(area.get(CONF_AREA_ID) or ""),
+                lambda a: _run_down(a, trigger="close-hold"),
+            )
 
     # Fixed-time schedule: run every minute, fire only once per event per day.
     # On setup/reload we pre-mark already-passed times for today to avoid

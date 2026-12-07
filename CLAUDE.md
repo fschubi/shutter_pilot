@@ -39,6 +39,7 @@ custom_components/shutter_pilot/
   awning_dusk.py     Markisen: bei Dämmerung einfahren, nie automatisch wieder aus
   open_stage2.py     Zweite Öffnungsstufe: später ganz hoch
   close_stage2.py    Zweite Schließstufe: bei Dunkelheit in die Nachtstellung
+  close_hold.py      Noch nicht schließen: Abendfahrt aufschieben, später nachholen
   advent.py          Adventszeit: abends Adventsstellung, später ganz zu
   insect_guard.py    Insektenschutz: einmal am Tag kurz ganz hoch und zurück
   schedule_times.py  Zeitmathematik: Wochenende, Jitter, Zeitklammern
@@ -56,7 +57,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1349 Tests)
+tests/               pytest-Suite (1378 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -80,7 +81,8 @@ Beschattung laufen weiter): ein Wochenendhaken, der an `is_weekend_schedule()`
 hängt und damit auch Feiertage und Ferien erfasst, und der Bedingungs-Slot
 `no_up` – ausgewertet über `_own_slot_met()`, also „nicht gesetzt = nein, toter
 Sensor = nein". Beide fragt `automated_up_blocked()` an genau zwei Stellen ab:
-`scheduler._run_up_async` und `brightness._run_up`.
+`scheduler._run_up_async` und `brightness._run_up`. Spiegelbild seit 2.50.0: Slot `no_down`
+hält die **Abendfahrt** (`close_hold.py`), mit Nachlaufzeit, und holt sie immer nach.
 
 Wochenendwerte fallen immer auf die Wochentagswerte zurück, wenn sie leer
 bleiben. Statt Samstag/Sonntag kann ein **Workday-Sensor** entscheiden
@@ -294,7 +296,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.49.0: je 679 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.50.0: je 687 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -326,7 +328,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1349 Tests, ~70 s
+.venv/bin/pytest            # 1378 Tests, ~70 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -355,12 +357,25 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.49.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.50.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-07 – 2.50.0: Noch nicht schließen (Tristan, Forum #197)
+
+`close_hold.py`: Slot `no_down` am Bereich (Polarität wie `no_up`: leer/tot hält nicht) plus
+`no_down_delay` (Vorgabe 5 min) und `no_down_latest` (optional, ab Mittag gezählt: danach hält nichts
+mehr, `latest_reached()`). `close_hold_active()` sitzt in `scheduler._run_down_async` und
+oben in `brightness._run_down` (deckt Lux und Frist), merkt per `note_close_held()` den Abend je
+Bereich (`EveningMemory` „no_down“, übersteht Neustart). Eigener Minutentakt „close_hold“: fragt
+jede Minute (Nachlauf zählt ab dem ersten „aus“), holt nach über `register_down_runner()` – nicht
+mehr, wenn `scheduled_role_now(area, area)` schon OPEN sagt, nicht bei Auto aus. Immer nachgeholt,
+kein Haken wie `no_up_catch_up`. Panel: Abschnitt `sec_nodown` (Experte), 8 Schlüssel (je 687).
+**Verifiziert:** `tests/test_close_hold.py` (28), `tests/panel/no_down.mjs` (11), zwölf Gegenproben
+je ≥1 rot. Nicht im echten HA geprüft.
 
 ### 2026-12-07 – 2.49.0: Usability-Paket (Tristan, Forum #197)
 
@@ -404,21 +419,6 @@ den Abend hält. Bei gleicher Höhe (Raffstore, Lamellen offen) oder `keep_posit
 sie mitten im Advent-Abend. Neu: `advent_role()` für den Down-Bereich muss None sein.
 **Verifiziert:** fünf Tests `TestWithSecondClosingStage` in `tests/test_advent.py` (zwei rot vor
 der Korrektur), drei Gegenproben rot. Nicht im echten HA geprüft.
-
-### 2026-12-03 – 2.48.0: Adventszeit (eurofinder #286)
-
-`advent.py`: `advent_role()` hängt in `resolve_close_role()` (nach Frost, vor `closed_alt`), damit
-Zeit, Helligkeit und Sonne ohne eigene Zeile dieselbe Abendrolle bekommen. `ROLE_ADVENT_STAY` gibt
-keine Höhe und keinen Winkel (`role_position`/`get_tilt_for_role` → None), der Rollladen steht
-trotzdem in `covers_driven_down`. Minutentakt „advent“ schließt einmal je Nacht ganz
-(`_advent_done`), nur wenn er noch auf der Adventsstellung steht; nach der späten Zeit gibt
-`advent_role()` None, also schließen Neustart und späte Helligkeitsfahrt gleich ganz. Nacht ab
-Mittag gezählt wie `close_stage2`. Panel: Datumsfelder als Text TT.MM. (gespeichert MM-DD), weil
-die nativen Picker in der Mac-App nicht gehen. `PCT_FALLBACK` um `position_advent`/`tilt_advent`
-ergänzt – der Abgleichtest gegen die Konstanten hat es gemeldet. **Verifiziert:**
-`tests/test_advent.py` (29), `tests/panel/advent.mjs` (24), 17 Gegenproben je ≥1 rot (drei
-Lücken – Fenster, Sichtschutz, einmal je Nacht – mit schärferen Tests geschlossen). Nicht im
-echten HA geprüft.
 
 
 ## graphify

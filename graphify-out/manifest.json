@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/__init__.py": {
-    "mtime": 1796319309.527939,
-    "seen": 1796320050.314116,
-    "ast_hash": "e6d1445fba7bba0de37d097afc4486a2",
+    "mtime": 1796667146.5304568,
+    "seen": 1796671330.11292,
+    "ast_hash": "0fdb64d65c62edc1d41a545235e4d4ae",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/awning_dusk.py": {
@@ -36,9 +36,9 @@
     "semantic_hash": "c9f8859f47563ac6ea5c5aa45c3190fb"
   },
   "custom_components/shutter_pilot/brightness.py": {
-    "mtime": 1796064986.107485,
-    "seen": 1796065066.218129,
-    "ast_hash": "86bf77892b0cdeb53e44281f6db55656",
+    "mtime": 1796667394.6945233,
+    "seen": 1796671330.112926,
+    "ast_hash": "1efae68e6d0be7ce78209990632eddaf",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/config_flow.py": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/const.py": {
-    "mtime": 1796319233.3712995,
-    "seen": 1796320050.314124,
-    "ast_hash": "87fe4cfd9c86c0b4e9bffc4ddbe63705",
+    "mtime": 1796670672.605464,
+    "seen": 1796671330.112931,
+    "ast_hash": "bdfa5189824b1e195d4128a2d0ec7632",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/cover_tracker.py": {
@@ -78,15 +78,15 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/export.py": {
-    "mtime": 1796057711.3982546,
-    "seen": 1796057969.698197,
-    "ast_hash": "626b75ba77c87b6fb41c34bd835ced66",
+    "mtime": 1796667128.1043189,
+    "seen": 1796671330.1129348,
+    "ast_hash": "e30336027c4e94f5f6ba45bfd0bd6836",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/frontend/shutter-pilot-panel.js": {
-    "mtime": 1796664050.378119,
-    "seen": 1796664752.59267,
-    "ast_hash": "4bb53472f7bc7e6c27f2a07ba2a93c20",
+    "mtime": 1796670733.1523705,
+    "seen": 1796671330.112936,
+    "ast_hash": "a437f0ae63a351c2a5e70c16ae167493",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/group_actions.py": {
@@ -102,15 +102,15 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/manifest.json": {
-    "mtime": 1796664179.1891825,
-    "seen": 1796664752.592674,
-    "ast_hash": "12010cd31a70c9a27c75449e7e1292a6",
+    "mtime": 1796667443.4011188,
+    "seen": 1796671330.1129391,
+    "ast_hash": "c53fcb22df62a95ad57777e11e669d50",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/position_store.py": {
-    "mtime": 1796661089.9490983,
-    "seen": 1796661790.0976052,
-    "ast_hash": "758acc56c166a5a03608a031a8240eb2",
+    "mtime": 1796667128.101405,
+    "seen": 1796671330.112946,
+    "ast_hash": "bdf87b25fb4f1a2d80ae35bae4393723",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/schedule_times.py": {
@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/scheduler.py": {
-    "mtime": 1796064977.338806,
-    "seen": 1796065066.218146,
-    "ast_hash": "620f99fcdc0f80b46e2176deaf87f6b1",
+    "mtime": 1796667391.7657218,
+    "seen": 1796671330.112949,
+    "ast_hash": "51184af420f40b2576537358bef9ae8d",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/sensor.py": {
@@ -402,9 +402,9 @@
     "semantic_hash": "c17cbc50d406171f3add2e4c5778be36"
   },
   "tests/test_panel.py": {
-    "mtime": 1796664050.3905077,
-    "seen": 1796664752.59274,
-    "ast_hash": "7f4100a6cc8ec84c89a2e0f2e3490f81",
+    "mtime": 1796667292.8584683,
+    "seen": 1796671330.1130161,
+    "ast_hash": "ab5fb706bbd1843d2b675c3b9a4b3c2c",
     "semantic_hash": ""
   },
   "tests/test_pending_persist.py": {
@@ -564,15 +564,15 @@
     "semantic_hash": "b16cc81da386a69584857cc5676819f3"
   },
   "CHANGELOG.md": {
-    "mtime": 1796664179.1902735,
-    "seen": 1796664752.592774,
-    "ast_hash": "dd1a0a1ee7e85f71541bf5b2180409b3",
+    "mtime": 1796670753.6058095,
+    "seen": 1796671330.113056,
+    "ast_hash": "05951a7d89a479cd255a9c0d97aada7e",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796664184.6583757,
-    "seen": 1796664752.592774,
-    "ast_hash": "95554b491df0c1970c8f861c785a35b2",
+    "mtime": 1796671210.2448623,
+    "seen": 1796671330.113056,
+    "ast_hash": "5e78f8ea2a7150312a61b2f51d1ea4f4",
     "semantic_hash": ""
   },
   "FORUM_POST.md": {
@@ -582,15 +582,15 @@
     "semantic_hash": ""
   },
   "README.de.md": {
-    "mtime": 1796664179.1921299,
-    "seen": 1796664752.5927749,
-    "ast_hash": "bdf993705526ef7d561631a38fceead4",
+    "mtime": 1796670753.6142666,
+    "seen": 1796671330.113058,
+    "ast_hash": "89393e76f692ce961fd4086e45ae2826",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796664179.1931074,
-    "seen": 1796664752.5927758,
-    "ast_hash": "86fc466166571a317f3c9e64a208d1ed",
+    "mtime": 1796670753.6159248,
+    "seen": 1796671330.113058,
+    "ast_hash": "c82adfebe0b5738e715e6a57fd302dd1",
     "semantic_hash": ""
   },
   "RELEASE.md": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "docs/CHANGELOG_DEV.md": {
-    "mtime": 1796664179.1963906,
-    "seen": 1796664752.592779,
-    "ast_hash": "400cebf8ccd483124b20828ae3b612be",
+    "mtime": 1796667443.4122877,
+    "seen": 1796671330.113062,
+    "ast_hash": "256b0400146112b6dc890d77711285ba",
     "semantic_hash": ""
   },
   "tests/test_manual_move_clears_pending_drive.py": {
@@ -1119,6 +1119,24 @@
     "mtime": 1796664055.9288652,
     "seen": 1796664752.592702,
     "ast_hash": "6bba4c964ba4313164a16cd4953b8b89",
+    "semantic_hash": ""
+  },
+  "custom_components/shutter_pilot/close_hold.py": {
+    "mtime": 1796670710.7155423,
+    "seen": 1796671330.112928,
+    "ast_hash": "d6c486e94e722d7975efa6c4d6532d27",
+    "semantic_hash": ""
+  },
+  "tests/panel/no_down.mjs": {
+    "mtime": 1796670733.1722765,
+    "seen": 1796671330.112967,
+    "ast_hash": "92c76d45763a41d84b047534890c8279",
+    "semantic_hash": ""
+  },
+  "tests/test_close_hold.py": {
+    "mtime": 1796670696.1516092,
+    "seen": 1796671330.1129851,
+    "ast_hash": "e4c0c825213fe29c5eaac1eac8db83c8",
     "semantic_hash": ""
   }
 }

@@ -19,7 +19,7 @@ SOURCE_AUTOMATION = "automation"
 PositionSource = Literal["manual", "automation"]
 # Modules that keep "driven down on this evening" on disk; each under its own
 # key, "advent" as written by 2.48.2.
-EVENING_KINDS = ("advent", "close2")
+EVENING_KINDS = ("advent", "close2", "no_down")
 
 
 def _storage_key(entry_id: str) -> str:

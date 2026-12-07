@@ -424,3 +424,10 @@ def test_usability_2_49_panel():
     result = _run("usability_2_49.mjs")
     assert result.returncode == 0, result.stdout + result.stderr
     assert "FAIL" not in result.stdout
+
+
+def test_no_down_panel():
+    """Noch nicht schliessen (Tristan, Forum #197): Abschnitt, Nachlaufzeit."""
+    result = _run("no_down.mjs")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "FAIL" not in result.stdout

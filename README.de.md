@@ -683,6 +683,25 @@ kommt man daran nicht vorbei.
 
 **Ausgefallene Hochfahrt nachholen** (Haken im selben Abschnitt, Zeit- und Sonnenmodus, Vorgabe aus): Fällt die Bedingung weg, solange es noch Tag ist, wird einmal hochgefahren. Ein Sensor, der nichts meldet, löst kein Nachholen aus. Nach einem Neustart oder Speichern wird nichts nachgeholt. Im Helligkeitsmodus braucht es den Haken nicht, er fährt bei der nächsten passenden Meldung selbst.
 
+### Noch nicht schließen – solange jemand im Raum ist
+
+Das Gegenstück für den Abend, im Abschnitt **„Noch nicht schließen"** des
+Bereichs: Solange die Bedingung zutrifft, wartet die Abendfahrt – etwa ein
+Präsenzmelder im Wohnzimmer, damit man noch in den Garten schauen kann.
+
+| Einstellung | Bedeutung |
+| --- | --- |
+| Nicht schließen, solange | Präsenzmelder, Fernseher-Schalter, Zeitplan-Helfer, Zahlenwert – dieselben Möglichkeiten wie bei jeder Bedingung |
+| Nachlaufzeit | so lange muss die Bedingung vorbei sein, Vorgabe **5 Minuten**. Kommt jemand zurück, beginnt sie von vorn |
+| Spätestens schließen um | optional: dann schließt der Bereich trotzdem, auch wenn noch jemand da ist – gegen einen hängenden Präsenzmelder oder das Einschlafen auf dem Sofa. Nach Mitternacht möglich (00:30), leer = keine Grenze |
+
+- Gilt für Zeit-, Sonnen- und Helligkeitsmodus, auch für „spätestens schließen um".
+- Die Abendfahrt wird **immer nachgeholt**, sobald der Raum lange genug leer ist –
+  auch nach Mitternacht, aber nicht mehr, wenn schon der Morgen begonnen hat.
+- Die zurückgehaltene Fahrt übersteht einen Neustart.
+- **Ein nicht lesbarer Sensor hält nichts zurück** – sonst bliebe das Haus die
+  ganze Nacht offen. Handfahrten und Dienste wie `close_group` sind nie betroffen.
+
 ### Später hochfahren an Ferien- und Feiertagen
 
 Der **Sondertage-Sensor** je Bereich (früher „Workday-Sensor") schaltet zwischen
