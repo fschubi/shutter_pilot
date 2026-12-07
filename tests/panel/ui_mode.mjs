@@ -64,9 +64,15 @@ console.log("— Neues, leeres Formular in der einfachen Ansicht —");
     "f_pos_closed_alt", "f_pos_closed_frost", "f_window_react", "f_drive_after_up", "f_win_debounce",
     "f_win_close_delay", "f_win_keep_open", "f_blind_drive", "f_lock_entity"];
   ok("Rollladen: Experten-Felder weg", has(out, gone).length === 0, has(out, gone).join(", "));
-  const kept = ["f_cover", "f_area_up", "f_pos_open", "f_pos_closed", "f_pos_sun", "f_window_sensor", "f_lock", "f_drive_after"];
+  const kept = ["f_cover", "f_area_up", "f_pos_open", "f_pos_closed", "f_pos_sun", "f_window_sensor", "f_window_none"];
   ok("Rollladen: das Noetige bleibt", has(out, kept).length === kept.length,
      "fehlt: " + kept.filter(k => !out.includes(k)).join(", "));
+  /* Fensterfelder erst mit Kontakt (Tristan, 2.49.0). */
+  p._editShutter = { ...p._newShutter(p._data), cover_entity_id: "cover.rolllo_neu", window_entity_id: "binary_sensor.fenster" };
+  const withWin = render(p._renderShutterForm(p._data));
+  const winKept = ["f_win_open", "f_lock", "f_drive_after"];
+  ok("Rollladen mit Kontakt: Fensterfelder da", has(withWin, winKept).length === winKept.length && !withWin.includes("f_window_none"),
+     "fehlt: " + winKept.filter(k => !withWin.includes(k)).join(", "));
 
   /* Ein Raffstore, der Lamellen meldet (Bit 128): der Abschnitt gehoert zur
      Hardware, nicht zu den Extras. */

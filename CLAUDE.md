@@ -56,7 +56,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1337 Tests)
+tests/               pytest-Suite (1349 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -294,7 +294,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.48.0: je 673 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.49.0: je 679 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -326,7 +326,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1337 Tests, ~70 s
+.venv/bin/pytest            # 1349 Tests, ~70 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -355,12 +355,25 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.48.3**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.49.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-07 – 2.49.0: Usability-Paket (Tristan, Forum #197)
+
+Backend: `_privacy_entity_on()` zählt bei `media_player.*` auch `playing/paused/idle/buffering`
+(nur dort, „idle“ heißt anderswo anderes). `position_kept()` erlaubt „unverändert“ ohne Lamellen
+genau für `ROLE_PRIVACY` mit `privacy_sun` und eigener Sonnenhöhe – Blendschutz ohne Fahrt ohne
+Sonne. Panel: `_entityArea()/_entityName()` (Bereich aus Entität oder Gerät, nicht doppelt),
+`_entityField(…, opts)` mit `exclude`/`onPick`, `_coverField()` + `_coverPicked()`,
+`_notifyPicker()`, Fensterabschnitt hinter dem Kontakt (`f_window_none`), `zeroMarked()` für
+Schieber durch null, `_renderAreaCopyFrom()` (`AREA_COPY_KEEP` ohne `down_light_entity`). i18n:
+6 neue Schlüssel, 3 umformuliert (je 679). **Verifiziert:** `TestMediaPlayer` (11) in
+`tests/test_privacy.py`, `tests/panel/usability_2_49.mjs` (25), zwei Backend-Gegenproben rot.
+Nicht im echten HA geprüft.
 
 ### 2026-12-07 – 2.48.3: Zweite Schließstufe nach Neustart
 
@@ -407,16 +420,6 @@ ergänzt – der Abgleichtest gegen die Konstanten hat es gemeldet. **Verifizier
 Lücken – Fenster, Sichtschutz, einmal je Nacht – mit schärferen Tests geschlossen). Nicht im
 echten HA geprüft.
 
-### 2026-12-03 – 2.47.0: Benachrichtigungen (hamanni #285)
-
-`notifications.py` hört auf `EVENT_COVER_FAILED`, `EVENT_AWNING_RETRACTED`, `EVENT_EMERGENCY` und
-liest im Minutentakt die Guard-Zustände (`…:sensor_unavailable`, Frostsperre `unreadable`); nur
-angemeldet, wenn `notify_enabled` und ein Ziel gesetzt sind. `_may_send()`: Schalter, Ziel, Haken,
-Ruhezeit, dann Drossel (1 h je Anlass|Cover). Texte ×11 in `_TEXTS` (Python, nicht das Panel).
-`notify_enabled` nur über `set_notify_enabled`/Schalter, `save_settings` und `_saveSettings()`
-lassen ihn aus – dieselbe Lehre wie 2.46.2. Modul bewusst nicht `notify.py` (HA-Plattformname).
-**Verifiziert:** `tests/test_notifications.py` (31), `tests/panel/notify.mjs`, zwölf Gegenproben
-je ≥1 rot (eine Lücke dabei gefunden und mit Test geschlossen). Nicht im echten HA geprüft.
 
 ## graphify
 

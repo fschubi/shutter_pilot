@@ -1086,6 +1086,8 @@ Trage am Rollladen eine **Sichtschutz-Entität** ein (Badbelegung, Licht, Schalt
 
 **Zweite Stellung, wenn die Sonne vor dem Fenster steht:** mit dem Haken nimmt der Sichtschutz eine eigene Position und eigene Lamellen, solange die Sonne vor dem Fenster steht (Sonnenhöhe und Himmelsrichtung der Beschattung des Bereichs), z. B. Lamellen 50 beim Fernsehen, bei Blendung auf dem Bildschirm ganz zu. Scheint die Sonne nicht mehr, wechselt er zurück.
 
+**Blendschutz am Fernseher:** Als Sichtschutz-Entität geht auch ein Fernseher (`media_player`); Abspielen, Pause und Leerlauf zählen als „an“. Soll der Rollladen nur bei Blendung fahren, setze die zweite Stellung bei Sonne und lass die Sichtschutz-Höhe „unverändert“ – das geht in diesem Fall auch ohne Lamellen. Dann bleibt der Rollladen beim Fernsehen stehen, fährt auf die Position bei Sonne, sobald die Sonne vor dem Fenster steht, und danach wieder zurück.
+
 ### Beschattung nach einer Handfahrt pausieren
 
 Mit dem Haken **Nach einer Handfahrt pausieren** im Bereich (Sonnenschutz) lässt die Beschattung einen Rollladen in Ruhe, nachdem du Höhe oder Lamellen von Hand verstellt hast, solange die Sonne vor dem Fenster steht. Die Pause endet, wenn die Sonne das Fenster verlässt (Himmelsrichtung, Sonnenhöhe, Zeitraum, Zeitfenster); eine wegfallende Bedingung wie eine Wolke beendet sie nicht. Optional mit Höchstdauer in Minuten. Die Abendfahrt kommt trotzdem.

@@ -1070,6 +1070,8 @@ Give a shutter a **privacy entity** (bathroom occupied, light, switch or binary 
 
 **Second position when the sun is in front of the window:** with the box ticked, privacy uses its own position and slat angle while the sun stands in front of the window (sun height and compass direction of the area's shading), e.g. slats at 50 for watching TV but fully closed when the sun glares on the screen. It switches back when the sun moves on.
 
+**Glare on the TV:** a TV (`media_player`) works as privacy entity too; playing, paused and idle count as on. If the shutter should only move against glare, tick the sun position and leave the privacy height "unchanged" – in this case that also works without slats. The shutter then stays put while you watch, drives to the sun position once the sun is in front of the window, and back afterwards.
+
 ### Pause shading after a hand move
 
 Tick **Pause after a hand move** on an area (sun protection) and the shading leaves a shutter alone after you changed height or slats by hand, for as long as the sun is in front of the window. The pause ends when the sun leaves the window (direction, height, season, time window); a condition dropping out, such as a cloud, does not end it. Optionally with a longest duration in minutes. The evening drive still runs.

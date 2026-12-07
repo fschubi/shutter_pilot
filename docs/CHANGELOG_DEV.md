@@ -4,6 +4,17 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-12-03 – 2.47.0: Benachrichtigungen (hamanni #285)
+
+`notifications.py` hört auf `EVENT_COVER_FAILED`, `EVENT_AWNING_RETRACTED`, `EVENT_EMERGENCY` und
+liest im Minutentakt die Guard-Zustände (`…:sensor_unavailable`, Frostsperre `unreadable`); nur
+angemeldet, wenn `notify_enabled` und ein Ziel gesetzt sind. `_may_send()`: Schalter, Ziel, Haken,
+Ruhezeit, dann Drossel (1 h je Anlass|Cover). Texte ×11 in `_TEXTS` (Python, nicht das Panel).
+`notify_enabled` nur über `set_notify_enabled`/Schalter, `save_settings` und `_saveSettings()`
+lassen ihn aus – dieselbe Lehre wie 2.46.2. Modul bewusst nicht `notify.py` (HA-Plattformname).
+**Verifiziert:** `tests/test_notifications.py` (31), `tests/panel/notify.mjs`, zwölf Gegenproben
+je ≥1 rot (eine Lücke dabei gefunden und mit Test geschlossen). Nicht im echten HA geprüft.
+
 ### 2026-12-03 – 2.46.2: Speichern schaltete die Automatik ab (eurofinder #286)
 
 Dashboard-Schalter und `switch.*` setzen nur den Laufzeitwert, das Formular las `automation_enabled`

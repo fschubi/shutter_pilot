@@ -17,7 +17,20 @@ ok("Dienste: Companion zuerst, Sammeldienste weg",
 
 const s = { notify_targets: ["notify.mobile_app_handy", "mobile_app_alt"] };
 let out = render(p._renderNotifySettings(s, p._data));
-ok("Haken, Empfaenger, Anlaesse, Ruhezeit, Test", ["f_notify_enabled","notify.mobile_app_tablet","f_notify_failed","f_notify_sensor","f_notify_quiet_from","btn_notify_test"].every(k => out.includes(k)));
+ok("Haken, Empfaenger, Anlaesse, Ruhezeit, Test", ["f_notify_enabled","notify.mobile_app_handy","f_notify_add","f_notify_failed","f_notify_sensor","f_notify_quiet_from","btn_notify_test"].every(k => out.includes(k)));
+/* Auswahlliste statt Haken je Dienst (Tristan, 2.49.0): zugeklappt nur die
+   gewaehlten, aufgeklappt nur die uebrigen. */
+ok("zugeklappt: nicht gewaehlte Dienste nicht gelistet", !out.includes("notify.mobile_app_tablet") && !out.includes("notify.telegram"));
+p._openPicker = "notify_targets";
+const opened = render(p._renderNotifySettings(s, p._data));
+ok("aufgeklappt: die uebrigen zur Wahl", opened.includes("notify.mobile_app_tablet") && opened.includes("notify.telegram"));
+ok("aufgeklappt: gewaehlter Dienst nur einmal", opened.split("notify.mobile_app_handy").length === 2);
+p._flt_notify_targets = "tele";
+const filtered = render(p._renderNotifySettings(s, p._data));
+ok("Filter greift", filtered.includes("notify.telegram") && !filtered.includes("notify.mobile_app_tablet"));
+p._openPicker = null; p._flt_notify_targets = "";
+const all = { notify_targets: ["mobile_app_handy", "mobile_app_tablet", "telegram"] };
+ok("alle gewaehlt: kein Hinzufuegen mehr", !render(p._renderNotifySettings(all, p._data)).includes("f_notify_add"));
 ok("alter, nicht mehr vorhandener Empfaenger bleibt abwaehlbar", out.includes("notify.mobile_app_alt"));
 
 p.hass.services = { notify: {} };

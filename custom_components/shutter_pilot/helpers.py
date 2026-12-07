@@ -313,6 +313,9 @@ def is_shutter_locked(hass: HomeAssistant, shutter: dict) -> bool:
     return state is not None and str(state.state).lower() in ("on", "true", "1")
 
 
+_MEDIA_PLAYER_ON = ("playing", "paused", "idle", "buffering")
+
+
 def _privacy_entity_on(
     hass: HomeAssistant, shutter: dict[str, Any], key: str, invert_key: str
 ) -> bool:
@@ -328,7 +331,13 @@ def _privacy_entity_on(
     state = hass.states.get(entity_id)
     if state is None or str(state.state).lower() in ("unavailable", "unknown"):
         return False
-    on = str(state.state).lower() in ("on", "true", "1", "home", "occupied")
+    value = str(state.state).lower()
+    on = value in ("on", "true", "1", "home", "occupied")
+    if entity_id.startswith("media_player."):
+        # A TV that shows something reports "playing", "paused" or "idle",
+        # hardly ever "on" – the glare case would never trigger otherwise.
+        # Only for media players: elsewhere "idle" means something else.
+        on = on or value in _MEDIA_PLAYER_ON
     return on != bool(shutter.get(invert_key, False))
 
 
@@ -2003,11 +2012,17 @@ def position_kept(shutter: dict[str, Any], role: str) -> bool:
     into a no-op.
     """
     key = _ROLE_KEEP_POSITION_KEYS.get(role)
-    return bool(
-        key
-        and is_shutter(shutter)
-        and shutter.get(CONF_TILT_ENABLED, False)
-        and shutter.get(key, False)
+    if not (key and is_shutter(shutter) and shutter.get(key, False)):
+        return False
+    if shutter.get(CONF_TILT_ENABLED, False):
+        return True
+    # The one exception: a TV that only needs the shutter when the sun is on
+    # the screen. Plain privacy then leaves the height alone and the sun
+    # position does the driving – it has a height of its own to send.
+    return (
+        role == ROLE_PRIVACY
+        and bool(shutter.get(CONF_PRIVACY_SUN, False))
+        and not shutter.get(CONF_KEEP_POSITION_PRIVACY_SUN, False)
     )
 
 

@@ -416,3 +416,11 @@ def test_advent_panel():
     result = _run("advent.mjs")
     assert result.returncode == 0, result.stdout + result.stderr
     assert "FAIL" not in result.stdout
+
+
+def test_usability_2_49_panel():
+    """Usability-Paket (Tristan, Forum #197): Bereich im Namen, vergebene
+    Entitaeten ausgeblendet, Fernseher als Sichtschutz, Bereich kopieren."""
+    result = _run("usability_2_49.mjs")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "FAIL" not in result.stdout

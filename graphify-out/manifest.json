@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/frontend/shutter-pilot-panel.js": {
-    "mtime": 1796319905.7920735,
-    "seen": 1796320050.314133,
-    "ast_hash": "5f762c96118856db6c5d3b0061e551a2",
+    "mtime": 1796664050.378119,
+    "seen": 1796664752.59267,
+    "ast_hash": "4bb53472f7bc7e6c27f2a07ba2a93c20",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/group_actions.py": {
@@ -96,15 +96,15 @@
     "semantic_hash": "a4a3a5c36fd0a868c9b1921b69db9b24"
   },
   "custom_components/shutter_pilot/helpers.py": {
-    "mtime": 1796319290.2255933,
-    "seen": 1796320050.314135,
-    "ast_hash": "279b145fcf8036663dde18898b54c899",
+    "mtime": 1796664147.5540788,
+    "seen": 1796664752.592672,
+    "ast_hash": "8a073a4501d620de4219603e85c6daf1",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/manifest.json": {
-    "mtime": 1796661784.844858,
-    "seen": 1796661790.097601,
-    "ast_hash": "088a35a85f23c41056577294f3d28f30",
+    "mtime": 1796664179.1891825,
+    "seen": 1796664752.592674,
+    "ast_hash": "12010cd31a70c9a27c75449e7e1292a6",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/position_store.py": {
@@ -402,9 +402,9 @@
     "semantic_hash": "c17cbc50d406171f3add2e4c5778be36"
   },
   "tests/test_panel.py": {
-    "mtime": 1796319814.424892,
-    "seen": 1796320050.314205,
-    "ast_hash": "c33f6f6b5b31d15a5d58692a36733003",
+    "mtime": 1796664050.3905077,
+    "seen": 1796664752.59274,
+    "ast_hash": "7f4100a6cc8ec84c89a2e0f2e3490f81",
     "semantic_hash": ""
   },
   "tests/test_pending_persist.py": {
@@ -564,15 +564,15 @@
     "semantic_hash": "b16cc81da386a69584857cc5676819f3"
   },
   "CHANGELOG.md": {
-    "mtime": 1796661784.8468103,
-    "seen": 1796661790.097734,
-    "ast_hash": "a874caa86fda5ace4a0280ed151de9b5",
+    "mtime": 1796664179.1902735,
+    "seen": 1796664752.592774,
+    "ast_hash": "dd1a0a1ee7e85f71541bf5b2180409b3",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796661784.8492222,
-    "seen": 1796661790.097735,
-    "ast_hash": "b63b5096ce58a02a3e0ea53e2b59ae2f",
+    "mtime": 1796664184.6583757,
+    "seen": 1796664752.592774,
+    "ast_hash": "95554b491df0c1970c8f861c785a35b2",
     "semantic_hash": ""
   },
   "FORUM_POST.md": {
@@ -582,15 +582,15 @@
     "semantic_hash": ""
   },
   "README.de.md": {
-    "mtime": 1796319939.9411812,
-    "seen": 1796320050.3142421,
-    "ast_hash": "33ebcfdc47ac7ca60ac44299ca2fa0fc",
+    "mtime": 1796664179.1921299,
+    "seen": 1796664752.5927749,
+    "ast_hash": "bdf993705526ef7d561631a38fceead4",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796319939.94191,
-    "seen": 1796320050.314243,
-    "ast_hash": "b3bc8dcd75ed49a5b2acfde8d634ef8e",
+    "mtime": 1796664179.1931074,
+    "seen": 1796664752.5927758,
+    "ast_hash": "86fc466166571a317f3c9e64a208d1ed",
     "semantic_hash": ""
   },
   "RELEASE.md": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "docs/CHANGELOG_DEV.md": {
-    "mtime": 1796661784.851462,
-    "seen": 1796661790.097743,
-    "ast_hash": "6e86e36d621183a8b9d4a14ad3b27605",
+    "mtime": 1796664179.1963906,
+    "seen": 1796664752.592779,
+    "ast_hash": "400cebf8ccd483124b20828ae3b612be",
     "semantic_hash": ""
   },
   "tests/test_manual_move_clears_pending_drive.py": {
@@ -858,9 +858,9 @@
     "semantic_hash": ""
   },
   "tests/test_privacy.py": {
-    "mtime": 1793730214.638151,
-    "seen": 1793730297.738137,
-    "ast_hash": "e7ee0ab971e35e8bc9be6d9956f94874",
+    "mtime": 1796663682.6735814,
+    "seen": 1796664752.592741,
+    "ast_hash": "9d86ec0f8e034ce72e017c2df425d1b2",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/reference_run.py": {
@@ -930,9 +930,9 @@
     "semantic_hash": ""
   },
   "tests/panel/ui_mode.mjs": {
-    "mtime": 1795968596.6396744,
-    "seen": 1795969030.554718,
-    "ast_hash": "73a204425b81da2cabdac8c31b366549",
+    "mtime": 1796664050.3803558,
+    "seen": 1796664752.592701,
+    "ast_hash": "b6d45be22859ab51291875725885ba93",
     "semantic_hash": ""
   },
   "tests/test_ui_mode.py": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "tests/panel/notify.mjs": {
-    "mtime": 1796318907.6974957,
-    "seen": 1796319125.08865,
-    "ast_hash": "c296d4838f9755dbcede7389d3b3c25d",
+    "mtime": 1796664050.3819249,
+    "seen": 1796664752.592696,
+    "ast_hash": "4c0f05ccb681691698c4ca99ad1222b2",
     "semantic_hash": ""
   },
   "tests/test_notifications.py": {
@@ -1113,6 +1113,12 @@
     "mtime": 1796658003.8291543,
     "seen": 1796658319.9498088,
     "ast_hash": "baf2fbd28583848044c6f9d951d90474",
+    "semantic_hash": ""
+  },
+  "tests/panel/usability_2_49.mjs": {
+    "mtime": 1796664055.9288652,
+    "seen": 1796664752.592702,
+    "ast_hash": "6bba4c964ba4313164a16cd4953b8b89",
     "semantic_hash": ""
   }
 }

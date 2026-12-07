@@ -43,6 +43,7 @@ from custom_components.shutter_pilot.const import (
     CONF_POSITION_CLOSED,
     CONF_POSITION_OPEN,
     CONF_POSITION_PRIVACY,
+    CONF_POSITION_PRIVACY_SUN,
     CONF_POSITION_SUN_PROTECT,
     CONF_PRIVACY_ENTITY,
     CONF_PRIVACY_INVERT,
@@ -352,3 +353,68 @@ class TestSunSecondPosition:
         await _set(hass, "on")
         await _sun(hass, data, 41.0)
         assert _tilts(calls) == [50]
+
+
+# --- Fernseher als Sichtschutz-Entitaet (Tristan, Forum #197) --------------------
+
+TV = "media_player.fernseher"
+
+
+def _glare(**extra) -> dict:
+    """Ohne Lamellen: Hoehe bleibt, nur bei Sonne vor dem Fenster auf 30."""
+    return {
+        **SHUTTER,
+        CONF_PRIVACY_ENTITY: TV,
+        CONF_KEEP_POSITION_PRIVACY: True,
+        CONF_PRIVACY_SUN: True,
+        CONF_POSITION_PRIVACY_SUN: 30,
+        **extra,
+    }
+
+
+async def _tv_state(hass, state: str) -> None:
+    hass.states.async_set(TV, state)
+    await hass.async_block_till_done()
+
+
+class TestMediaPlayer:
+    @pytest.mark.parametrize("state", ["playing", "paused", "idle", "on"])
+    async def test_a_tv_that_shows_something_counts_as_on(self, hass, calls, state):
+        hass.states.async_set(TV, "off")
+        await _setup(hass, shutter=_glare(), area=_area(**SUN_AREA), sun=41.0)
+        await _tv_state(hass, state)
+        assert _positions(calls) == [30]
+
+    @pytest.mark.parametrize("state", ["off", "standby", "unavailable"])
+    async def test_a_tv_that_is_off_does_nothing(self, hass, calls, state):
+        hass.states.async_set(TV, "playing")
+        hass.states.async_set(TV, "off")
+        await _setup(hass, shutter=_glare(), area=_area(**SUN_AREA), sun=41.0)
+        await _tv_state(hass, state)
+        assert calls["pos"] == []
+
+    async def test_idle_means_nothing_outside_media_players(self, hass, calls):
+        """Ein anderer Sensor mit "idle" haelt den Rollladen nicht."""
+        await _setup(hass, area=_area(**SUN_AREA))
+        await _set(hass, "idle")
+        assert calls["pos"] == []
+
+    async def test_without_sun_the_height_stays(self, hass, calls):
+        await _setup(hass, shutter=_glare(), area=_area(**SUN_AREA), sun=-5.0)
+        await _tv_state(hass, "playing")
+        assert calls["pos"] == []
+
+    async def test_the_sun_moves_it_and_the_end_brings_it_back(self, hass, calls):
+        _, data = await _setup(hass, shutter=_glare(), area=_area(**SUN_AREA), sun=-5.0)
+        await _tv_state(hass, "playing")
+        await _sun(hass, data, 41.0)
+        await _tv_state(hass, "off")
+        assert _positions(calls) == [30, 100]
+
+    async def test_without_the_sun_hook_a_stray_keep_flag_still_drives(self, hass, calls):
+        """Ohne Lamellen und ohne zweite Stellung bleibt "unveraendert" wirkungslos."""
+        shutter = _glare()
+        del shutter[CONF_PRIVACY_SUN]
+        await _setup(hass, shutter=shutter, area=_area(**SUN_AREA), sun=-5.0)
+        await _tv_state(hass, "playing")
+        assert _positions(calls) == [30]

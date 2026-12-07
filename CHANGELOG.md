@@ -4,6 +4,35 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.49.0]
+
+Ein Paket aus Rückmeldungen von Tristan (TristansSmartesHeim, Forum #197): weniger suchen,
+weniger rätseln.
+
+### Neu
+- **Blendschutz am Fernseher.** Als Sichtschutz-Entität lässt sich jetzt ein Fernseher
+  (`media_player`) wählen; Abspielen, Pause und Leerlauf zählen als „an“. Mit „Zweite Stellung bei
+  Sonne“ kann auch ein Rollladen **ohne Lamellen** die Sichtschutz-Höhe auf „unverändert“ stellen:
+  Ohne Sonne bleibt er stehen, steht die Sonne vor dem Fenster, fährt er auf die Position bei Sonne
+  und danach zurück.
+- **Bereich im Entitätsnamen.** Seit Home Assistant 2026.11 heißt ein Gerät oft nur noch
+  „Rollladen“. Alle Entitätsauswahlen zeigen deshalb den Bereich davor (z. B. „Büro · Rollladen“),
+  und die Suche findet auch nach dem Raum.
+- **Einstellungen übernehmen auch für Bereiche.** Ein neuer Bereich kann Modus, Zeiten, Beschattung
+  und Bedingungen von einem bestehenden übernehmen; Name, ID und das Licht der Folgeaktion bleiben.
+
+### Geändert
+- Bei der Rollladen-, Markisen- und Dachfensterauswahl stehen **schon eingerichtete Geräte nicht mehr
+  in der Liste**. Der Name wird aus der Entität vorgeschlagen, solange keiner getippt ist.
+- Die **Notfallöffnung** bietet einen schon gewählten Auslöser nicht ein zweites Mal an.
+- Die **Empfänger der Benachrichtigungen** sind eine Auswahlliste mit Suche statt eines Hakens je
+  Dienst.
+- Ohne Fensterkontakt zeigt der Abschnitt **Fenster & Lüftung** keine Fensterzustände, Positionen und
+  Haken mehr, sondern einen Hinweis.
+- Die Sonnenauf- und -untergangs-Versätze haben einen **Strich bei 0**.
+- Verständlichere Texte: „Fensterkontakt fährt den Rollladen“ heißt jetzt „Beim Öffnen des Fensters
+  auf die Lüftungsposition fahren“, und der Hinweis zum Nachholen sagt, welcher Haken gemeint ist.
+
 ## [2.48.3]
 
 ### Behoben
