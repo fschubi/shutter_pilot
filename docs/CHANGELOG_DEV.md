@@ -4,6 +4,14 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-12-03 – 2.46.2: Speichern schaltete die Automatik ab (eurofinder #286)
+
+Dashboard-Schalter und `switch.*` setzen nur den Laufzeitwert, das Formular las `automation_enabled`
+aus den Optionen, `_apply_shutter_automation_state()` schob den alten Wert beim Speichern auf den
+Schalter. Neu `_shutterForEdit()` im Panel: der Entwurf startet mit `!_shutterAutoOff(s)`.
+**Verifiziert:** `tests/panel/auto_seed.mjs` (5), rot vor der Korrektur, Gegenprobe 3 rot. Nicht im
+echten HA geprüft.
+
 ### 2026-11-30 – 2.46.1: Abendfahrt lässt die Sichtschutz-Lamellen (Claus #280)
 
 `helpers.privacy_hold_tilt()`: solange der Sichtschutz einen eigenen Winkel hat, bekommt ein

@@ -56,7 +56,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1332 Tests)
+tests/               pytest-Suite (1337 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -326,7 +326,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1332 Tests, ~70 s
+.venv/bin/pytest            # 1337 Tests, ~70 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -355,12 +355,22 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.48.2**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.48.3**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-07 – 2.48.3: Zweite Schließstufe nach Neustart
+
+Dieselbe Lücke wie 2.48.2, jetzt gemeinsam gelöst: `position_store.EveningMemory` (laden, Vorabend
+verwerfen, `covers()`, `remember()`), je Modul ein eigener Schlüssel (`EVENING_KINDS`: `advent`
+wie in 2.48.2, `close2`). `advent.py` und `close_stage2.py` holen nur Einträge von heute Abend
+nach `covers_driven_down` zurück. In `close_stage2._ready()` setzt eine Handfahrt jetzt `done`
+und steht vor den Auslösern (vorher nur „False“ bis zum nächsten Neustart). **Verifiziert:**
+`TestRestart` in `tests/test_close_stage2.py` (5, zwei rot vor der Korrektur), 7 Gegenproben rot
+(überlebt nur das Entfernen einer Logzeile). Nicht im echten HA geprüft.
 
 ### 2026-12-07 – 2.48.2: Adventszeit nach Neustart (MartyBr #291)
 
@@ -407,14 +417,6 @@ Ruhezeit, dann Drossel (1 h je Anlass|Cover). Texte ×11 in `_TEXTS` (Python, ni
 lassen ihn aus – dieselbe Lehre wie 2.46.2. Modul bewusst nicht `notify.py` (HA-Plattformname).
 **Verifiziert:** `tests/test_notifications.py` (31), `tests/panel/notify.mjs`, zwölf Gegenproben
 je ≥1 rot (eine Lücke dabei gefunden und mit Test geschlossen). Nicht im echten HA geprüft.
-
-### 2026-12-03 – 2.46.2: Speichern schaltete die Automatik ab (eurofinder #286)
-
-Dashboard-Schalter und `switch.*` setzen nur den Laufzeitwert, das Formular las `automation_enabled`
-aus den Optionen, `_apply_shutter_automation_state()` schob den alten Wert beim Speichern auf den
-Schalter. Neu `_shutterForEdit()` im Panel: der Entwurf startet mit `!_shutterAutoOff(s)`.
-**Verifiziert:** `tests/panel/auto_seed.mjs` (5), rot vor der Korrektur, Gegenprobe 3 rot. Nicht im
-echten HA geprüft.
 
 ## graphify
 

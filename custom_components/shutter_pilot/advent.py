@@ -211,7 +211,7 @@ async def setup_advent(hass: HomeAssistant, entry: ConfigEntry) -> None:
         role_position,
         set_cover_position,
     )
-    from .position_store import get_position_store
+    from .position_store import EveningMemory
     from .window_helper import get_effective_close_position, is_window_open_or_tilted
 
     data = hass.data[DOMAIN].get(entry.entry_id)
@@ -240,33 +240,15 @@ async def setup_advent(hass: HomeAssistant, entry: ConfigEntry) -> None:
     closed_since: dict[str, float] = data.setdefault("_advent_closed_since", {})
     done: set[str] = data.setdefault("_advent_done", set())
 
-    # "Driven down this evening" is memory only and gone after a restart or a
-    # reload; the scheduler does not repeat a passed evening drive either. So
-    # the evening is also kept on disk and taken back here - only for tonight's
-    # evening, a marker from yesterday says nothing about now (MartyBr #291).
-    store = get_position_store(hass, entry.entry_id)
-    on_disk: dict[str, str] = await store.async_get_advent()
-    tonight = evening_date(dt_util.now()).isoformat()
+    # Survives a restart or reload (MartyBr #291), see EveningMemory.
+    memory = await EveningMemory.async_load(hass, entry.entry_id, "advent", evening_date(dt_util.now()).isoformat())
     down: set[str] = data.setdefault("covers_driven_down", set())
     for shutter in flagged:
         cover = _text(shutter, CONF_COVER_ENTITY_ID)
-        if on_disk.get(cover) == tonight and cover not in done:
+        if cover in memory.covers() and cover not in done:
             down.add(cover)
             _LOGGER.info("%s: Advent evening taken back after restart", cover)
-    for cover in [c for c, ev in on_disk.items() if ev != tonight]:
-        on_disk.pop(cover)
-        await store.async_clear_advent(cover)
-
-    def _remember(cover: str, evening: str | None) -> None:
-        """Mirror the evening to disk; writes only on a change."""
-        if on_disk.get(cover) == evening:
-            return
-        if evening is None:
-            on_disk.pop(cover, None)
-            hass.async_create_task(store.async_clear_advent(cover))
-        else:
-            on_disk[cover] = evening
-            hass.async_create_task(store.async_set_advent(cover, evening))
+    _remember = memory.remember
 
     def _at_advent_position(shutter: dict[str, Any], cover: str, area: dict[str, Any]) -> bool:
         """Still where the evening left it - nobody and nothing moved it."""

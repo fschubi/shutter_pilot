@@ -36,7 +36,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
-from .advent import advent_role
+from .advent import advent_role, evening_date
 from .const import (
     CONF_AREA_DOWN_ID,
     CONF_AREA_ID,
@@ -67,6 +67,7 @@ from .helpers import (
     role_position,
     set_cover_position,
 )
+from .position_store import EveningMemory
 from .window_helper import is_window_open_or_tilted
 
 _LOGGER = logging.getLogger(__name__)
@@ -186,6 +187,16 @@ async def setup_close_stage2(hass: HomeAssistant, entry: ConfigEntry) -> None:
     # blind closes, the second stage follows straight away.
     dark_since: dict[str, datetime] = data.setdefault("_close2_dark_since", {})
 
+    # After a restart or reload the evening drive is forgotten and not
+    # repeated; without this the stage would never come that night.
+    memory = await EveningMemory.async_load(hass, entry.entry_id, "close2", evening_date(dt_util.now()).isoformat())
+    down: set[str] = data.setdefault("covers_driven_down", set())
+    for shutter in flagged:
+        cover = _text(shutter, CONF_COVER_ENTITY_ID)
+        if cover in memory.covers() and cover not in done:
+            down.add(cover)
+            _LOGGER.info("%s: evening drive taken back after restart (closing stage 2)", cover)
+
     def _dark_long_enough(shutter: dict[str, Any], cover: str, now: datetime) -> bool:
         if not _text(shutter, CONF_CLOSE_STAGE2_LUX_ENTITY):
             return True
@@ -206,17 +217,27 @@ async def setup_close_stage2(hass: HomeAssistant, entry: ConfigEntry) -> None:
         if cover not in data.get("covers_driven_down", set()):
             closed_since.pop(cover, None)
             done.discard(cover)
+            memory.remember(cover, None)
             return False
         since = closed_since.setdefault(cover, time.monotonic())
-        if cover in done or not dark:
+        if cover in done:
+            memory.remember(cover, None)
+            return False
+        if data.get("_hand_moved_at", {}).get(cover, float("-inf")) > since:
+            # Moved by hand after the evening drive: done for tonight. Settled
+            # here, before the stage's own triggers, so it is off the disk
+            # before a restart could bring the evening back.
+            done.add(cover)
+            memory.remember(cover, None)
+            return False
+        memory.remember(cover, evening_date(now).isoformat())
+        if not dark:
             return False
         if not time_reached(shutter, now):
             return False
         if not (is_system_enabled(hass, entry) and automation_allowed(hass, entry, shutter)):
             return False
         if privacy_active(hass, shutter) or is_window_open_or_tilted(hass, shutter):
-            return False
-        if data.get("_hand_moved_at", {}).get(cover, float("-inf")) > since:
             return False
         if not _at_closed_position(hass, shutter, cover):
             return False

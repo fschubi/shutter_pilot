@@ -17,6 +17,9 @@ STORAGE_VERSION = 1
 SOURCE_MANUAL = "manual"
 SOURCE_AUTOMATION = "automation"
 PositionSource = Literal["manual", "automation"]
+# Modules that keep "driven down on this evening" on disk; each under its own
+# key, "advent" as written by 2.48.2.
+EVENING_KINDS = ("advent", "close2")
 
 
 def _storage_key(entry_id: str) -> str:
@@ -41,11 +44,11 @@ class ShutterPositionStore:
         # verloren: erneute Fahrt auf die Frostposition mitten im Frost, und
         # nach einem Frostende während des Neustarts kein Nachholen.
         self._frost_held: dict[str, dict[str, Any]] = {}
-        # Adventszeit: welche Rollläden an welchem Abend schon auf der
-        # Adventsstellung stehen. "Abends gefahren" lebt sonst nur im Speicher
-        # (covers_driven_down) - nach einem Neustart schloss dann nichts mehr
-        # (MartyBr, simon42 #291).
-        self._advent: dict[str, str] = {}
+        # Welche Rollläden an welchem Abend schon runtergefahren sind, je
+        # Modul (Adventszeit, zweite Schließstufe). "Abends gefahren" lebt sonst
+        # nur im Speicher (covers_driven_down) - nach einem Neustart kam dann
+        # nichts mehr nach (MartyBr, simon42 #291).
+        self._evenings: dict[str, dict[str, str]] = {k: {} for k in EVENING_KINDS}
 
     async def async_load(self) -> dict[str, dict[str, Any]]:
         """Load all cover records from disk."""
@@ -56,7 +59,7 @@ class ShutterPositionStore:
             self._covers = {}
             self._pending = {}
             self._frost_held = {}
-            self._advent = {}
+            self._evenings = {k: {} for k in EVENING_KINDS}
         else:
             covers = raw.get("covers")
             self._covers = covers if isinstance(covers, dict) else {}
@@ -69,8 +72,9 @@ class ShutterPositionStore:
             self._pending = pending if isinstance(pending, dict) else {}
             frost = raw.get("frost_held")
             self._frost_held = frost if isinstance(frost, dict) else {}
-            advent = raw.get("advent")
-            self._advent = advent if isinstance(advent, dict) else {}
+            for kind in EVENING_KINDS:
+                evenings = raw.get(kind)
+                self._evenings[kind] = evenings if isinstance(evenings, dict) else {}
         return self._covers
 
     async def async_save(self) -> None:
@@ -82,7 +86,7 @@ class ShutterPositionStore:
                 "covers": self._covers,
                 "pending": self._pending,
                 "frost_held": self._frost_held,
-                "advent": self._advent,
+                **self._evenings,
             }
         )
 
@@ -133,21 +137,21 @@ class ShutterPositionStore:
             cid: dict(rec) for cid, rec in self._frost_held.items() if isinstance(rec, dict)
         }
 
-    async def async_set_advent(self, cover_entity_id: str, evening: str) -> None:
-        """Remember that this cover took its Advent position on this evening."""
+    async def async_set_evening(self, kind: str, cover_entity_id: str, evening: str) -> None:
+        """Remember that this cover was driven down on this evening."""
         await self.async_load()
-        if self._advent.get(cover_entity_id) != evening:
-            self._advent[cover_entity_id] = evening
+        if self._evenings[kind].get(cover_entity_id) != evening:
+            self._evenings[kind][cover_entity_id] = evening
             await self.async_save()
 
-    async def async_clear_advent(self, cover_entity_id: str) -> None:
+    async def async_clear_evening(self, kind: str, cover_entity_id: str) -> None:
         await self.async_load()
-        if self._advent.pop(cover_entity_id, None) is not None:
+        if self._evenings[kind].pop(cover_entity_id, None) is not None:
             await self.async_save()
 
-    async def async_get_advent(self) -> dict[str, str]:
+    async def async_get_evenings(self, kind: str) -> dict[str, str]:
         await self.async_load()
-        return {cid: str(ev) for cid, ev in self._advent.items()}
+        return {cid: str(ev) for cid, ev in self._evenings[kind].items()}
 
     async def async_get_pending(self, max_age_hours: float) -> dict[str, dict[str, Any]]:
         """Return remembered drives that are still worth running.
@@ -235,3 +239,45 @@ def get_position_store(hass: HomeAssistant, entry_id: str) -> ShutterPositionSto
         store = ShutterPositionStore(hass, entry_id)
         entry_data["position_store"] = store
     return store
+
+
+class EveningMemory:
+    """"Driven down this evening" for one module, mirrored to disk.
+
+    covers_driven_down is memory only, and the scheduler does not repeat a
+    passed evening drive after a restart. A module that finishes the evening
+    later (Advent, second closing stage) would then wait for an evening drive
+    that already happened. Only tonight's evening is kept: a marker from
+    yesterday says nothing about now.
+    """
+
+    def __init__(self, hass: HomeAssistant, store: ShutterPositionStore, kind: str, on_disk: dict[str, str]) -> None:
+        self._hass = hass
+        self._store = store
+        self._kind = kind
+        self._on_disk = on_disk
+
+    @classmethod
+    async def async_load(cls, hass: HomeAssistant, entry_id: str, kind: str, tonight: str) -> EveningMemory:
+        store = get_position_store(hass, entry_id)
+        on_disk = await store.async_get_evenings(kind)
+        for cover in [c for c, ev in on_disk.items() if ev != tonight]:
+            on_disk.pop(cover)
+            await store.async_clear_evening(kind, cover)
+        return cls(hass, store, kind, on_disk)
+
+    def covers(self) -> set[str]:
+        """The covers that were down tonight before the restart."""
+        return set(self._on_disk)
+
+    @callback
+    def remember(self, cover: str, evening: str | None) -> None:
+        """Mirror one cover to disk; writes only on a change."""
+        if self._on_disk.get(cover) == evening:
+            return
+        if evening is None:
+            self._on_disk.pop(cover, None)
+            self._hass.async_create_task(self._store.async_clear_evening(self._kind, cover))
+        else:
+            self._on_disk[cover] = evening
+            self._hass.async_create_task(self._store.async_set_evening(self._kind, cover, evening))

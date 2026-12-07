@@ -321,3 +321,79 @@ class TestTimeReached:
         assert has_trigger({CONF_CLOSE_STAGE2_TIME: "23:00"})
         assert has_trigger({CONF_CLOSE_STAGE2_ENTITY: "input_boolean.x"})
         assert has_trigger({CONF_CLOSE_STAGE2_LUX_ENTITY: LUX})
+
+
+TIMED = {**SHUTTER, CONF_CLOSE_STAGE2_LUX_ENTITY: "", CONF_CLOSE_STAGE2_TIME: "23:00"}
+
+
+async def _restart(hass, entry, monkeypatch, hour, minute=0, day=4):
+    """Unload and set up again: memory gone, disk stays."""
+    moment = datetime(2026, 11, day, hour, minute, tzinfo=dt_util.DEFAULT_TIME_ZONE)
+    monkeypatch.setattr(dt_util, "now", lambda *a, **k: moment)
+    with patch("custom_components.shutter_pilot._async_register_panel", return_value=None):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+    return hass.data[DOMAIN][entry.entry_id]
+
+
+class TestRestart:
+    """Neustart zwischen Abendfahrt und zweiter Stufe (wie MartyBr #291 beim Advent)."""
+
+    @pytest.fixture(autouse=True)
+    def _own_clock(self, monkeypatch):
+        # Die Tests stellen die Uhr selbst; der echte Minutentakt wuerde mit
+        # der echten Zeit dazwischenfunken.
+        monkeypatch.setattr(
+            "custom_components.shutter_pilot.async_track_time_change", lambda *a, **k: (lambda: None)
+        )
+
+    async def test_restart_after_the_evening_drive_still_runs_stage_two(self, hass, calls, monkeypatch):
+        entry, data = await _setup(hass, dict(TIMED))
+        await _tick(hass, data, monkeypatch, 20, 0)
+
+        data = await _restart(hass, entry, monkeypatch, 21, 0)
+        await _tick(hass, data, monkeypatch, 22, 59)
+        assert _tilts(calls) == []
+        await _tick(hass, data, monkeypatch, 23, 0)
+
+        assert _tilts(calls) == [60]
+
+    async def test_stage_two_time_passed_during_the_restart(self, hass, calls, monkeypatch):
+        entry, data = await _setup(hass, dict(TIMED))
+        await _tick(hass, data, monkeypatch, 20, 0)
+
+        data = await _restart(hass, entry, monkeypatch, 23, 30)
+        await _tick(hass, data, monkeypatch, 23, 31)
+
+        assert _tilts(calls) == [60]
+
+    async def test_done_before_the_restart_is_not_repeated(self, hass, calls, monkeypatch):
+        entry, data = await _setup(hass, dict(TIMED))
+        await _tick(hass, data, monkeypatch, 23, 0)
+        await _tick(hass, data, monkeypatch, 23, 1)
+        assert _tilts(calls) == [60]
+
+        data = await _restart(hass, entry, monkeypatch, 23, 30)
+        await _tick(hass, data, monkeypatch, 23, 31)
+
+        assert _tilts(calls) == [60]
+
+    async def test_a_hand_move_before_the_restart_still_counts(self, hass, calls, monkeypatch):
+        entry, data = await _setup(hass, dict(TIMED))
+        await _tick(hass, data, monkeypatch, 20, 0)
+        data.setdefault("_hand_moved_at", {})[COVER] = time.monotonic() + 1
+        await _tick(hass, data, monkeypatch, 20, 1)
+
+        data = await _restart(hass, entry, monkeypatch, 21, 0)
+        await _tick(hass, data, monkeypatch, 23, 0)
+
+        assert _tilts(calls) == []
+
+    async def test_yesterdays_evening_does_not_count(self, hass, calls, monkeypatch):
+        entry, data = await _setup(hass, dict(TIMED))
+        await _tick(hass, data, monkeypatch, 20, 0)
+
+        data = await _restart(hass, entry, monkeypatch, 15, 0, day=5)
+        await _tick(hass, data, monkeypatch, 23, 0, day=5)
+
+        assert _tilts(calls) == []

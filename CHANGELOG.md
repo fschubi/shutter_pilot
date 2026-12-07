@@ -4,6 +4,16 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.48.3]
+
+### Behoben
+- **Zweite Schließstufe übersteht einen Neustart.** Wurde Home Assistant am Abend neu gestartet
+  (oder eine Einstellung gespeichert), kam die zweite Schließstufe in dieser Nacht nicht mehr –
+  dieselbe Ursache wie bei der Adventszeit in 2.48.2. Der Abend wird jetzt auf der Platte gemerkt
+  und nach dem Start für den laufenden Abend zurückgeholt; liegt der Zeitpunkt der zweiten Stufe
+  schon hinter dem Neustart, kommt sie gleich. Eine Handfahrt nach der Abendfahrt beendet die
+  zweite Stufe für diese Nacht sofort, auch über einen Neustart hinweg.
+
 ## [2.48.2]
 
 ### Behoben
