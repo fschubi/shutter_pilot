@@ -73,6 +73,13 @@ def _fast(monkeypatch):
     monkeypatch.setattr(cover_tracker, "STARTUP_RESTORE_RETRY_SEC", 0)
     monkeypatch.setattr(insect_guard, "WAIT_POLL_SEC", 0.0)
     monkeypatch.setattr(insect_guard, "BLIND_WAIT_SEC", 0.0)
+    # The tests drive the clock themselves. HA's real minute ticker fires with
+    # the real time whenever a real minute turns during a test – in CI at
+    # 19:46 UTC (11:46 in the test time zone, inside the 11-16 window) it ran
+    # the guard once more for the real date (GitHub CI, 2.50.0).
+    monkeypatch.setattr(
+        "custom_components.shutter_pilot.async_track_time_change", lambda *a, **k: (lambda: None)
+    )
 
 
 @pytest.fixture

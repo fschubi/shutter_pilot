@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "tests/test_insect_guard.py": {
-    "mtime": 1795967990.5316675,
-    "seen": 1795968124.226513,
-    "ast_hash": "35b247d2e77402f4ad2eb579b3ef8418",
+    "mtime": 1796672881.727318,
+    "seen": 1796672996.36709,
+    "ast_hash": "97950ee006ec798fae8cd4280249c522",
     "semantic_hash": ""
   },
   "tests/test_privacy_superseded.py": {
@@ -1134,21 +1134,15 @@
     "semantic_hash": ""
   },
   "tests/test_close_hold.py": {
-    "mtime": 1796670696.1516092,
-    "seen": 1796671330.1129851,
-    "ast_hash": "e4c0c825213fe29c5eaac1eac8db83c8",
+    "mtime": 1796672881.7275684,
+    "seen": 1796672996.367072,
+    "ast_hash": "01297314b735e96681a08a91a5e5c75b",
     "semantic_hash": ""
   },
   "tests/panel/wizard_again.mjs": {
     "mtime": 1796671778.627512,
     "seen": 1796672234.943172,
     "ast_hash": "7f28d3d784e22bdd900b99b126cc3ac3",
-    "semantic_hash": ""
-  },
-  "docs/entwurf-assistent.md": {
-    "mtime": 1796671936.7039046,
-    "seen": 1796672234.943255,
-    "ast_hash": "94f01766c8a33df45d2aa9211e02d97a",
     "semantic_hash": ""
   }
 }

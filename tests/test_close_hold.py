@@ -29,6 +29,11 @@ DAY = "2026-03-10"
 async def _berlin(hass, monkeypatch):
     monkeypatch.setattr(cover_tracker, "STARTUP_RESTORE_DELAY_SEC", 0)
     monkeypatch.setattr(cover_tracker, "STARTUP_RESTORE_RETRY_SEC", 0)
+    # The tests tick by hand; a real minute turning mid-test must not add a
+    # drive with the real time (see test_insect_guard, test_advent).
+    monkeypatch.setattr(
+        "custom_components.shutter_pilot.async_track_time_change", lambda *a, **k: (lambda: None)
+    )
     await hass.config.async_set_time_zone("Europe/Berlin")
 
 
