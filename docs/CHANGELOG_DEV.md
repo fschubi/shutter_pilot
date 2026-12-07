@@ -4,6 +4,16 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-11-30 – 2.46.1: Abendfahrt lässt die Sichtschutz-Lamellen (Claus #280)
+
+`helpers.privacy_hold_tilt()`: solange der Sichtschutz einen eigenen Winkel hat, bekommt ein
+automatisches Schließen (Zeitplan, Helligkeit, Fenster-Nachholfahrt, Frost-Ende) die Höhe, aber
+den Sichtschutz-Winkel; der Winkel des Schließens liegt in `_privacy_held_tilt` (nur im Speicher)
+und wird in `_end` gesendet. Handfahrt davor/danach und Dienste gehen vor.
+**Verifiziert:** `tests/test_privacy_close_tilt.py` (11, sechs rot auf altem Stand), neun
+Gegenproben je ≥1 Test; vier Erwartungen in `test_privacy_superseded.py` angepasst (Winkel kommt
+jetzt erst beim Ende). Nicht im echten HA geprüft.
+
 ### 2026-11-30 – 2.46.0: Drei Wünsche (GitHub #27, #14, #22)
 
 Alle Opt-in am Bereich. `sun_by_elevation` + `sun_up_elevation`/`_down_elevation` (0/−6):

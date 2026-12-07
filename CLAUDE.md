@@ -56,7 +56,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1325 Tests)
+tests/               pytest-Suite (1332 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -326,7 +326,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1325 Tests, ~70 s
+.venv/bin/pytest            # 1332 Tests, ~70 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -355,12 +355,24 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.48.1**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.48.2**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-07 – 2.48.2: Adventszeit nach Neustart (MartyBr #291)
+
+`covers_driven_down` ist reiner Speicher, der Scheduler holt eine verpasste Abendfahrt nach dem
+Start bewusst nicht nach – also schloss um 22:00 nichts. Neu: `position_store` hält `advent`
+(Cover → Abenddatum), `setup_advent()` legt nur Einträge von *heute Abend* zurück nach
+`covers_driven_down`, ältere werden gelöscht; geschrieben vom Minutentakt (nicht in derselben
+Minute wie die Abendfahrt). Handfahrt-Prüfung vor die Zeitprüfung gezogen, damit sie sofort auf
+die Platte geht. Tests: echte Zeitbasis beim Setup und echter Minutentakt abgeschaltet (Test hing
+am Datum und war ~1/20 wackelig). **Verifiziert:** `TestRestart` (8, drei rot vor der Korrektur),
+7 Gegenproben rot. Offen: `close_stage2` verliert denselben Zustand beim Neustart. Nicht im
+echten HA geprüft.
 
 ### 2026-12-03 – 2.48.1: Zweite Schließstufe und Adventszeit
 
@@ -403,16 +415,6 @@ aus den Optionen, `_apply_shutter_automation_state()` schob den alten Wert beim 
 Schalter. Neu `_shutterForEdit()` im Panel: der Entwurf startet mit `!_shutterAutoOff(s)`.
 **Verifiziert:** `tests/panel/auto_seed.mjs` (5), rot vor der Korrektur, Gegenprobe 3 rot. Nicht im
 echten HA geprüft.
-
-### 2026-11-30 – 2.46.1: Abendfahrt lässt die Sichtschutz-Lamellen (Claus #280)
-
-`helpers.privacy_hold_tilt()`: solange der Sichtschutz einen eigenen Winkel hat, bekommt ein
-automatisches Schließen (Zeitplan, Helligkeit, Fenster-Nachholfahrt, Frost-Ende) die Höhe, aber
-den Sichtschutz-Winkel; der Winkel des Schließens liegt in `_privacy_held_tilt` (nur im Speicher)
-und wird in `_end` gesendet. Handfahrt davor/danach und Dienste gehen vor.
-**Verifiziert:** `tests/test_privacy_close_tilt.py` (11, sechs rot auf altem Stand), neun
-Gegenproben je ≥1 Test; vier Erwartungen in `test_privacy_superseded.py` angepasst (Winkel kommt
-jetzt erst beim Ende). Nicht im echten HA geprüft.
 
 ## graphify
 

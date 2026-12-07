@@ -102,6 +102,12 @@ def _shutter(cover=COVER, **extra) -> dict:
 def _fast(monkeypatch):
     monkeypatch.setattr(cover_tracker, "STARTUP_RESTORE_DELAY_SEC", 0)
     monkeypatch.setattr(cover_tracker, "STARTUP_RESTORE_RETRY_SEC", 0)
+    # The tests drive the clock themselves. HA's real minute ticker would fire
+    # with the real time whenever a real minute turns during a test - about
+    # one run in twenty, an unexpected morning drive in the middle of a night.
+    monkeypatch.setattr(
+        "custom_components.shutter_pilot.async_track_time_change", lambda *a, **k: (lambda: None)
+    )
 
 
 @pytest.fixture
@@ -130,7 +136,12 @@ async def _setup(hass, *, area=None, shutters=None):
         options={CONF_AREAS: [area or dict(AREA)], CONF_SHUTTERS: shutters},
     )
     entry.add_to_hass(hass)
-    with patch("custom_components.shutter_pilot._async_register_panel", return_value=None):
+    # Set up at noon of the test day, not on the real one: the scheduler marks
+    # the morning as done relative to the setup time.
+    noon = datetime(THURSDAY.year, THURSDAY.month, THURSDAY.day, 12, tzinfo=dt_util.DEFAULT_TIME_ZONE)
+    with patch("custom_components.shutter_pilot._async_register_panel", return_value=None), patch.object(
+        dt_util, "now", return_value=noon
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry, hass.data[DOMAIN][entry.entry_id]
@@ -567,3 +578,96 @@ class TestWithSecondClosingStage:
         await _night(hass, data, monkeypatch, 20, 0)
 
         assert moves == [("pos", 0), ("pos", 0)]
+
+
+async def _restart(hass, entry, monkeypatch, hour, minute=0, day=THURSDAY):
+    """Unload and set up again at the given time: memory gone, disk stays."""
+    _at(monkeypatch, day, hour, minute)
+    with patch("custom_components.shutter_pilot._async_register_panel", return_value=None):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+    return hass.data[DOMAIN][entry.entry_id]
+
+
+class TestRestart:
+    """MartyBr (simon42 #291): nach einem Neustart blieb der Rollladen auf 50 %."""
+
+    async def test_restart_in_the_evening_still_closes_late(self, hass, drives, monkeypatch):
+        entry, data = await _setup(hass)
+        await _evening(hass, data, monkeypatch)
+        await _tick(hass, data, monkeypatch, 17, 1)
+        assert drives == [(COVER, 40)]
+
+        data = await _restart(hass, entry, monkeypatch, 20, 0)
+        await _tick(hass, data, monkeypatch, 21, 0)
+        assert drives == [(COVER, 40)]
+        await _tick(hass, data, monkeypatch, 22, 0)
+
+        assert drives == [(COVER, 40), (COVER, 0)]
+
+    async def test_late_time_passed_during_the_restart(self, hass, drives, monkeypatch):
+        entry, data = await _setup(hass)
+        await _evening(hass, data, monkeypatch)
+        await _tick(hass, data, monkeypatch, 17, 1)
+
+        data = await _restart(hass, entry, monkeypatch, 22, 10)
+        await _tick(hass, data, monkeypatch, 22, 11)
+
+        assert drives == [(COVER, 40), (COVER, 0)]
+
+    async def test_stay_mode_survives_a_restart(self, hass, drives, monkeypatch):
+        entry, data = await _setup(hass, area={**AREA, CONF_AREA_ADVENT_EVENING: ADVENT_EVENING_STAY})
+        await _evening(hass, data, monkeypatch)
+        await _tick(hass, data, monkeypatch, 17, 1)
+        assert drives == []
+
+        data = await _restart(hass, entry, monkeypatch, 20, 0)
+        await _tick(hass, data, monkeypatch, 22, 0)
+
+        assert drives == [(COVER, 0)]
+
+    async def test_already_closed_before_the_restart_stays_closed(self, hass, drives, monkeypatch):
+        entry, data = await _setup(hass)
+        await _evening(hass, data, monkeypatch)
+        await _tick(hass, data, monkeypatch, 22, 0)
+
+        data = await _restart(hass, entry, monkeypatch, 23, 0)
+        await _tick(hass, data, monkeypatch, 23, 1)
+
+        assert drives == [(COVER, 40), (COVER, 0)]
+
+    async def test_a_hand_move_before_the_restart_still_counts(self, hass, drives, monkeypatch):
+        entry, data = await _setup(hass)
+        await _evening(hass, data, monkeypatch)
+        await _tick(hass, data, monkeypatch, 18)
+        data.setdefault("_hand_moved_at", {})[COVER] = time.monotonic() + 1
+        await _tick(hass, data, monkeypatch, 19)
+
+        data = await _restart(hass, entry, monkeypatch, 20, 0)
+        await _tick(hass, data, monkeypatch, 22, 0)
+
+        assert drives == [(COVER, 40)]
+
+    async def test_yesterdays_evening_does_not_close_tonight(self, hass, drives, monkeypatch):
+        """Abends gefahren, dann bis zum naechsten Nachmittag aus."""
+        entry, data = await _setup(hass)
+        await _evening(hass, data, monkeypatch)
+        await _tick(hass, data, monkeypatch, 17, 1)
+
+        data = await _restart(hass, entry, monkeypatch, 15, 0, day=date(2026, 12, 4))
+        await _tick(hass, data, monkeypatch, 15, 1, day=date(2026, 12, 4))
+        await _tick(hass, data, monkeypatch, 16, 0, day=date(2026, 12, 4))
+        await _tick(hass, data, monkeypatch, 22, 0, day=date(2026, 12, 4))
+
+        assert drives == [(COVER, 40)]
+
+    async def test_stay_mode_closed_before_the_restart_is_not_closed_again(self, hass, drives, monkeypatch):
+        entry, data = await _setup(hass, area={**AREA, CONF_AREA_ADVENT_EVENING: ADVENT_EVENING_STAY})
+        await _evening(hass, data, monkeypatch)
+        await _tick(hass, data, monkeypatch, 22, 0)
+        await _tick(hass, data, monkeypatch, 22, 1)
+
+        data = await _restart(hass, entry, monkeypatch, 23, 0)
+        await _tick(hass, data, monkeypatch, 23, 1)
+
+        assert drives == [(COVER, 0)]

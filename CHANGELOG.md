@@ -4,6 +4,16 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.48.2]
+
+### Behoben
+- **Adventszeit übersteht einen Neustart** (MartyBr, simon42 #291). Wurde Home Assistant am Abend
+  neu gestartet (oder eine Einstellung gespeichert), blieb der Rollladen die ganze Nacht auf der
+  Adventsstellung: „heute Abend schon gefahren“ stand nur im Arbeitsspeicher. Der Abend wird jetzt
+  zusätzlich auf der Platte gemerkt und nach dem Start für den laufenden Abend zurückgeholt; liegt
+  die späte Uhrzeit schon hinter dem Neustart, schließt er gleich. Eine Handfahrt am Abend gilt
+  jetzt sofort und damit auch über einen Neustart hinweg.
+
 ## [2.48.1]
 
 ### Behoben

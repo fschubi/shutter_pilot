@@ -41,6 +41,11 @@ class ShutterPositionStore:
         # verloren: erneute Fahrt auf die Frostposition mitten im Frost, und
         # nach einem Frostende während des Neustarts kein Nachholen.
         self._frost_held: dict[str, dict[str, Any]] = {}
+        # Adventszeit: welche Rollläden an welchem Abend schon auf der
+        # Adventsstellung stehen. "Abends gefahren" lebt sonst nur im Speicher
+        # (covers_driven_down) - nach einem Neustart schloss dann nichts mehr
+        # (MartyBr, simon42 #291).
+        self._advent: dict[str, str] = {}
 
     async def async_load(self) -> dict[str, dict[str, Any]]:
         """Load all cover records from disk."""
@@ -51,6 +56,7 @@ class ShutterPositionStore:
             self._covers = {}
             self._pending = {}
             self._frost_held = {}
+            self._advent = {}
         else:
             covers = raw.get("covers")
             self._covers = covers if isinstance(covers, dict) else {}
@@ -63,6 +69,8 @@ class ShutterPositionStore:
             self._pending = pending if isinstance(pending, dict) else {}
             frost = raw.get("frost_held")
             self._frost_held = frost if isinstance(frost, dict) else {}
+            advent = raw.get("advent")
+            self._advent = advent if isinstance(advent, dict) else {}
         return self._covers
 
     async def async_save(self) -> None:
@@ -74,6 +82,7 @@ class ShutterPositionStore:
                 "covers": self._covers,
                 "pending": self._pending,
                 "frost_held": self._frost_held,
+                "advent": self._advent,
             }
         )
 
@@ -123,6 +132,22 @@ class ShutterPositionStore:
         return {
             cid: dict(rec) for cid, rec in self._frost_held.items() if isinstance(rec, dict)
         }
+
+    async def async_set_advent(self, cover_entity_id: str, evening: str) -> None:
+        """Remember that this cover took its Advent position on this evening."""
+        await self.async_load()
+        if self._advent.get(cover_entity_id) != evening:
+            self._advent[cover_entity_id] = evening
+            await self.async_save()
+
+    async def async_clear_advent(self, cover_entity_id: str) -> None:
+        await self.async_load()
+        if self._advent.pop(cover_entity_id, None) is not None:
+            await self.async_save()
+
+    async def async_get_advent(self) -> dict[str, str]:
+        await self.async_load()
+        return {cid: str(ev) for cid, ev in self._advent.items()}
 
     async def async_get_pending(self, max_age_hours: float) -> dict[str, dict[str, Any]]:
         """Return remembered drives that are still worth running.
