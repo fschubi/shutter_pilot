@@ -431,3 +431,10 @@ def test_no_down_panel():
     result = _run("no_down.mjs")
     assert result.returncode == 0, result.stdout + result.stderr
     assert "FAIL" not in result.stdout
+
+
+def test_wizard_again_panel():
+    """Assistent erneut starten (Tristan, Forum #197): Bereiche-Reiter, nur neue Rollladen."""
+    result = _run("wizard_again.mjs")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "FAIL" not in result.stdout

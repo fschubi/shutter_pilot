@@ -57,7 +57,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1378 Tests)
+tests/               pytest-Suite (1379 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -292,11 +292,12 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
   `BASIC_SECS`, `EXPERT_SECS` oder `UNFILTERED_SECS`; Experten-Abschnitte über `_xsec(used,…)`,
   Experten-Felder über `_adv(used, tpl)`. `used` hält sichtbar, was vom Standard abweicht.
   Ein neues Feld ohne Einstufung steht in beiden Ansichten.
-- **Geführter Einstieg**: ersetzt das Dashboard, solange kein Rollladen angelegt ist.
+- **Geführter Einstieg**: ersetzt das Dashboard, solange kein Rollladen angelegt ist; seit 2.50.0
+  auch im Reiter Bereiche erneut startbar (`_wizOpen`, `_wizCovers()` ohne vergebene Rollläden).
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.50.0: je 687 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.50.0: je 690 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -328,7 +329,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1378 Tests, ~70 s
+.venv/bin/pytest            # 1379 Tests, ~70 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -375,7 +376,8 @@ jede Minute (Nachlauf zählt ab dem ersten „aus“), holt nach über `register
 mehr, wenn `scheduled_role_now(area, area)` schon OPEN sagt, nicht bei Auto aus. Immer nachgeholt,
 kein Haken wie `no_up_catch_up`. Panel: Abschnitt `sec_nodown` (Experte), 8 Schlüssel (je 687).
 **Verifiziert:** `tests/test_close_hold.py` (28), `tests/panel/no_down.mjs` (11), zwölf Gegenproben
-je ≥1 rot. Nicht im echten HA geprüft.
+je ≥1 rot. Dazu: Assistent erneut startbar (`_wizStart()`, `tests/panel/wizard_again.mjs`, zwei Gegenproben rot).
+Nicht im echten HA geprüft.
 
 ### 2026-12-07 – 2.49.0: Usability-Paket (Tristan, Forum #197)
 

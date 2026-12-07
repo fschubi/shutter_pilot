@@ -17,6 +17,10 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
   Bereich trotzdem, auch wenn die Bedingung noch zutrifft – falls ein Präsenzmelder hängt oder
   jemand auf dem Sofa einschläft. Auch nach Mitternacht möglich (z. B. 00:30); leer heißt keine
   Grenze.
+- **Assistent für weitere Bereiche** (Tristan, Forum #197). Der geführte Einstieg erschien bisher
+  nur, solange kein Rollladen angelegt war. Jetzt startet ihn der Knopf **Bereich mit Assistent
+  anlegen** im Reiter *Bereiche* für jeden weiteren Raum: neuer Bereich, Zeiten, und nur die
+  Rollläden, die noch nicht eingerichtet sind.
 
 ## [2.49.0]
 

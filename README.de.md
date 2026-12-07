@@ -108,6 +108,8 @@ Solange noch kein Rollladen angelegt ist, zeigt das Dashboard statt einer leeren
 
 „Einrichten" speichert alles in einem Zug. „Überspringen" führt zum normalen Dashboard; dort steht dann der Knopf **Geführte Einrichtung**, solange es keinen Rollladen gibt.
 
+Für jeden weiteren Raum startet der Knopf **Bereich mit Assistent anlegen** im Reiter *Bereiche* denselben Ablauf noch einmal. Er beginnt mit einem neuen Bereich und bietet nur Rollläden an, die noch nicht eingerichtet sind.
+
 ### Einfache Ansicht und Experten-Ansicht
 
 Im Dashboard (Block „Ganzes Haus") und oben in den Einstellungen steht der Schalter **Ansicht: Einfach / Experte**.

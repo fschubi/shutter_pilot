@@ -232,6 +232,7 @@ const zeroMarked=(min,max,input)=>min<0&&max>0
 
 const I18N = {
 de:{
+  wiz_again:"Bereich mit Assistent anlegen",wiz_intro_again:"In drei Schritten: Bereich, Zeiten, Rollläden. Bereits eingerichtete Rollläden stehen nicht zur Wahl.",wiz_covers_all_done:"Alle Rollläden aus Home Assistant sind schon eingerichtet.",
   f_no_down_latest:"Spätestens schließen um",f_no_down_latest_hint:"Dann schließt der Bereich trotzdem, auch wenn die Bedingung noch zutrifft – falls ein Präsenzmelder hängt oder jemand auf dem Sofa einschläft. Nach Mitternacht möglich (z. B. 00:30). Leer: keine Grenze.",
   sec_nodown:"Noch nicht schließen",sec_nodown_sub:"Anwesenheit, Fernseher – die Abendfahrt wartet",f_no_down_cond:"Nicht schließen, solange",f_no_down_hint:"Solange das zutrifft, wartet die Abendfahrt dieses Bereichs, z. B. ein Präsenzmelder im Wohnzimmer. Danach wird sie nachgeholt, solange die Nacht läuft. Gilt für Zeit, Sonne und Helligkeit; Handfahrten und Dienste bleiben frei. Nicht eingetragen oder Sensor nicht lesbar heißt: schließen.",f_no_down_delay:"Nachlaufzeit",f_no_down_delay_hint:"So lange muss die Bedingung vorbei sein, bevor geschlossen wird – etwa fünf Minuten leerer Raum. Kommt jemand zurück, beginnt die Zeit von vorn.",
   f_window_none:"Ohne Fensterkontakt gibt es hier keine Fenstereinstellungen. Wähle oben einen Kontakt, um Lüftungsposition, Aussperrschutz und Nachholen einzustellen.",f_privacy_tv:"Auch ein Fernseher (media_player) geht: Abspielen, Pause und Leerlauf zählen als an.",f_privacy_keep_hint:"Für Blendschutz am Fernseher: Ohne Sonne bleibt der Rollladen, wo er ist. Erst wenn die Sonne vor dem Fenster steht, fährt er auf die Position bei Sonne und danach zurück.",f_notify_add:"+ Empfänger hinzufügen",f_copy_pick_area:"– Bereich wählen –",f_copy_hint_area:"Kopiert Modus, Zeiten, Beschattung, Bedingungen und alle übrigen Einstellungen. Name, ID und das Licht der Folgeaktion bleiben unverändert; welche Rollläden zum Bereich gehören, ändert sich nicht.",
@@ -618,6 +619,7 @@ de:{
   btn_extend_barred:"Gesperrt – Wind- oder Regenschutz aktiv",
 },
 en:{
+  wiz_again:"Set up an area with the assistant",wiz_intro_again:"Three steps: area, times, shutters. Shutters that are already set up are not offered.",wiz_covers_all_done:"All shutters from Home Assistant are already set up.",
   f_no_down_latest:"Close at the latest at",f_no_down_latest_hint:"Then the area closes anyway, even if the condition still applies – in case a presence sensor hangs or somebody falls asleep on the sofa. After midnight is possible (e.g. 00:30). Empty: no limit.",
   sec_nodown:"Do not close yet",sec_nodown_sub:"Presence, TV – the evening drive waits",f_no_down_cond:"Do not close while",f_no_down_hint:"While this applies, the evening drive of this area waits, e.g. a presence sensor in the living room. It is made up afterwards, as long as the night is still running. Applies to time, sun and brightness; hand drives and services stay free. Not set or sensor unreadable means: close.",f_no_down_delay:"Grace period",f_no_down_delay_hint:"How long the condition must be over before closing – say five minutes of an empty room. If somebody comes back, the time starts again.",
   f_window_none:"Without a window contact there are no window settings here. Pick a contact above to set ventilation position, lock-out protection and catch-up.",f_privacy_tv:"A TV (media_player) works too: playing, paused and idle count as on.",f_privacy_keep_hint:"For glare on the TV: without sun the shutter stays where it is. Only when the sun is in front of the window does it move to the sun position, and back afterwards.",f_notify_add:"+ Add recipient",f_copy_pick_area:"– choose an area –",f_copy_hint_area:"Copies mode, times, shading, conditions and all other settings. Name, ID and the follow-up light stay unchanged; which shutters belong to the area does not change.",
@@ -1004,6 +1006,7 @@ en:{
   btn_extend_barred:"Barred – wind or rain protection active",
 },
 fr:{
+  wiz_again:"Créer une zone avec l'assistant",wiz_intro_again:"En trois étapes : zone, horaires, volets. Les volets déjà configurés ne sont pas proposés.",wiz_covers_all_done:"Tous les volets de Home Assistant sont déjà configurés.",
   f_no_down_latest:"Fermer au plus tard à",f_no_down_latest_hint:"La zone ferme alors quand même, même si la condition s'applique encore – au cas où un détecteur de présence reste bloqué ou quelqu'un s'endort sur le canapé. Après minuit possible (p. ex. 00:30). Vide : pas de limite.",
   sec_nodown:"Ne pas encore fermer",sec_nodown_sub:"Présence, télé – la fermeture du soir attend",f_no_down_cond:"Ne pas fermer tant que",f_no_down_hint:"Tant que c'est le cas, la fermeture du soir de cette zone attend, p. ex. un détecteur de présence au salon. Elle est rattrapée ensuite, tant que la nuit dure. Vaut pour heure, soleil et luminosité ; les commandes manuelles et les services restent libres. Non renseigné ou capteur illisible : fermer.",f_no_down_delay:"Délai",f_no_down_delay_hint:"Durée pendant laquelle la condition doit être terminée avant de fermer – p. ex. cinq minutes de pièce vide. Si quelqu'un revient, le délai recommence.",
   f_window_none:"Sans contact de fenêtre, il n'y a pas de réglages de fenêtre ici. Choisissez un contact ci-dessus pour régler la position d'aération, la protection anti-blocage et le rattrapage.",f_privacy_tv:"Un téléviseur (media_player) fonctionne aussi : lecture, pause et inactif comptent comme activé.",f_privacy_keep_hint:"Contre l'éblouissement de la télé : sans soleil, le volet reste en place. Ce n'est que lorsque le soleil est devant la fenêtre qu'il va à la position soleil, puis revient.",f_notify_add:"+ Ajouter un destinataire",f_copy_pick_area:"– choisir une zone –",f_copy_hint_area:"Copie le mode, les horaires, l'ombrage, les conditions et tous les autres réglages. Nom, ID et la lumière de suivi restent inchangés ; les volets de la zone ne changent pas.",
@@ -1332,6 +1335,7 @@ fr:{
   btn_extend_barred:"Bloqué – protection vent ou pluie active",
 },
 es:{
+  wiz_again:"Crear una zona con el asistente",wiz_intro_again:"En tres pasos: zona, horarios, persianas. Las persianas ya configuradas no se ofrecen.",wiz_covers_all_done:"Todas las persianas de Home Assistant ya están configuradas.",
   f_no_down_latest:"Cerrar como muy tarde a las",f_no_down_latest_hint:"Entonces la zona cierra igualmente, aunque la condición siga cumpliéndose – por si un sensor de presencia se queda colgado o alguien se duerme en el sofá. Se admite después de medianoche (p. ej. 00:30). Vacío: sin límite.",
   sec_nodown:"Aún no cerrar",sec_nodown_sub:"Presencia, tele – el cierre de la tarde espera",f_no_down_cond:"No cerrar mientras",f_no_down_hint:"Mientras se cumpla, el cierre de la tarde de esta zona espera, p. ej. un sensor de presencia en el salón. Después se recupera, mientras dure la noche. Vale para hora, sol y luminosidad; los movimientos manuales y los servicios quedan libres. Sin configurar o sensor ilegible significa: cerrar.",f_no_down_delay:"Tiempo de espera",f_no_down_delay_hint:"Cuánto tiempo debe haber terminado la condición antes de cerrar – p. ej. cinco minutos con la sala vacía. Si alguien vuelve, el tiempo empieza de nuevo.",
   f_window_none:"Sin contacto de ventana no hay ajustes de ventana aquí. Elige un contacto arriba para ajustar la posición de ventilación, la protección antibloqueo y la recuperación.",f_privacy_tv:"También sirve un televisor (media_player): reproduciendo, en pausa e inactivo cuentan como encendido.",f_privacy_keep_hint:"Contra el deslumbramiento en la tele: sin sol la persiana se queda donde está. Solo cuando el sol está delante de la ventana va a la posición con sol y luego vuelve.",f_notify_add:"+ Añadir destinatario",f_copy_pick_area:"– elegir zona –",f_copy_hint_area:"Copia modo, horarios, sombreado, condiciones y el resto de ajustes. Nombre, ID y la luz de seguimiento no cambian; las persianas de la zona tampoco.",
@@ -1660,6 +1664,7 @@ es:{
   btn_extend_barred:"Bloqueado: protección de viento o lluvia activa",
 },
 it:{
+  wiz_again:"Crea un'area con l'assistente",wiz_intro_again:"In tre passi: area, orari, tapparelle. Le tapparelle già configurate non vengono proposte.",wiz_covers_all_done:"Tutte le tapparelle di Home Assistant sono già configurate.",
   f_no_down_latest:"Chiudere al più tardi alle",f_no_down_latest_hint:"Allora l'area chiude comunque, anche se la condizione vale ancora – nel caso un sensore di presenza resti bloccato o qualcuno si addormenti sul divano. Possibile dopo mezzanotte (ad es. 00:30). Vuoto: nessun limite.",
   sec_nodown:"Non chiudere ancora",sec_nodown_sub:"Presenza, TV – la chiusura serale attende",f_no_down_cond:"Non chiudere finché",f_no_down_hint:"Finché vale, la chiusura serale di quest'area attende, ad es. un sensore di presenza in soggiorno. Viene recuperata dopo, finché dura la notte. Vale per orario, sole e luminosità; movimenti manuali e servizi restano liberi. Non impostato o sensore illeggibile significa: chiudere.",f_no_down_delay:"Tempo di attesa",f_no_down_delay_hint:"Quanto deve essere terminata la condizione prima di chiudere – ad es. cinque minuti di stanza vuota. Se qualcuno torna, il tempo riparte.",
   f_window_none:"Senza contatto finestra qui non ci sono impostazioni della finestra. Scegli un contatto sopra per impostare posizione di aerazione, protezione anti-chiusura e recupero.",f_privacy_tv:"Va bene anche un televisore (media_player): riproduzione, pausa e inattivo contano come acceso.",f_privacy_keep_hint:"Contro i riflessi sulla TV: senza sole la tapparella resta dov'è. Solo quando il sole è davanti alla finestra va alla posizione con sole e poi torna.",f_notify_add:"+ Aggiungi destinatario",f_copy_pick_area:"– scegli un'area –",f_copy_hint_area:"Copia modalità, orari, ombreggiatura, condizioni e tutte le altre impostazioni. Nome, ID e la luce collegata restano invariati; le tapparelle dell'area non cambiano.",
@@ -1988,6 +1993,7 @@ it:{
   btn_extend_barred:"Bloccata: protezione vento o pioggia attiva",
 },
 nl:{
+  wiz_again:"Zone met de assistent aanmaken",wiz_intro_again:"In drie stappen: zone, tijden, rolluiken. Rolluiken die al zijn ingesteld, worden niet aangeboden.",wiz_covers_all_done:"Alle rolluiken uit Home Assistant zijn al ingesteld.",
   f_no_down_latest:"Uiterlijk sluiten om",f_no_down_latest_hint:"Dan sluit de zone toch, ook als de voorwaarde nog geldt – voor het geval een aanwezigheidssensor blijft hangen of iemand op de bank in slaap valt. Na middernacht mogelijk (bijv. 00:30). Leeg: geen grens.",
   sec_nodown:"Nog niet sluiten",sec_nodown_sub:"Aanwezigheid, tv – de avondrit wacht",f_no_down_cond:"Niet sluiten zolang",f_no_down_hint:"Zolang dit geldt, wacht de avondrit van deze zone, bijv. een aanwezigheidssensor in de woonkamer. Daarna wordt hij ingehaald, zolang de nacht loopt. Geldt voor tijd, zon en helderheid; handbediening en diensten blijven vrij. Niet ingesteld of sensor onleesbaar betekent: sluiten.",f_no_down_delay:"Nalooptijd",f_no_down_delay_hint:"Zo lang moet de voorwaarde voorbij zijn voordat er gesloten wordt – bijv. vijf minuten lege kamer. Komt iemand terug, dan begint de tijd opnieuw.",
   f_window_none:"Zonder raamcontact zijn er hier geen raaminstellingen. Kies hierboven een contact om ventilatiestand, buitensluitbeveiliging en inhalen in te stellen.",f_privacy_tv:"Een tv (media_player) werkt ook: afspelen, pauze en inactief tellen als aan.",f_privacy_keep_hint:"Tegen verblinding op de tv: zonder zon blijft het rolluik staan. Pas als de zon voor het raam staat, gaat het naar de zonnestand en daarna terug.",f_notify_add:"+ Ontvanger toevoegen",f_copy_pick_area:"– kies een zone –",f_copy_hint_area:"Kopieert modus, tijden, zonwering, voorwaarden en alle overige instellingen. Naam, ID en het volglicht blijven ongewijzigd; welke rolluiken bij de zone horen verandert niet.",
@@ -2317,6 +2323,7 @@ nl:{
   btn_extend_barred:"Geblokkeerd – wind- of regenbeveiliging actief",
 },
 da:{
+  wiz_again:"Opret område med assistenten",wiz_intro_again:"I tre trin: område, tider, rullegardiner. Rullegardiner, der allerede er sat op, tilbydes ikke.",wiz_covers_all_done:"Alle rullegardiner fra Home Assistant er allerede sat op.",
   f_no_down_latest:"Luk senest kl.",f_no_down_latest_hint:"Så lukker området alligevel, selv om betingelsen stadig gælder – hvis en tilstedeværelsessensor hænger, eller nogen falder i søvn på sofaen. Efter midnat er muligt (f.eks. 00:30). Tom: ingen grænse.",
   sec_nodown:"Luk ikke endnu",sec_nodown_sub:"Tilstedeværelse, tv – aftenkørslen venter",f_no_down_cond:"Luk ikke, så længe",f_no_down_hint:"Så længe det gælder, venter aftenkørslen for dette område, f.eks. en tilstedeværelsessensor i stuen. Bagefter indhentes den, så længe natten varer. Gælder for tid, sol og lysstyrke; manuelle kørsler og tjenester er frie. Ikke angivet eller sensor ulæselig betyder: luk.",f_no_down_delay:"Efterløbstid",f_no_down_delay_hint:"Så længe skal betingelsen være ovre, før der lukkes – f.eks. fem minutter med tomt rum. Kommer nogen tilbage, starter tiden forfra.",
   f_window_none:"Uden vindueskontakt er der ingen vinduesindstillinger her. Vælg en kontakt ovenfor for at indstille udluftningsposition, udelåsningsbeskyttelse og indhentning.",f_privacy_tv:"Et tv (media_player) virker også: afspiller, pause og inaktiv tæller som tændt.",f_privacy_keep_hint:"Mod blænding på tv'et: uden sol bliver rullegardinet stående. Først når solen står foran vinduet, kører det til solpositionen og bagefter tilbage.",f_notify_add:"+ Tilføj modtager",f_copy_pick_area:"– vælg område –",f_copy_hint_area:"Kopierer tilstand, tider, skygge, betingelser og alle øvrige indstillinger. Navn, ID og følgelyset forbliver uændrede; hvilke rullegardiner der hører til området ændres ikke.",
@@ -2646,6 +2653,7 @@ da:{
   btn_extend_barred:"Spærret – vind- eller regnbeskyttelse aktiv",
 },
 sv:{
+  wiz_again:"Skapa område med assistenten",wiz_intro_again:"I tre steg: område, tider, rullgardiner. Rullgardiner som redan är inställda erbjuds inte.",wiz_covers_all_done:"Alla rullgardiner från Home Assistant är redan inställda.",
   f_no_down_latest:"Stäng senast kl.",f_no_down_latest_hint:"Då stänger området ändå, även om villkoret fortfarande gäller – om en närvarosensor hänger sig eller någon somnar i soffan. Efter midnatt går (t.ex. 00:30). Tomt: ingen gräns.",
   sec_nodown:"Stäng inte än",sec_nodown_sub:"Närvaro, tv – kvällskörningen väntar",f_no_down_cond:"Stäng inte så länge",f_no_down_hint:"Så länge detta gäller väntar kvällskörningen för området, t.ex. en närvarosensor i vardagsrummet. Efteråt körs den i efterhand, så länge natten pågår. Gäller tid, sol och ljusstyrka; manuella körningar och tjänster är fria. Inte angivet eller oläsbar sensor betyder: stäng.",f_no_down_delay:"Eftertid",f_no_down_delay_hint:"Så länge måste villkoret vara över innan det stängs – t.ex. fem minuter tomt rum. Kommer någon tillbaka börjar tiden om.",
   f_window_none:"Utan fönsterkontakt finns inga fönsterinställningar här. Välj en kontakt ovan för att ställa in vädringsläge, utelåsningsskydd och efterkörning.",f_privacy_tv:"En tv (media_player) fungerar också: spelar, paus och inaktiv räknas som på.",f_privacy_keep_hint:"Mot bländning på tv:n: utan sol står rullgardinen kvar. Först när solen står framför fönstret kör den till solläget och sedan tillbaka.",f_notify_add:"+ Lägg till mottagare",f_copy_pick_area:"– välj område –",f_copy_hint_area:"Kopierar läge, tider, avskärmning, villkor och alla övriga inställningar. Namn, ID och följeljuset ändras inte; vilka rullgardiner som hör till området ändras inte.",
@@ -2975,6 +2983,7 @@ sv:{
   btn_extend_barred:"Spärrad – vind- eller regnskydd aktivt",
 },
 pl:{
+  wiz_again:"Utwórz obszar z asystentem",wiz_intro_again:"W trzech krokach: obszar, godziny, rolety. Już skonfigurowane rolety nie są proponowane.",wiz_covers_all_done:"Wszystkie rolety z Home Assistant są już skonfigurowane.",
   f_no_down_latest:"Zamknąć najpóźniej o",f_no_down_latest_hint:"Wtedy obszar i tak się zamknie, nawet jeśli warunek nadal obowiązuje – na wypadek zawieszenia czujnika obecności albo gdy ktoś zaśnie na kanapie. Możliwe po północy (np. 00:30). Puste: bez limitu.",
   sec_nodown:"Jeszcze nie zamykać",sec_nodown_sub:"Obecność, telewizor – wieczorny zjazd czeka",f_no_down_cond:"Nie zamykać, dopóki",f_no_down_hint:"Dopóki to obowiązuje, wieczorny zjazd tego obszaru czeka, np. czujnik obecności w salonie. Potem zostanie nadrobiony, dopóki trwa noc. Dotyczy czasu, słońca i jasności; ruchy ręczne i usługi pozostają wolne. Nieustawione lub nieczytelny czujnik oznacza: zamknąć.",f_no_down_delay:"Czas opóźnienia",f_no_down_delay_hint:"Tak długo warunek musi być nieaktywny przed zamknięciem – np. pięć minut pustego pokoju. Gdy ktoś wróci, czas liczy się od nowa.",
   f_window_none:"Bez kontaktronu nie ma tu ustawień okna. Wybierz kontaktron powyżej, aby ustawić pozycję wietrzenia, ochronę przed zatrzaśnięciem i nadrabianie.",f_privacy_tv:"Telewizor (media_player) też działa: odtwarzanie, pauza i bezczynność liczą się jako włączony.",f_privacy_keep_hint:"Przeciw odblaskom na telewizorze: bez słońca roleta zostaje na miejscu. Dopiero gdy słońce jest przed oknem, jedzie na pozycję przy słońcu, a potem wraca.",f_notify_add:"+ Dodaj odbiorcę",f_copy_pick_area:"– wybierz obszar –",f_copy_hint_area:"Kopiuje tryb, godziny, zacienianie, warunki i wszystkie pozostałe ustawienia. Nazwa, ID i światło akcji następczej pozostają bez zmian; przypisanie rolet do obszaru się nie zmienia.",
@@ -3304,6 +3313,7 @@ pl:{
   btn_extend_barred:"Zablokowane – aktywna ochrona przed wiatrem lub deszczem",
 },
 pt:{
+  wiz_again:"Criar área com o assistente",wiz_intro_again:"Em três passos: área, horários, estores. Os estores já configurados não são propostos.",wiz_covers_all_done:"Todos os estores do Home Assistant já estão configurados.",
   f_no_down_latest:"Fechar o mais tardar às",f_no_down_latest_hint:"Nessa altura a área fecha na mesma, mesmo que a condição ainda se verifique – caso um sensor de presença fique preso ou alguém adormeça no sofá. Possível depois da meia-noite (p. ex. 00:30). Vazio: sem limite.",
   sec_nodown:"Ainda não fechar",sec_nodown_sub:"Presença, TV – o fecho da noite espera",f_no_down_cond:"Não fechar enquanto",f_no_down_hint:"Enquanto isto se verificar, o fecho da noite desta área espera, p. ex. um sensor de presença na sala. Depois é recuperado, enquanto a noite durar. Vale para hora, sol e luminosidade; movimentos manuais e serviços ficam livres. Não definido ou sensor ilegível significa: fechar.",f_no_down_delay:"Tempo de espera",f_no_down_delay_hint:"Quanto tempo a condição tem de ter terminado antes de fechar – p. ex. cinco minutos de sala vazia. Se alguém voltar, o tempo recomeça.",
   f_window_none:"Sem contacto de janela não há aqui definições de janela. Escolha um contacto acima para definir posição de ventilação, proteção contra bloqueio e recuperação.",f_privacy_tv:"Um televisor (media_player) também serve: a reproduzir, em pausa e inativo contam como ligado.",f_privacy_keep_hint:"Contra o encandeamento na TV: sem sol o estore fica onde está. Só quando o sol está à frente da janela vai para a posição com sol e depois volta.",f_notify_add:"+ Adicionar destinatário",f_copy_pick_area:"– escolher área –",f_copy_hint_area:"Copia modo, horários, sombreamento, condições e todas as outras definições. Nome, ID e a luz de seguimento ficam inalterados; os estores da área não mudam.",
@@ -3633,6 +3643,7 @@ pt:{
   btn_extend_barred:"Bloqueado – proteção de vento ou chuva ativa",
 },
 nb:{
+  wiz_again:"Opprett område med assistenten",wiz_intro_again:"I tre trinn: område, tider, rullegardiner. Rullegardiner som allerede er satt opp, tilbys ikke.",wiz_covers_all_done:"Alle rullegardiner fra Home Assistant er allerede satt opp.",
   f_no_down_latest:"Lukk senest kl.",f_no_down_latest_hint:"Da lukker området likevel, selv om betingelsen fortsatt gjelder – i tilfelle en tilstedeværelsessensor henger eller noen sovner på sofaen. Etter midnatt er mulig (f.eks. 00:30). Tomt: ingen grense.",
   sec_nodown:"Ikke lukk ennå",sec_nodown_sub:"Tilstedeværelse, TV – kveldskjøringen venter",f_no_down_cond:"Ikke lukk så lenge",f_no_down_hint:"Så lenge dette gjelder, venter kveldskjøringen for dette området, f.eks. en tilstedeværelsessensor i stua. Etterpå kjøres den i ettertid, så lenge natten varer. Gjelder tid, sol og lysstyrke; manuelle kjøringer og tjenester er frie. Ikke angitt eller uleselig sensor betyr: lukk.",f_no_down_delay:"Etterløpstid",f_no_down_delay_hint:"Så lenge må betingelsen være over før det lukkes – f.eks. fem minutter med tomt rom. Kommer noen tilbake, starter tiden på nytt.",
   f_window_none:"Uten vinduskontakt finnes det ingen vindusinnstillinger her. Velg en kontakt over for å stille inn luftestilling, utelåsingsvern og etterkjøring.",f_privacy_tv:"En TV (media_player) fungerer også: spiller, pause og inaktiv teller som på.",f_privacy_keep_hint:"Mot blending på TV-en: uten sol blir rullegardinen stående. Først når solen står foran vinduet, kjører den til solstillingen og etterpå tilbake.",f_notify_add:"+ Legg til mottaker",f_copy_pick_area:"– velg område –",f_copy_hint_area:"Kopierer modus, tider, skjerming, betingelser og alle øvrige innstillinger. Navn, ID og følgelyset forblir uendret; hvilke rullegardiner som hører til området endres ikke.",
@@ -5427,6 +5438,17 @@ class ShutterPilotPanel extends PanelBase {
     }
     return this.__wizSkip;
   }
+  /* Der Einstieg noch einmal, fuer einen weiteren Raum (Tristan, Forum #197).
+     Vorher gab es ihn nur, solange kein Rollladen angelegt war. Er laeuft im
+     Reiter Bereiche, beginnt mit einem neuen Bereich und bietet nur Rollladen
+     an, die noch nicht eingerichtet sind. Abbrechen merkt sich nichts – der
+     Ueberspringen-Merker gehoert zum ersten Start. */
+  _wizStart(){this._wizOpen=true;this._wiz=null;this.requestUpdate();}
+  _wizClose(){this._wizOpen=false;this._wiz=null;this.requestUpdate();}
+  _wizCovers(d){
+    const used=new Set((d.shutters||[]).map(o=>String(o.cover_entity_id||"").trim()).filter(Boolean));
+    return this._entities(["cover"]).filter(c=>!used.has(c));
+  }
   _wizSetSkipped(v){
     this.__wizSkip=!!v;this._wiz=null;
     try{if(v)localStorage.setItem(this.constructor.WIZ_STORE,"1");else localStorage.removeItem(this.constructor.WIZ_STORE);}catch(e){}
@@ -5444,9 +5466,9 @@ class ShutterPilotPanel extends PanelBase {
   }
   _wizState(d){
     if(!this._wiz){
-      const first=this._sortedAreas(d)[0];
+      const first=this._wizOpen?null:this._sortedAreas(d)[0];
       const area=this._wizArea(first);
-      if(!first)area.name=this.t("wiz_area_default");
+      if(!first&&!this._wizOpen)area.name=this.t("wiz_area_default");
       this._wiz={step:1,area,covers:[],err:"",busy:false};
     }
     return this._wiz;
@@ -5486,7 +5508,7 @@ class ShutterPilotPanel extends PanelBase {
     const area=this._wizAreaPayload(d);
     const shutters=w.covers.map(c=>{
       const s={...this._newShutter(d),cover_entity_id:c,
-        name:this.hass?.states?.[c]?.attributes?.friendly_name||"",
+        name:this._entityName(c),
         area_up_id:area.id,area_down_id:area.id};
       delete s._isNew;delete s._index;
       return s;
@@ -5494,7 +5516,7 @@ class ShutterPilotPanel extends PanelBase {
     w.busy=true;this.requestUpdate();
     try{
       await this.hass.callWS({type:"shutter_pilot/quick_setup",area,shutters});
-      this._wiz=null;
+      this._wiz=null;this._wizOpen=false;
       await this._load();
     }catch(e){console.warn(e);w.busy=false;alert("Error: "+e.message);}
     this.requestUpdate();
@@ -5509,7 +5531,8 @@ class ShutterPilotPanel extends PanelBase {
     const num=(k,lbl)=>html`<div class="field"><label>${lbl}</label>
       <input type="number" inputmode="numeric" min="0" .value=${a[k]??""}
         @input=${e=>{const v=e.target.value.trim();a[k]=v===""?"":Number(v);}}></div>`;
-    const covers=this._entities(["cover"]);
+    const covers=this._wizCovers(d);
+    const again=!!this._wizOpen;
     const body=w.step===1?html`
         <h4>${T("wiz_area_title")}</h4>
         <div class="hint">${T("wiz_area_hint")}</div>
@@ -5541,11 +5564,11 @@ class ShutterPilotPanel extends PanelBase {
             <label class="ent-row wiz-cover"><input type="checkbox" .checked=${w.covers.includes(c)}
               @change=${e=>{w.covers=e.target.checked?[...w.covers.filter(x=>x!==c),c]:w.covers.filter(x=>x!==c);w.err="";this.requestUpdate();}}>
               ${this._entityLabel(c)}</label>`)}</div>`
-          :html`<div class="hint warn">⚠️ ${T("wiz_covers_none")}</div>`}
+          :html`<div class="hint warn">⚠️ ${T(again&&this._entities(["cover"]).length?"wiz_covers_all_done":"wiz_covers_none")}</div>`}
         <div class="hint">${T("wiz_done_hint")}</div>`;
     return html`<div class="form wiz">
-      <h3>${T("wiz_title")}</h3>
-      <div class="hint">${T("wiz_intro")}</div>
+      <h3>${T(again?"wiz_again":"wiz_title")}</h3>
+      <div class="hint">${T(again?"wiz_intro_again":"wiz_intro")}</div>
       <div class="wiz-steps">${[1,2,3].map(n=>html`<span class="wiz-dot ${w.step===n?"on":w.step>n?"done":""}">${n}</span>`)}</div>
       ${body}
       ${w.err?html`<div class="hint warn">⚠️ ${T(w.err)}</div>`:""}
@@ -5553,7 +5576,9 @@ class ShutterPilotPanel extends PanelBase {
         ${w.step>1?html`<button class="btn cancel" ?disabled=${w.busy} @click=${()=>{w.step--;w.err="";this.requestUpdate();}}>${T("wiz_back")}</button>`:""}
         <button class="btn save" ?disabled=${w.busy} @click=${()=>this._wizNext(d)}>
           <ha-icon icon="${w.step<3?"mdi:arrow-right":"mdi:check"}"></ha-icon>${w.step<3?T("wiz_next"):T("wiz_finish")}</button>
-        <button class="btn cancel wiz-skip" ?disabled=${w.busy} @click=${()=>this._wizSetSkipped(true)}>${T("wiz_skip")}</button>
+        ${again
+          ?html`<button class="btn cancel wiz-skip" ?disabled=${w.busy} @click=${()=>this._wizClose()}>${T("btn_cancel")}</button>`
+          :html`<button class="btn cancel wiz-skip" ?disabled=${w.busy} @click=${()=>this._wizSetSkipped(true)}>${T("wiz_skip")}</button>`}
       </div></div>`;
   }
   /* Nacheinander, nicht parallel: jedes Kommando schreibt in die Optionen und
@@ -5830,8 +5855,10 @@ class ShutterPilotPanel extends PanelBase {
   _renderAreas(d){
     if(!this._editArea)this._copyAreaFrom="";
     if(this._editArea)return this._renderAreaForm(d);
+    if(this._wizOpen&&this._isAdmin())return this._renderWizard(d);
     return html`
-      <div style="margin-bottom:16px"><button class="btn add" @click=${()=>{this._editArea=this._newArea();this.requestUpdate();}}><ha-icon icon="mdi:plus"></ha-icon>${this.t("add_area")}</button></div>
+      <div style="margin-bottom:16px"><button class="btn add" @click=${()=>{this._editArea=this._newArea();this.requestUpdate();}}><ha-icon icon="mdi:plus"></ha-icon>${this.t("add_area")}</button>
+        ${this._isAdmin()?html`<button class="btn preset" @click=${()=>this._wizStart()}><ha-icon icon="mdi:auto-fix"></ha-icon>${this.t("wiz_again")}</button>`:""}</div>
       ${!d.areas?.length?html`<div class="empty">${this.t("empty_areas_list")}</div>`:
         this._isMobile?html`
           <div class="grid">

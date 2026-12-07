@@ -107,6 +107,8 @@ As long as no shutter has been set up, the dashboard shows three steps instead o
 
 "Set up" stores everything in one go. "Skip" leads to the normal dashboard, which then carries a **Guided setup** button for as long as there is no shutter.
 
+For every further room, the **Set up an area with the assistant** button on the *Areas* tab runs the same steps again. It starts with a new area and only offers shutters that are not set up yet.
+
 ### Simple view and expert view
 
 The dashboard (the "whole house" block) and the top of the settings carry the switch **View: Simple / Expert**.
