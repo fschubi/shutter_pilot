@@ -4,6 +4,41 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.51.0]
+
+### Neu
+- **Assistenten für Bereiche, Rollläden und Einstellungen** (Tristan, Forum #197; manatarms,
+  simon42 #295; bjoerg #122/#144). Statt eines langen Formulars mit vielen Haken geht ein Assistent
+  Frage für Frage durch: *Soll der Bereich vor Sonne schützen?*, *Was soll passieren, wenn das
+  Fenster geöffnet wird?*, *Abends ist Schließzeit, aber das Fenster ist offen – was dann?* Jede
+  Frage erklärt, was sie bewirkt, und sagt, welchen Sensor oder Helfer man dafür braucht.
+  - **Bereich:** Steuerung und Zeiten (im Sonnenmodus auch nach Sonnenhöhe und mit Zeitklammern,
+    im Helligkeitsmodus mit eigenen Wochenendfenstern), Feiertage, Zufallszeiten, morgens unten
+    bleiben, abends warten, Sonnenschutz mit Kompass, Zeitraum und Bedingungen, zweite
+    Beschattungsposition und Stufen, laue Abende, Frost, Lüften, Handfahrten, Licht, Adventszeit.
+    Beim Bearbeiten stehen die Rollläden des Bereichs in einer Liste, jeder mit eigenem Assistenten.
+  - **Rollladen, Markise, Dachfenster:** Art (Fenster, Terrassentür, Raffstore, Rollladen am
+    Dachfenster, Markise, Dachfenster mit Motor) mit passenden Startwerten, Positionen mit
+    **Probefahrt**, Positionsmeldung, Lamellen, Fensterkontakt mit allen Reaktionen,
+    Aussperrschutz, Sonnenschutz (auch Höhe aus einer Entität, zweite Position und Stufen),
+    Advent, Sichtschutz und Fernseher mit zweiter Entität, Wind, Referenzfahrt,
+    Insektenschutz, Sperren; bei Markisen Ausfahrlänge, Dämmerung und eigener Windsensor.
+  - **Einstellungen:** Wettervorhersage, Wind/Regen/Frost, Wind für Raffstores, Frostsperre,
+    Notfallöffnung, Fahrtkontrolle, Benachrichtigungen, Befehlsabstand, Ansicht.
+- **Nachträglich ändern:** Der ✨-Knopf in jeder Listenzeile öffnet den Assistenten für diesen
+  Eintrag – mit einer Übersicht aller Fragen und ihrer aktuellen Antwort. Geändert wird nur, was man
+  anfasst; was keine Antwort genau beschreibt, bleibt als **„Eigene Einstellung"** stehen. Vor dem
+  Speichern zeigt der Assistent, was sich ändert (alt → neu), was Vorrang hat und wo etwas fehlt.
+- **In den Formularen** hat jeder passende Abschnitt einen ✨-Knopf, der nur diesen Abschnitt mit
+  dem Assistenten durchgeht. Die Formulare selbst bleiben unverändert.
+- Bei jeder gewählten Entität steht, was sie **gerade meldet** – so fällt sofort auf, wenn statt des
+  Fenstergriffs ein zweiwertiger Sensor gewählt wurde. Beim Sonnenschutz steht, wo die Sonne gerade
+  steht und ob sie im gewählten Bereich liegt.
+
+### Geändert
+- Der geführte Einstieg beim ersten Start ist jetzt der Bereich-Assistent. Am Ende wählt man je
+  Rollladen eine Art; gespeichert wird wie bisher in einem Zug.
+
 ## [2.50.0]
 
 ### Neu

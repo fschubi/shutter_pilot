@@ -98,19 +98,17 @@ werden.
 
 > **Hinweis:** Das Panel steht allen Benutzern in der Seitenleiste zur Verfügung, **konfigurieren kann es aber nur ein Administrator**. Ohne Administratorrechte zeigt das Panel das Dashboard mit den Bedienknöpfen (hoch, runter, stopp, Sonnenschutz, lüften); die Tabs für Bereiche, Rollläden und Einstellungen sowie der Hauptschalter und die Automatik-Schalter sind ausgeblendet. Alle ändernden Befehle werden zusätzlich serverseitig geprüft.
 
-### Geführter Einstieg
+### Assistenten
 
-Solange noch kein Rollladen angelegt ist, zeigt das Dashboard statt einer leeren Seite einen Ablauf in drei Schritten:
+Drei Assistenten führen Frage für Frage durch die Einrichtung – für einen **Bereich**, für einen **Rollladen, eine Markise oder ein Dachfenster** und für die **Einstellungen**. Jede Frage hat eine kurze Erklärung, was sie bewirkt, und wo nötig, *was du dafür brauchst* (einen Sensor, einen Helfer). Entitäten zeigen, was sie gerade melden, Positionen haben einen Knopf **Probefahrt**, und beim Sonnenschutz steht, wo die Sonne gerade steht.
 
-1. **Bereich** wählen oder neu anlegen und festlegen, wonach gefahren wird (Zeit, Helligkeit oder Sonnenstand)
-2. **Zeiten** bzw. Sensor und Schwellen eintragen
-3. **Rollläden** aus Home Assistant anhaken
+- **Erster Start:** Solange kein Rollladen angelegt ist, öffnet das Dashboard den Bereich-Assistenten. Am Ende hakst du die Rollläden aus Home Assistant an und wählst je eine Art (Fenster, Terrassentür, Raffstore, Rollladen am Dachfenster, Markise, Dachfenster mit Motor) – die Art setzt passende Startwerte, eine Terrassentür etwa bleibt ganz offen, solange sie offen ist. Gespeichert wird alles in einem Zug. „Überspringen" führt zum normalen Dashboard; dort steht dann der Knopf **Geführte Einrichtung**.
+- **Weitere Räume:** der Knopf **Bereich mit Assistent anlegen** im Reiter *Bereiche*, **Mit Assistent anlegen** in den Reitern *Rollläden*, *Markisen* und *Dachfenster*.
+- **Später ändern:** Der ✨-Knopf in jeder Listenzeile öffnet den Assistenten für diesen Eintrag, mit einer Übersicht aller Fragen und ihrer aktuellen Antwort. Geändert wird nur, was du änderst; eine Einstellung, die keine Antwort genau beschreibt, bleibt als „Eigene Einstellung" stehen, bis du etwas anderes wählst. Vor dem Speichern siehst du, was sich ändert, alt und neu, dazu Hinweise, was Vorrang hat (etwa Aussperrschutz vor der Abendfahrt), und Lücken (etwa eine Frostsperre ohne Sensor).
+- **In den Formularen:** Der ✨-Knopf im Kopf eines Abschnitts geht genau diesen Abschnitt mit dem Assistenten durch. Die Formulare bleiben, wie sie sind.
+- **Bereich bearbeiten:** Die Rollläden des Bereichs stehen in einer eigenen Liste (↑ fährt mit ihm hoch, ↓ runter); ein Klick öffnet den Assistenten des Rollladens. Ungespeicherte Änderungen am Bereich gehen dabei verloren, deshalb fragt der Assistent vorher.
 
-„Einrichten" speichert alles in einem Zug. „Überspringen" führt zum normalen Dashboard; dort steht dann der Knopf **Geführte Einrichtung**, solange es keinen Rollladen gibt.
-
-Für jeden weiteren Raum startet der Knopf **Bereich mit Assistent anlegen** im Reiter *Bereiche* denselben Ablauf noch einmal. Er beginnt mit einem neuen Bereich und bietet nur Rollläden an, die noch nicht eingerichtet sind.
-
-### Einfache Ansicht und Experten-Ansicht
+### Einfache Ansicht und Experten-Ansicht### Einfache Ansicht und Experten-Ansicht
 
 Im Dashboard (Block „Ganzes Haus") und oben in den Einstellungen steht der Schalter **Ansicht: Einfach / Experte**.
 

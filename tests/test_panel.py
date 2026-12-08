@@ -434,7 +434,18 @@ def test_no_down_panel():
 
 
 def test_wizard_again_panel():
-    """Assistent erneut starten (Tristan, Forum #197): Bereiche-Reiter, nur neue Rollladen."""
+    """Assistent erneut starten (Tristan, Forum #197): Bereiche-Reiter, nur neue Rollladen,
+    seit 2.51.0 als Bereich-Assistent mit Fertig-Seite."""
     result = _run("wizard_again.mjs")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "FAIL" not in result.stdout
+
+
+def test_guides_panel():
+    """Assistenten fuer Bereich, Rollladen und Einstellungen (2.51.0): jedes
+    Kapitel rendert in echter Sprache, Antworten schreiben die Formular-
+    Schluessel, Bearbeiten weicht nur im Angefassten ab, eigene Einstellung
+    bleibt, Speichern ueber die vorhandenen Befehle."""
+    result = _run("guide.mjs")
     assert result.returncode == 0, result.stdout + result.stderr
     assert "FAIL" not in result.stdout

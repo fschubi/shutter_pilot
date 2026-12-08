@@ -180,13 +180,19 @@ console.log("— Reiter und Schalter —");
 
 console.log("— Geführter Einstieg —");
 {
+  /* Seit 2.51.0 ist der erste Start der Bereich-Assistent mit Fragen, mit
+     "Ueberspringen" statt "Abbrechen". Was er speichert, bleibt dasselbe:
+     ein Zug ueber quick_setup. */
   const { p, areas } = makePanel();
   const empty = { ...p._data, shutters: [] };
   p._data = empty;
   p.hass.states["cover.neu_1"] = { state: "open", attributes: { friendly_name: "Küche", current_position: 100 } };
   let out = render(p._renderDashboard(p._data));
-  ok("ohne Rollladen: der Einstieg statt des Dashboards", out.includes("wiz_title") && out.includes("wiz_area_title"));
+  ok("ohne Rollladen: der Einstieg statt des Dashboards", out.includes("wiz_title") && out.includes("wiz_intro") && out.includes("g_a_name"));
   ok("… bietet die vorhandenen Bereiche an", out.includes("Wohnbereich") && out.includes("wiz_area_new"));
+  ok("… mit Ueberspringen", out.includes("wiz_skip"));
+  const g = p._guide;
+  ok("… als erster Start", g && g.first && g.kind === "area" && g.isNew);
 
   ok("waehrend des Neuladens: kein Einstieg", !p._wizardActive({ ...empty, loading: true }));
   p._isAdmin = () => false;
@@ -195,62 +201,70 @@ console.log("— Geführter Einstieg —");
   const { p: full } = makePanel();
   ok("mit Rollläden: kein Einstieg", !full._wizardActive(full._data));
 
-  const w = p._wizState(p._data);
-  ok("startet mit dem ersten Bereich", w.area._isNew === false && !!w.area.id);
-
-  w.area.name = "  ";
-  p._wizNext(p._data);
-  ok("ohne Namen geht es nicht weiter", w.step === 1 && w.err === "wiz_need_name");
+  g.o.name = "  ";
+  p._gGo(g, 1);
+  ok("ohne Namen geht es nicht weiter", g.pos === "a_name" && g.err === "wiz_need_name");
 
   /* Neuer Bereich im Helligkeitsmodus. */
-  w.area = p._wizArea(null); w.area.name = "Wohnbereich"; w.area.mode = "brightness";
-  p._wizNext(p._data);
-  ok("Schritt 2", w.step === 2 && !w.err);
-  out = render(p._renderWizard(p._data));
+  g.o.name = "Wohnbereich";
+  p._gAnswer(g, p._gVisible(g)[0], "brightness");
+  p._gGo(g, 1);
+  ok("Frage 2: Zeiten", g.pos === "a_times" && !g.err, g.pos + " " + g.err);
+  out = render(p._renderGuide(p._data));
   ok("… zeigt Sensor und Schwellen", has(out, ["f_brightness_sensor", "f_lux_up", "f_lux_down"]).length === 3);
-  p._wizNext(p._data);
-  ok("Helligkeit ohne Sensor geht nicht weiter", w.step === 2 && w.err === "wiz_need_sensor");
-  w.area.brightness_sensor = "sensor.lux";
-  p._wizNext(p._data);
-  ok("Schritt 3", w.step === 3);
-  out = render(p._renderWizard(p._data));
+  p._gGo(g, 1);
+  ok("Helligkeit ohne Sensor geht nicht weiter", g.pos === "a_times" && g.err === "wiz_need_sensor");
+  g.o.brightness_sensor = "sensor.lux";
+  p._gGo(g, 1);
+  ok("weiter", g.pos !== "a_times" && !g.err);
+  g.pos = "a_covers";
+  out = render(p._renderGuide(p._data));
   ok("… listet die Rollläden aus Home Assistant", out.includes("cover.neu_1") && out.includes("cover.rollladen_a"));
 
   const calls = [];
-  p.hass.callWS = async m => { calls.push(m); return { ...empty, shutters: [{ cover_entity_id: "cover.neu_1" }] }; };
-  p._wizNext(p._data);
-  ok("ohne Rollladen wird nichts gespeichert", calls.length === 0 && w.err === "wiz_need_cover");
-  w.covers = ["cover.neu_1", "cover.rollladen_b"];
-  await p._wizFinish(p._data);
+  p.hass.callWS = async m => { calls.push(m); return {}; };
+  p._load = async () => { p._data = { ...empty, shutters: [{ cover_entity_id: "cover.neu_1", name: "Küche" }] }; };
+  p._gGo(g, 1);
+  ok("ohne Rollladen geht es beim ersten Start nicht weiter", g.pos === "a_covers" && g.err === "wiz_need_cover");
+  g.covers = { "cover.neu_1": "window", "cover.rollladen_b": "door" };
+  await p._gSave(g, p._data);
   const q = calls.find(c => c.type === "shutter_pilot/quick_setup");
   ok("Einrichten ruft quick_setup genau einmal", calls.filter(c => c.type === "shutter_pilot/quick_setup").length === 1);
   ok("… kein save_area / save_shutter daneben", !calls.some(c => /save_area|save_shutter/.test(c.type)));
-  /* "Wohnbereich" ergibt die ID wohnbereich – die gibt es in der Vorlage nicht,
-     also kein Zusatz. Der zweite Lauf unten prueft den Zusatz. */
   ok("… neuer Bereich mit eigener ID und allen Vorgaben", q.area.id === "wohnbereich" && q.area.mode === "brightness"
      && q.area.brightness_sensor === "sensor.lux" && "manual_override" in q.area && !("_isNew" in q.area));
   ok("… Rollläden haengen am Bereich", q.shutters.length === 2 && q.shutters.every(s => s.area_up_id === "wohnbereich" && s.area_down_id === "wohnbereich"));
   ok("… mit Namen aus Home Assistant und Vorgaben", q.shutters[0].name === "Küche" && q.shutters[0].position_open === 100
      && !("_isNew" in q.shutters[0]) && !("_index" in q.shutters[0]));
-  ok("danach ist der Einstieg weg", p._wiz === null && !p._wizardActive(p._data));
+  ok("… Tuer mit Aussperrschutz", q.shutters[1].lock_protection === true && q.shutters[1].min_position_when_open === 100);
+  ok("danach ist der Einstieg weg", !p._wizardActive(p._data) && !g.first && g.pos === "done");
 
-  /* Bestehender Bereich: nur Name, Modus und die Zeiten des Modus. */
-  p._data = empty; p._wiz = null;
-  const w2 = p._wizState(p._data);
-  w2.area = p._wizArea(areas.find(a => a.id === "living"));
-  w2.area.mode = "time"; w2.area.time_up = "06:15";
-  const pay = p._wizAreaPayload(p._data);
-  ok("bestehender Bereich: nur das Gezeigte geht raus",
-     pay.id === "living" && pay.mode === "time" && pay.time_up === "06:15"
-     && !("sun_protect_enabled" in pay) && !("sun_cond_a_entity" in pay) && !("drive_delay" in pay),
-     JSON.stringify(Object.keys(pay)));
+  /* Bestehenden Bereich weiterbenutzen: quick_setup mit seiner ID. */
+  p._data = empty; p._guide = null;
+  render(p._renderDashboard(p._data));
+  const g2 = p._guide;
+  ok("neuer erster Start", g2 && g2.first);
+  g2.areaExisting = true; g2.o = p._gCopy(areas.find(a => a.id === "living")); g2.orig = p._gCopy(g2.o);
+  g2.covers = { "cover.neu_1": "window" };
+  calls.length = 0;
+  await p._gSave(g2, p._data);
+  const q2 = calls.find(c => c.type === "shutter_pilot/quick_setup");
+  ok("bestehender Bereich behaelt seine ID", q2?.area.id === "living" && q2.shutters[0].area_up_id === "living", q2?.area.id);
 
   /* Namensgleicher neuer Bereich: die ID darf keinen bestehenden treffen. */
-  w2.area = p._wizArea(null); w2.area.name = "Living";
-  ok("neuer Bereich mit vergebener ID bekommt einen Zusatz", p._wizAreaPayload(p._data).id === "living_2");
+  p._data = empty; p._guide = null;
+  render(p._renderDashboard(p._data));
+  const g3 = p._guide;
+  g3.o.name = "Living"; g3.covers = { "cover.neu_1": "window" };
+  calls.length = 0;
+  await p._gSave(g3, p._data);
+  ok("neuer Bereich mit vergebener ID bekommt einen Zusatz",
+     calls.find(c => c.type === "shutter_pilot/quick_setup")?.area.id === "living_2");
 
   /* Ueberspringen und wieder aufrufen. */
-  p._wizSetSkipped(true);
+  p._data = empty; p._guide = null;
+  render(p._renderDashboard(p._data));
+  p._guideClose();
   ok("übersprungen: normales Dashboard", !p._wizardActive(p._data));
   out = render(p._renderDashboard(p._data));
   ok("… mit Knopf fuer die geführte Einrichtung", out.includes("wiz_start") && !out.includes("wiz_title"));

@@ -97,19 +97,17 @@ store** – adding a custom repository is no longer needed.
 
 > **Note:** The panel is available to every user in the sidebar, but **only an administrator can configure it**. Without administrator rights the panel shows the dashboard with the control buttons (up, down, stop, sun protection, ventilate); the tabs for areas, shutters and settings as well as the master and auto switches are hidden. Every write command is checked server-side on top of that.
 
-### Guided setup
+### Assistants
 
-As long as no shutter has been set up, the dashboard shows three steps instead of an empty page:
+Three assistants walk you through the setup question by question – for an **area**, for a **shutter, awning or roof window**, and for the **settings**. Every question comes with a short explanation of what it does and, where needed, *what you need* for it (a sensor, a helper). Entities show what they report right now, positions have a **Test drive** button, and the sun protection shows where the sun is at this moment.
 
-1. Pick or create an **area** and choose what drives it (time, brightness or sun position)
-2. Enter the **times**, or the sensor and its thresholds
-3. Tick the **shutters** from Home Assistant
+- **First start:** as long as no shutter has been set up, the dashboard opens the area assistant. At the end you tick the shutters from Home Assistant and pick a kind for each (window, patio door, venetian blind, shutter on a roof window, awning, motorised roof window) – the kind sets sensible starting values, e.g. a patio door stays fully open while it is open. Everything is stored in one go. "Skip" leads to the normal dashboard, which then carries a **Guided setup** button.
+- **Further rooms:** the **Set up an area with the assistant** button on the *Areas* tab, **Set up with the assistant** on the *Shutters*, *Awnings* and *Roof windows* tabs.
+- **Changing things later:** the ✨ button in every list row opens the assistant for that entry with an overview of all questions and their current answers. Only what you change is changed; a setting that none of the answers describes stays as it is ("own setting") until you pick something else. Before saving you see what changes, old and new, plus notes on what takes precedence (e.g. lock-out protection before the evening drive) and gaps (e.g. a frost lock without a sensor).
+- **Inside the forms:** the ✨ button in a section header goes through just that section with the assistant. The forms stay as they were.
+- **Editing an area:** the area's shutters are listed on their own page (↑ opens with it, ↓ closes); a click opens that shutter's assistant. Unsaved changes to the area would be lost, so the assistant asks first.
 
-"Set up" stores everything in one go. "Skip" leads to the normal dashboard, which then carries a **Guided setup** button for as long as there is no shutter.
-
-For every further room, the **Set up an area with the assistant** button on the *Areas* tab runs the same steps again. It starts with a new area and only offers shutters that are not set up yet.
-
-### Simple view and expert view
+### Simple view and expert view### Simple view and expert view
 
 The dashboard (the "whole house" block) and the top of the settings carry the switch **View: Simple / Expert**.
 

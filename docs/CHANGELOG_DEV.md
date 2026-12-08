@@ -4,6 +4,14 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-12-03 – 2.48.1: Zweite Schließstufe und Adventszeit
+
+`close_stage2._ready()` prüfte nur die Schließhöhe (`_at_closed_position`), nicht ob der Advent
+den Abend hält. Bei gleicher Höhe (Raffstore, Lamellen offen) oder `keep_position_closed` griff
+sie mitten im Advent-Abend. Neu: `advent_role()` für den Down-Bereich muss None sein.
+**Verifiziert:** fünf Tests `TestWithSecondClosingStage` in `tests/test_advent.py` (zwei rot vor
+der Korrektur), drei Gegenproben rot. Nicht im echten HA geprüft.
+
 ### 2026-12-03 – 2.48.0: Adventszeit (eurofinder #286)
 
 `advent.py`: `advent_role()` hängt in `resolve_close_role()` (nach Frost, vor `closed_alt`), damit

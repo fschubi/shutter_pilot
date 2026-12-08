@@ -56,8 +56,8 @@ custom_components/shutter_pilot/
   group_actions.py   Folgeaktion Licht je Bereich
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
-  frontend/shutter-pilot-panel.js  Das komplette Panel (~4800 Z., ein File)
-tests/               pytest-Suite (1379 Tests)
+  frontend/shutter-pilot-panel.js  Das komplette Panel (~8000 Z., ein File)
+tests/               pytest-Suite (1380 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -292,12 +292,14 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
   `BASIC_SECS`, `EXPERT_SECS` oder `UNFILTERED_SECS`; Experten-Abschnitte über `_xsec(used,…)`,
   Experten-Felder über `_adv(used, tpl)`. `used` hält sichtbar, was vom Standard abweicht.
   Ein neues Feld ohne Einstufung steht in beiden Ansichten.
-- **Geführter Einstieg**: ersetzt das Dashboard, solange kein Rollladen angelegt ist; seit 2.50.0
-  auch im Reiter Bereiche erneut startbar (`_wizOpen`, `_wizCovers()` ohne vergebene Rollläden).
+- **Assistenten** (2.51.0): Bereich, Rollladen/Markise/Dachfenster, Einstellungen; Kapitel in
+  `_gChapters()`, lesen/schreiben dieselben Schlüssel wie die Formulare. Ein neues Formularfeld mit
+  Bedeutung braucht ein Kapitel (oder `keys` eines vorhandenen) und, wenn es eine Frage beantwortet,
+  einen Eintrag in `GUIDE_KEY_LABEL`. `guide.mjs` prüft jeden Schlüssel gegen `const.py`. Erster Start = Bereich-Assistent (`_wizardActive`).
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.50.0: je 690 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.51.0: je 961 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -329,7 +331,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1379 Tests, ~70 s
+.venv/bin/pytest            # 1380 Tests, ~80 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -358,12 +360,31 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.50.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.51.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-08 – 2.51.0: Assistenten für Bereich, Rollladen, Einstellungen
+
+Panel-only. `_gOpen()` öffnet einen von drei Assistenten über eine Kopie (`g.o`/`g.orig`); Kapitel
+aus `_gChapters(g)` mit `ty` yn/ch/info, `get`/`set` auf denselben Schlüsseln wie die Formulare,
+`keys` für Zusammenfassung und „Eigene Einstellung“ (`get` → null, `__custom` stellt `keys` aus dem
+Original wieder her). Dieselbe Antwort wie im Original schreibt keine Vorgabe (`_gAnswer`).
+Vorlagen `GUIDE_TPL` je Art, `_gCoverPick` für neue Bereiche (quick_setup in einem Zug, danach
+Fertig-Seite). Einstellungen: `save_settings` nur bei sonstigen Änderungen, Ansicht und
+Benachrichtigung über ihre eigenen Befehle. ✨ je Listenzeile, `_gSecBtn()` je Abschnitt über
+`GUIDE_SEC` (Schlüssel in Anführungszeichen, sonst zählt `test_storm_and_lock_fields…` falsch),
+`__gInline` rendert mitbenutzte Abschnitte ohne Klappkopf. Erster Start = Bereich-Assistent.
+Nachgezogen: Sonnenhöhe/Zeitklammern (`SUN_BRACKET_KEYS`), WE-Fenster, Zeitraum (`_gSeason`),
+`a_sun_lvl`/`r_sun_lvl` (`SHADE_VARIANT_SLOTS`, Bedingung am Bereich, Höhe am Rollladen),
+`position_sun_protect_entity`, `privacy2_*`, `a_members` (`_gToMember` fragt bei Ungespeichertem).
+i18n: 271 neue Schlüssel (je 961). **Verifiziert:** `tests/panel/guide.mjs` (127: rendert jedes
+Kapitel in jeder Antwort mit echtem Deutsch, jeder Schlüssel gegen `const.py`, Rundprobe
+schreiben→lesen je Antwort), `wizard_again.mjs`/`ui_mode.mjs` umgeschrieben, 30 Gegenproben je
+≥1 rot. Nicht im echten HA geprüft.
 
 ### 2026-12-07 – 2.50.0: Noch nicht schließen (Tristan, Forum #197)
 
@@ -413,15 +434,6 @@ die Platte geht. Tests: echte Zeitbasis beim Setup und echter Minutentakt abgesc
 am Datum und war ~1/20 wackelig). **Verifiziert:** `TestRestart` (8, drei rot vor der Korrektur),
 7 Gegenproben rot. Offen: `close_stage2` verliert denselben Zustand beim Neustart. Nicht im
 echten HA geprüft.
-
-### 2026-12-03 – 2.48.1: Zweite Schließstufe und Adventszeit
-
-`close_stage2._ready()` prüfte nur die Schließhöhe (`_at_closed_position`), nicht ob der Advent
-den Abend hält. Bei gleicher Höhe (Raffstore, Lamellen offen) oder `keep_position_closed` griff
-sie mitten im Advent-Abend. Neu: `advent_role()` für den Down-Bereich muss None sein.
-**Verifiziert:** fünf Tests `TestWithSecondClosingStage` in `tests/test_advent.py` (zwei rot vor
-der Korrektur), drei Gegenproben rot. Nicht im echten HA geprüft.
-
 
 ## graphify
 
