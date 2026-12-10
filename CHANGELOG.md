@@ -4,6 +4,37 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.52.0]
+
+### Neu
+- **Pause nach einer Handfahrt, danach nachholen** (octek0815, simon42 #289). Neue Auswahl unter
+  *Manuelle Position* am Bereich: Nach einer Handfahrt lässt die Automatik diesen Rollladen eine
+  feste Zeit in Ruhe (5–720 Minuten, Vorgabe 120) – Zeitplan, Helligkeit, Beschattung und Lüften,
+  in beide Richtungen. Danach übernimmt sie wieder und holt eine ausgefallene Fahrt nach, wenn sie
+  noch passt. Wind-, Regen- und Frostschutz, Notfallöffnung, Sichtschutz und Fensterkontakt laufen
+  weiter. Die Pause übersteht einen Neustart; das Dashboard zeigt je Rollladen, bis wann sie gilt,
+  der Export ebenso. Auch im Bereich-Assistenten.
+
+### Geändert
+- **Gruppenknöpfe laufen in Home Assistant statt im Browser** (mameier1234, GitHub #38). Die
+  Knöpfe im Dashboard zählten die Verzögerung zwischen den Rollläden im Browser-Tab: Schlief das
+  Tablet ein oder wurde die Seite geschlossen, fuhren nur die ersten. Jetzt genügt der Klick. Ein
+  zweiter Klick ersetzt die laufende Abfolge, statt eine zweite daneben zu starten, *Stop* erreicht
+  auch die noch wartenden Rollläden, und unter den Knöpfen steht, wie viele noch warten. Auch der
+  Dienst `stop_group` beendet eine laufende Gruppenfahrt. Aussperr- und Wetterschutz werden im
+  Augenblick der Fahrt geprüft, nicht beim Klick. Die Rechte je Rollladen prüft weiterhin Home
+  Assistant für den angemeldeten Benutzer.
+
+### Behoben
+- **Sichtschutz: Lamellen fuhren nach einem Neustart nicht zurück** (Claus, simon42 #300). Wurde
+  Home Assistant neu gestartet oder im Panel gespeichert, während der Sichtschutz an war, ging die
+  Ausgangsstellung verloren; danach galt die Sichtschutz-Stellung selbst als Ausgangspunkt, und
+  auch beim nächsten Mal bewegte sich nichts. Sie wird jetzt gespeichert, samt gehaltener
+  Morgenfahrt und dem Winkel einer Abendfahrt. Nach dem Start wartet Shutter Pilot bis zu fünf
+  Minuten, bis Sensor und Rollladen sich gemeldet haben.
+- Die erste Meldung eines Rollladens nach einem Neustart zählt nicht mehr als Handfahrt, wenn er
+  dort steht, wo er vorher stand.
+
 ## [2.51.0]
 
 ### Neu

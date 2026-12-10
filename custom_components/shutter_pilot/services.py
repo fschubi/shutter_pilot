@@ -55,6 +55,7 @@ from .helpers import (
     set_cover_position,
     shading_enabled,
 )
+from .group_drive import GroupRun, begin_run, drop_from_runs, end_run
 from .schedule_times import scheduled_role_now
 from .window_helper import get_effective_close_position
 
@@ -105,8 +106,12 @@ async def _drive_group(
     delay: int,
     area_id: str,
     apply_lock_protection: bool = False,
+    run: GroupRun | None = None,
 ) -> None:
-    """Drive every shutter of a group to its own configured position for `role`."""
+    """Drive every shutter of a group to its own configured position for `role`.
+
+    `run` lets a newer request or "stop" take covers out while they wait.
+    """
     data = hass.data.get(DOMAIN, {}).get(entry.entry_id, {})
     areas = entry.options.get(CONF_AREAS, [])
     area_cfg = None
@@ -159,8 +164,13 @@ async def _drive_group(
         if apply_lock_protection:
             eff_pos = get_effective_close_position(hass, shutter, position)
         try:
+            if run is not None and cover not in run.waiting:
+                continue
             if driven > 0 and delay > 0:
                 await asyncio.sleep(delay)
+            if run is not None and not run.take(cover):
+                _LOGGER.info("%s: %s dropped – a newer request took over", direction, cover)
+                continue
             await set_cover_position(
                 hass,
                 entry,
@@ -249,22 +259,45 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
         shutters_only: bool = False,
         apply_lock_protection: bool = False,
     ) -> None:
-        for area_id in _target_area_ids(call):
-            picked = filter_shutters_by_area(
-                _shutter_list(), area_id, use_up=use_up, shutters_only=shutters_only
-            )
-            if not picked:
-                continue
-            await _drive_group(
-                hass,
-                entry,
-                picked,
-                role,
-                f"{label}({area_id})",
-                _delay_for_area(area_id),
+        groups = [
+            (
                 area_id,
-                apply_lock_protection=apply_lock_protection,
+                filter_shutters_by_area(
+                    _shutter_list(), area_id, use_up=use_up, shutters_only=shutters_only
+                ),
             )
+            for area_id in _target_area_ids(call)
+        ]
+        # One run for the whole call: "stop" during the first area must reach
+        # the last one as well.
+        run = begin_run(
+            hass,
+            entry.entry_id,
+            label,
+            [
+                str(s.get(CONF_COVER_ENTITY_ID))
+                for _area_id, picked in groups
+                for s in picked
+                if s.get(CONF_COVER_ENTITY_ID)
+            ],
+        )
+        try:
+            for area_id, picked in groups:
+                if not picked:
+                    continue
+                await _drive_group(
+                    hass,
+                    entry,
+                    picked,
+                    role,
+                    f"{label}({area_id})",
+                    _delay_for_area(area_id),
+                    area_id,
+                    apply_lock_protection=apply_lock_protection,
+                    run=run,
+                )
+        finally:
+            end_run(hass, entry.entry_id, run)
 
     async def open_group(call) -> None:
         await _run_group(call, ROLE_OPEN, "open_group", use_up=True)
@@ -320,6 +353,7 @@ async def async_setup_services(hass: HomeAssistant, entry: ConfigEntry) -> None:
                     if cover and cover not in seen:
                         seen.add(cover)
                         covers.append(cover)
+        drop_from_runs(hass, entry.entry_id, covers)
         for i, cover in enumerate(covers):
             if i and gap > 0:
                 await asyncio.sleep(min(gap, MAX_MIN_DRIVE_GAP))

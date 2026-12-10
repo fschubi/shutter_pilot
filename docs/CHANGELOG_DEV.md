@@ -4,6 +4,18 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-12-07 – 2.48.2: Adventszeit nach Neustart (MartyBr #291)
+
+`covers_driven_down` ist reiner Speicher, der Scheduler holt eine verpasste Abendfahrt nach dem
+Start bewusst nicht nach – also schloss um 22:00 nichts. Neu: `position_store` hält `advent`
+(Cover → Abenddatum), `setup_advent()` legt nur Einträge von *heute Abend* zurück nach
+`covers_driven_down`, ältere werden gelöscht; geschrieben vom Minutentakt (nicht in derselben
+Minute wie die Abendfahrt). Handfahrt-Prüfung vor die Zeitprüfung gezogen, damit sie sofort auf
+die Platte geht. Tests: echte Zeitbasis beim Setup und echter Minutentakt abgeschaltet (Test hing
+am Datum und war ~1/20 wackelig). **Verifiziert:** `TestRestart` (8, drei rot vor der Korrektur),
+7 Gegenproben rot. Offen: `close_stage2` verliert denselben Zustand beim Neustart. Nicht im
+echten HA geprüft.
+
 ### 2026-12-03 – 2.48.1: Zweite Schließstufe und Adventszeit
 
 `close_stage2._ready()` prüfte nur die Schließhöhe (`_at_closed_position`), nicht ob der Advent

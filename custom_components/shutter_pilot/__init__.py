@@ -67,6 +67,8 @@ from .emergency import (
 from .awning_dusk import setup_awning_dusk
 from .open_stage2 import setup_open_stage2
 from .close_stage2 import setup_close_stage2
+from .group_drive import GROUP_ACTIONS, group_run_status, start_group_drive
+from .hand_pause import pause_status, setup_hand_pause
 from .close_hold import setup_close_hold
 from .advent import advent_status, setup_advent
 from .notifications import async_send_test, async_set_notify_enabled, setup_notifications
@@ -263,6 +265,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await setup_close_stage2(hass, entry)
         await setup_advent(hass, entry)
         await setup_close_hold(hass, entry)
+        await setup_hand_pause(hass, entry)
         await setup_notifications(hass, entry)
         await setup_insect_guard(hass, entry)
         await setup_ventilation(hass, entry)
@@ -330,6 +333,7 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
     await setup_close_stage2(hass, entry)
     await setup_advent(hass, entry)
     await setup_close_hold(hass, entry)
+    await setup_hand_pause(hass, entry)
     await setup_notifications(hass, entry)
     await setup_insect_guard(hass, entry)
     await setup_ventilation(hass, entry)
@@ -437,7 +441,7 @@ def _async_register_websocket(hass: HomeAssistant) -> None:
         _ws_save_settings, _ws_export_config,
         _ws_set_ui_mode, _ws_quick_setup,
         _ws_emergency_open, _ws_emergency_reset,
-        _ws_shade_targets,
+        _ws_shade_targets, _ws_group_drive,
         _ws_set_notify_enabled, _ws_notify_test,
     ):
         websocket_api.async_register_command(hass, cmd)
@@ -510,6 +514,9 @@ def _sun_area_triggers(hass: HomeAssistant, areas: list) -> dict:
 def _ws_shade_targets(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     """Where the dashboard's sun protection button should drive each cover now.
 
+    Since 2.52.0 only a panel still open from before the update asks this; the
+    group buttons run through group_drive now.
+
     Asked at the click rather than carried in get_status: the second position
     and the levels follow sensors. Read-only, so no admin requirement - the
     drive itself runs through the cover services, which check the rights.
@@ -539,6 +546,31 @@ def _ws_shade_targets(hass: HomeAssistant, connection: websocket_api.ActiveConne
         position, tilt = manual_shade_target(hass, area, shutter, shadow)
         targets[cover] = {"position": position, "tilt": tilt}
     connection.send_result(msg["id"], {"targets": targets})
+
+
+# -- group_drive --------------------------------------------------------------
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "shutter_pilot/group_drive",
+    vol.Required("action"): vol.In(GROUP_ACTIONS),
+    vol.Required("covers"): [str],
+})
+@callback
+def _ws_group_drive(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Run a group button of the dashboard in the background.
+
+    No admin requirement, like the cover services the button called before:
+    every drive goes through them in this user's context, and Home Assistant
+    checks the rights per cover there.
+    """
+    entry, data = _find_entry_data(hass)
+    if not entry or not data:
+        connection.send_error(msg["id"], "not_found", "No Shutter Pilot entry")
+        return
+    count = start_group_drive(
+        hass, entry, msg["action"], msg["covers"], connection.context(msg)
+    )
+    connection.send_result(msg["id"], {"covers": count})
 
 
 # -- get_status ---------------------------------------------------------------
@@ -645,6 +677,8 @@ def _ws_get_status(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
         else {},
         "master_enabled": bool(master_enabled),
         "emergency": emergency_status(hass, entry),
+        "group_runs": group_run_status(hass, entry.entry_id),
+        "hand_pause": pause_status(hass, entry),
         "sun_protect_status": sun_protect_status,
         "sun": sun_info,
         "area_triggers": _sun_area_triggers(

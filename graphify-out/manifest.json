@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/__init__.py": {
-    "mtime": 1796667146.5304568,
-    "seen": 1796671330.11292,
-    "ast_hash": "0fdb64d65c62edc1d41a545235e4d4ae",
+    "mtime": 1796932568.3523648,
+    "seen": 1796933297.146411,
+    "ast_hash": "eea8f1691f0eb0e03b4e137e2a178283",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/awning_dusk.py": {
@@ -36,9 +36,9 @@
     "semantic_hash": "c9f8859f47563ac6ea5c5aa45c3190fb"
   },
   "custom_components/shutter_pilot/brightness.py": {
-    "mtime": 1796667394.6945233,
-    "seen": 1796671330.112926,
-    "ast_hash": "1efae68e6d0be7ce78209990632eddaf",
+    "mtime": 1796933003.381333,
+    "seen": 1796933297.1464162,
+    "ast_hash": "1f898ba3ba9b9ea0ef551c6395388386",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/config_flow.py": {
@@ -48,15 +48,15 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/const.py": {
-    "mtime": 1796670672.605464,
-    "seen": 1796671330.112931,
-    "ast_hash": "bdfa5189824b1e195d4128a2d0ec7632",
+    "mtime": 1796932371.9819129,
+    "seen": 1796933297.14642,
+    "ast_hash": "dcfa9256122f8f5636b22c667a2a66a3",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/cover_tracker.py": {
-    "mtime": 1793553187.7901595,
-    "seen": 1793553400.78912,
-    "ast_hash": "992c19e4c5c3488824ce6e82f1706ea8",
+    "mtime": 1796932860.8988228,
+    "seen": 1796933297.146421,
+    "ast_hash": "798bf1f2093e89bbcd41f555af1d6aab",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/cover_verify.py": {
@@ -72,21 +72,21 @@
     "semantic_hash": "dcf8c4fd2f4fd86027f0a08a7ebfddf8"
   },
   "custom_components/shutter_pilot/elevation.py": {
-    "mtime": 1796057865.4301436,
-    "seen": 1796057969.698196,
-    "ast_hash": "e71c36023764b47f49b2b664c9fb7a7d",
+    "mtime": 1796932986.6016247,
+    "seen": 1796933297.146423,
+    "ast_hash": "a5ca03172ae8b98ac921d60c1fb6933c",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/export.py": {
-    "mtime": 1796667128.1043189,
-    "seen": 1796671330.1129348,
-    "ast_hash": "e30336027c4e94f5f6ba45bfd0bd6836",
+    "mtime": 1796932568.3507905,
+    "seen": 1796933297.146424,
+    "ast_hash": "0de07247b36734755ec5419c9c2de7b9",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/frontend/shutter-pilot-panel.js": {
-    "mtime": 1796716588.452954,
-    "seen": 1796724741.8464398,
-    "ast_hash": "6fca46e5ee096d73428191780354cf7d",
+    "mtime": 1796933188.012624,
+    "seen": 1796933297.146425,
+    "ast_hash": "c645f9d12cfe973c7c91cb8db1a2a490",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/group_actions.py": {
@@ -96,21 +96,21 @@
     "semantic_hash": "a4a3a5c36fd0a868c9b1921b69db9b24"
   },
   "custom_components/shutter_pilot/helpers.py": {
-    "mtime": 1796664147.5540788,
-    "seen": 1796664752.592672,
-    "ast_hash": "8a073a4501d620de4219603e85c6daf1",
+    "mtime": 1796932917.0365243,
+    "seen": 1796933297.1464279,
+    "ast_hash": "49264df6ceab3c8c9086a09cf1f0e7d4",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/manifest.json": {
-    "mtime": 1796715588.7906272,
-    "seen": 1796724741.846443,
-    "ast_hash": "bcce7432e0848b28e0bd5ab3adcfa690",
+    "mtime": 1796933068.2329285,
+    "seen": 1796933297.14643,
+    "ast_hash": "aae3a7aa0a50dd020c021a6e3ddb3c18",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/position_store.py": {
-    "mtime": 1796667128.101405,
-    "seen": 1796671330.112946,
-    "ast_hash": "bdf87b25fb4f1a2d80ae35bae4393723",
+    "mtime": 1796932731.3563201,
+    "seen": 1796933297.146432,
+    "ast_hash": "2e497674414c06a1f2110514ccac45fc",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/schedule_times.py": {
@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/scheduler.py": {
-    "mtime": 1796667391.7657218,
-    "seen": 1796671330.112949,
-    "ast_hash": "51184af420f40b2576537358bef9ae8d",
+    "mtime": 1796932994.5857108,
+    "seen": 1796933297.146435,
+    "ast_hash": "7ab8135cbc6e637bda00e77682ce851c",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/sensor.py": {
@@ -132,9 +132,9 @@
     "semantic_hash": "d1e5bfd4e205e62696269c4132edbe47"
   },
   "custom_components/shutter_pilot/services.py": {
-    "mtime": 1796065012.2948656,
-    "seen": 1796065066.218148,
-    "ast_hash": "bd44f4451563e35b3a3ca0f2d8c9d6d2",
+    "mtime": 1796932371.9940448,
+    "seen": 1796933297.1464362,
+    "ast_hash": "1c6f1f29fea75f57478bbfdc6df10de3",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/strings.json": {
@@ -162,9 +162,9 @@
     "semantic_hash": "c1e448df218400c1571815325f0573e9"
   },
   "custom_components/shutter_pilot/ventilation.py": {
-    "mtime": 1793554495.7568746,
-    "seen": 1793554692.157752,
-    "ast_hash": "d5da94f3c1c1bcd61d62c8a15132ddb4",
+    "mtime": 1796933184.9720926,
+    "seen": 1796933297.1464388,
+    "ast_hash": "f39931aab21d00c32c9a0816fec4c6ea",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/weather_data.py": {
@@ -564,15 +564,15 @@
     "semantic_hash": "b16cc81da386a69584857cc5676819f3"
   },
   "CHANGELOG.md": {
-    "mtime": 1796716645.0325043,
-    "seen": 1796724741.84655,
-    "ast_hash": "47ecc4e19ee37758619b21fc32fec4a1",
+    "mtime": 1796933068.2373695,
+    "seen": 1796933297.146541,
+    "ast_hash": "6543e556698cccea039ea97925610423",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796716657.889829,
-    "seen": 1796724741.84655,
-    "ast_hash": "80ac1072407c5fd590d8036c4e9fb555",
+    "mtime": 1796933313.8627553,
+    "seen": 1796933317.850962,
+    "ast_hash": "644b747ca54df18add4e9ee0cf2f0e99",
     "semantic_hash": ""
   },
   "FORUM_POST.md": {
@@ -582,15 +582,15 @@
     "semantic_hash": ""
   },
   "README.de.md": {
-    "mtime": 1796716645.0343087,
-    "seen": 1796724741.8465521,
-    "ast_hash": "847156ac8d1aa3d313ef2debf68b835a",
+    "mtime": 1796933068.2344959,
+    "seen": 1796933297.146543,
+    "ast_hash": "d2971b4be4c5c90d32a5da875c762842",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796716648.2484505,
-    "seen": 1796724741.846553,
-    "ast_hash": "f16954f178ddd36c8a1890c4f404cc96",
+    "mtime": 1796933068.2359295,
+    "seen": 1796933297.146543,
+    "ast_hash": "fca53c6e33890c628fc687cdf31dfbe4",
     "semantic_hash": ""
   },
   "RELEASE.md": {
@@ -612,9 +612,9 @@
     "semantic_hash": "d11dcc7f09b2c28d6ebc10f9ad8e85a8"
   },
   "custom_components/shutter_pilot/services.yaml": {
-    "mtime": 1795969104.8513186,
-    "seen": 1795969154.197016,
-    "ast_hash": "0132e4d9b604d5cc9e27bd859fbb3367",
+    "mtime": 1796933068.2334487,
+    "seen": 1796933297.146546,
+    "ast_hash": "451e5f66c9fda0d9a740cfc65ae84837",
     "semantic_hash": ""
   },
   "docs/forum/antworten-2.15.0.md": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "docs/CHANGELOG_DEV.md": {
-    "mtime": 1796715604.280824,
-    "seen": 1796724741.846556,
-    "ast_hash": "c8a768f66f00e0ea1366c13734d426c8",
+    "mtime": 1796933068.240251,
+    "seen": 1796933297.146546,
+    "ast_hash": "775d5b8d84a976be9489690d2df96116",
     "semantic_hash": ""
   },
   "tests/test_manual_move_clears_pending_drive.py": {
@@ -780,9 +780,9 @@
     "semantic_hash": ""
   },
   "tests/panel/drive_delay.mjs": {
-    "mtime": 1793126000.4952214,
-    "seen": 1793126287.174198,
-    "ast_hash": "2edf762d12c0aba69a01f060057e2624",
+    "mtime": 1796932731.3613756,
+    "seen": 1796933297.1464472,
+    "ast_hash": "ea8ea74139ab6e81ba301bb6daf9e574",
     "semantic_hash": ""
   },
   "tests/panel/guard_slot.mjs": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/privacy.py": {
-    "mtime": 1796065047.1850195,
-    "seen": 1796065066.218144,
-    "ast_hash": "47f58bf46a63e7ed1ea9f2330996fe51",
+    "mtime": 1796932859.3112652,
+    "seen": 1796933297.146433,
+    "ast_hash": "9915a62ea8631210818e6d1fc9defb99",
     "semantic_hash": ""
   },
   "tests/test_privacy.py": {
@@ -924,9 +924,9 @@
     "semantic_hash": ""
   },
   "tests/panel/fixture.mjs": {
-    "mtime": 1794738531.3322895,
-    "seen": 1794738892.142905,
-    "ast_hash": "70fa284874fdfe780bb627e393110d70",
+    "mtime": 1796933184.9723754,
+    "seen": 1796933297.1464489,
+    "ast_hash": "bc0abdc8bbcc0ab9347bf14492116106",
     "semantic_hash": ""
   },
   "tests/panel/ui_mode.mjs": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "tests/panel/shade_button.mjs": {
-    "mtime": 1796053496.8884091,
-    "seen": 1796053659.6547751,
-    "ast_hash": "31b7b9df5827aaf3389631853b727d8d",
+    "mtime": 1796932731.363785,
+    "seen": 1796933297.146456,
+    "ast_hash": "0d6a8c24f94e7853869dbfc9e17c9213",
     "semantic_hash": ""
   },
   "tests/test_shade_button_and_export.py": {
@@ -1149,6 +1149,36 @@
     "mtime": 1796716619.6411922,
     "seen": 1796724741.846464,
     "ast_hash": "c72a8c0a4a8816888082e43016eac684",
+    "semantic_hash": ""
+  },
+  "custom_components/shutter_pilot/group_drive.py": {
+    "mtime": 1796932900.106245,
+    "seen": 1796933297.146427,
+    "ast_hash": "c89333316134e80caac850e447d00ac4",
+    "semantic_hash": ""
+  },
+  "custom_components/shutter_pilot/hand_pause.py": {
+    "mtime": 1796932968.424539,
+    "seen": 1796933297.146427,
+    "ast_hash": "08b42db974caadd04fa2fc628673dab3",
+    "semantic_hash": ""
+  },
+  "tests/test_group_drive.py": {
+    "mtime": 1796932674.3462987,
+    "seen": 1796933297.1464891,
+    "ast_hash": "99dc266577a809adeb8908c65e69a9d4",
+    "semantic_hash": ""
+  },
+  "tests/test_hand_pause.py": {
+    "mtime": 1796933179.644048,
+    "seen": 1796933297.14649,
+    "ast_hash": "5d56d4f23846edf55a9e055daa59138c",
+    "semantic_hash": ""
+  },
+  "tests/test_privacy_restart.py": {
+    "mtime": 1796932674.3440363,
+    "seen": 1796933297.146508,
+    "ast_hash": "dc851a3a5bcba60ebb01079784360a6f",
     "semantic_hash": ""
   }
 }

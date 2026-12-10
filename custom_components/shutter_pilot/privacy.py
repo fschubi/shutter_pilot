@@ -14,6 +14,10 @@ When the entity goes off again the shutter returns to where it stood before,
 but only if it still stands at the privacy position: a hand move, or the
 evening close, in the meantime is a newer decision. A morning opening that was
 held back is caught up instead of restoring the night position.
+
+Where the shutter stood before is mirrored to disk: a restart or a save in the
+panel while privacy was on used to take the privacy angle itself for the
+starting point, and the slats never went back (Claus, simon42 #300).
 """
 
 from __future__ import annotations
@@ -48,6 +52,7 @@ from .helpers import (
     is_system_enabled,
     only_shutters,
     privacy_active,
+    privacy_hand_moved,
     privacy_role,
     register_minute_callback,
     resting_position,
@@ -57,9 +62,15 @@ from .helpers import (
     resolve_open_role,
 )
 
+from .position_store import RECORD_PRIVACY, get_position_store
+
 _LOGGER = logging.getLogger(__name__)
 
 _AT_PRIVACY_TOLERANCE_PCT = 8.0
+# After a restart a template sensor or a bus actuator needs a moment to report.
+# Until then "not on" means nothing and a drive would go nowhere; a sensor that
+# stays dead longer ends the privacy as it always did.
+RESTORE_GRACE_SEC = 300.0
 
 
 def _current_tilt(hass: HomeAssistant, cover: str) -> float | None:
@@ -70,6 +81,62 @@ def _current_tilt(hass: HomeAssistant, cover: str) -> float | None:
         return float((state.attributes or {}).get("current_tilt_position"))
     except (TypeError, ValueError):
         return None
+
+
+def _snapshot(data: dict[str, Any], cover: str) -> dict[str, Any] | None:
+    """What has to survive a restart, without the clock values that cannot."""
+    record = data.get("_privacy", {}).get(cover)
+    if record is None:
+        return None
+    held = data.get("_privacy_held_tilt", {}).get(cover)
+    hand_at = data.get("_hand_moved_at", {}).get(cover, float("-inf"))
+    return {
+        "pos": record["pos"],
+        "tilt": record["tilt"],
+        "sent": record["sent"],
+        "tilted": record["tilted"],
+        "role": record["role"],
+        "hand": privacy_hand_moved(data, cover, record),
+        "superseded": cover in data.get("_privacy_superseded", set()),
+        "missed": cover in data.get("_privacy_missed_up", set()),
+        "held": held[0] if held is not None and hand_at <= held[1] else None,
+    }
+
+
+async def _drop_stored(hass: HomeAssistant, entry: ConfigEntry, keep: set[str]) -> None:
+    store = get_position_store(hass, entry.entry_id)
+    for cover in await store.async_get_records(RECORD_PRIVACY):
+        if cover not in keep:
+            await store.async_set_record(RECORD_PRIVACY, cover, None)
+
+
+async def _restore_stored(
+    hass: HomeAssistant, entry: ConfigEntry, data: dict[str, Any], watched: list[dict]
+) -> None:
+    """Bring a running privacy back after a restart or a reload."""
+    covers = {str(s.get(CONF_COVER_ENTITY_ID) or "").strip() for s in watched}
+    await _drop_stored(hass, entry, covers)
+    state = data.setdefault("_privacy", {})
+    now = time.monotonic()
+    records = await get_position_store(hass, entry.entry_id).async_get_records(RECORD_PRIVACY)
+    for cover, rec in records.items():
+        state[cover] = {
+            "pos": rec.get("pos"),
+            "tilt": rec.get("tilt"),
+            "sent": rec.get("sent"),
+            "tilted": bool(rec.get("tilted")),
+            "role": rec.get("role") or ROLE_PRIVACY,
+            "hand": bool(rec.get("hand")),
+            "at": now,
+            "grace": now + RESTORE_GRACE_SEC,
+        }
+        if rec.get("superseded"):
+            data.setdefault("_privacy_superseded", set()).add(cover)
+        if rec.get("missed"):
+            data.setdefault("_privacy_missed_up", set()).add(cover)
+        if rec.get("held") is not None:
+            data.setdefault("_privacy_held_tilt", {})[cover] = (float(rec["held"]), now)
+        _LOGGER.info("%s: privacy was on before the restart – starting point kept", cover)
 
 
 async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -95,9 +162,14 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
     ]
     if not watched:
         register_minute_callback(data, "privacy", None)
+        await _drop_stored(hass, entry, set())
         return
 
+    store = get_position_store(hass, entry.entry_id)
+    if "_privacy" not in data:
+        await _restore_stored(hass, entry, data, watched)
     state: dict[str, dict[str, Any]] = data.setdefault("_privacy", {})
+    stored: dict[str, dict[str, Any]] = await store.async_get_records(RECORD_PRIVACY)
     by_entity: dict[str, list[dict]] = {}
     for shutter in watched:
         for entity_id in _entities(shutter):
@@ -132,6 +204,7 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
             "role": role,
             "at": time.monotonic(),
         }
+        await _persist(cover)
         _LOGGER.info("%s: privacy on -> %s", cover, "height unchanged" if pos is None else f"{pos:.0f}%")
         await set_cover_position(
             hass, entry, cover, pos, "Privacy", tilt_position=tilt
@@ -146,9 +219,7 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         record = state[cover]
         if not (is_system_enabled(hass, entry) and automation_allowed(hass, entry, shutter)):
             return
-        newer = _superseded(cover) or (
-            data.get("_hand_moved_at", {}).get(cover, float("-inf")) > record["at"]
-        )
+        newer = _superseded(cover) or privacy_hand_moved(data, cover, record)
         if role == ROLE_PRIVACY2:
             # Switching the second stage on is a fresh request, so it drives even
             # after a close or a hand move - and returns to where that left it.
@@ -178,7 +249,9 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         tilted = tilt is not None
         if tilt is None and record["tilted"]:
             tilt = record["tilt"]
-        record.update(role=role, sent=sent, tilted=tilted, at=time.monotonic())
+        record.update(
+            role=role, sent=sent, tilted=tilted, at=time.monotonic(), hand=False
+        )
         _LOGGER.info("%s: privacy position -> %s", cover, role)
         await set_cover_position(
             hass, entry, cover, pos, "Privacy", tilt_position=tilt
@@ -213,7 +286,7 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
                     tilt_position=held[0],
                 )
             return
-        if hand_at > record["at"]:
+        if privacy_hand_moved(data, cover, record):
             return
         sent = record["sent"]
         current = get_tracked_position(hass, shutter, cover)
@@ -245,18 +318,52 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         _LOGGER.info("%s: privacy off -> %s", cover, reason)
         await set_cover_position(hass, entry, cover, pos, reason, tilt_position=tilt)
 
+    async def _persist(cover: str) -> None:
+        """Mirror one cover to disk; writes only on a change."""
+        snapshot = _snapshot(data, cover)
+        if stored.get(cover) == snapshot:
+            return
+        if snapshot is None:
+            stored.pop(cover, None)
+        else:
+            stored[cover] = snapshot
+        await store.async_set_record(RECORD_PRIVACY, cover, snapshot)
+
+    def _not_back_yet(shutter: dict, cover: str) -> bool:
+        """After a restart: a privacy entity or the cover has not reported yet."""
+        record = state.get(cover)
+        until = record.get("grace") if record else None
+        if until is None:
+            return False
+        waiting = any(
+            (st := hass.states.get(eid)) is None or st.state in ("unknown", "unavailable")
+            for eid in (*_entities(shutter), cover)
+        )
+        if waiting and time.monotonic() < until:
+            return True
+        record["grace"] = None
+        return False
+
     async def _sync(shutters_to_check: list[dict]) -> None:
         for shutter in shutters_to_check:
             cover = str(shutter.get(CONF_COVER_ENTITY_ID) or "").strip()
-            active = privacy_active(hass, shutter)
-            if active and cover not in state:
-                await _start(shutter, cover)
-            elif not active and cover in state:
-                await _end(shutter, cover)
-            elif active:
-                role = _role(shutter)
-                if role != state[cover].get("role", ROLE_PRIVACY):
-                    await _switch_role(shutter, cover, role)
+            if _not_back_yet(shutter, cover):
+                continue
+            await _sync_one(shutter, cover)
+            # The minute tick comes through here too and picks up what others
+            # noted meanwhile: the evening close, a held opening, a hand move.
+            await _persist(cover)
+
+    async def _sync_one(shutter: dict, cover: str) -> None:
+        active = privacy_active(hass, shutter)
+        if active and cover not in state:
+            await _start(shutter, cover)
+        elif not active and cover in state:
+            await _end(shutter, cover)
+        elif active:
+            role = _role(shutter)
+            if role != state[cover].get("role", ROLE_PRIVACY):
+                await _switch_role(shutter, cover, role)
 
     @callback
     def _on_change(event) -> None:

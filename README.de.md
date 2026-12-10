@@ -261,8 +261,20 @@ Hochfahrt nicht geöffnet. Wie lange das gilt, steht je Bereich unter
 | **Bis zur nächsten Schließfahrt** (Vorgabe) | die Handposition gilt, bis der Bereich abends wieder schließt |
 | **Nur am selben Tag** | am nächsten Morgen übernimmt die Automatik wieder |
 | **Automatik hat Vorrang** | die nächste geplante Fahrt bewegt den Rollladen wie gewohnt |
+| **Pause, danach nachholen** | die Automatik lässt den Rollladen eine feste Zeit in Ruhe (5–720 Minuten, Vorgabe 120) und übernimmt dann wieder |
 
-Es zählen nur **Zwischenpositionen**. Ein von Hand geschlossener Rollladen ist
+**Pause, danach nachholen** hält anders als die ersten beiden nicht nur das
+Hochfahren zurück, sondern auch die Abendfahrt, die Beschattung und das Lüften –
+nur für den Rollladen, der von Hand gefahren wurde. Fiel in der Pause eine
+geplante Fahrt aus, wird sie danach nachgeholt, sofern sie dann noch passt: eine
+verpasste Abendfahrt nicht mehr am nächsten Morgen. Wer nach der Abendfahrt noch
+einmal öffnet, hat nichts verpasst, der Rollladen bleibt offen. Jede weitere
+Handfahrt startet die Pause neu, einen Neustart übersteht sie. Wind-, Regen- und
+Frostschutz, Notfallöffnung, Sichtschutz und Fensterkontakt laufen weiter. Auf
+dem Dashboard zeigt ein Hand-Symbol in der Zeile, bis wann die Pause gilt. Hier
+zählt auch ein ganz zugefahrener Rollladen als Handfahrt.
+
+Bei den übrigen Einstellungen zählen nur **Zwischenpositionen**. Ein von Hand geschlossener Rollladen ist
 einfach zu – genau das, was die Automatik auch getan hätte – und öffnet morgens
 wie gewohnt. Wer Rollläden sofort zurückgeben will, ruft
 `shutter_pilot.resume_automation` auf.
@@ -800,7 +812,7 @@ Die Rollläden eines Bereichs fahren nacheinander in der Reihenfolge der gespeic
 - Speichern lädt die Integration neu, wie jedes andere Speichern: Die Laufzeit-Merker („gilt als oben/unten") fangen danach bei null an. Deshalb werden mehrere Klicks zusammen gespeichert.
 - **Bereiche** laufen gleichzeitig, jeder mit seiner eigenen Verzögerung; der **Mindestabstand zwischen Fahrbefehlen** unter *Einstellungen* staffelt sie über die Bereiche hinweg, in der Reihenfolge, in der die Bereiche gespeichert sind.
 
-Die **Knöpfe im Dashboard** (Hoch, Runter, Sonnenschutz, Lüften für einen Bereich oder das ganze Haus) nutzen jetzt dieselbe Verzögerung wie die Automatik: das Größere aus der Verzögerung des Bereichs und dem Mindestabstand. Vor 2.27.0 schickten sie alle Befehle auf einmal. *Stop* wartet nie. Die Abfolge läuft im Browser-Tab, das Panel muss also offen bleiben, bis der letzte Rollladen gefahren ist.
+Die **Knöpfe im Dashboard** (Hoch, Runter, Sonnenschutz, Lüften für einen Bereich oder das ganze Haus) nutzen jetzt dieselbe Verzögerung wie die Automatik: das Größere aus der Verzögerung des Bereichs und dem Mindestabstand. Vor 2.27.0 schickten sie alle Befehle auf einmal. *Stop* wartet nur den Mindestabstand ab. Seit 2.52.0 läuft die Abfolge in Home Assistant statt im Browser: Das Panel darf zu, das Tablet darf schlafen. Ein zweiter Klick ersetzt die laufende Abfolge, *Stop* streicht auch die Rollläden, die noch warten, und ein Knopf in der Zeile nimmt seinen Rollladen heraus. Unter den Knöpfen steht, wie viele noch warten. Nur ein Neustart von Home Assistant bricht eine laufende Abfolge ab.
 
 ## Mindestabstand zwischen Fahrbefehlen
 
@@ -1098,6 +1110,8 @@ Im Dashboard hat jeder Raffstore mit Lamellen neben Auf, Stopp und Ab zwei **Lam
 Über der normalen Beschattung kann ein Bereich bis zu **drei weitere Stufen** definieren, jede mit eigener Bedingung (Binärsensor, Zahl mit Ein-/Ausschaltschwelle oder Textzustand – z. B. Helligkeit 2.000 / 4.000 / 6.000 lx). Position und Lamellenwinkel je Stufe stellst du am Rollladen ein (oder „unverändert"). Die **höchste zutreffende Stufe gewinnt**, auch gegen die zweite Beschattungsposition. Eine **Haltezeit der Stufen** (0–120 min, Vorgabe 0) hält eine höhere Stufe nach Wegfall ihrer Bedingung, damit eine Wolke den Behang nicht pendeln lässt. Die Haltezeit gilt nur für Messwerte (Helligkeit, Temperatur); eine Stufe hinter einem Schalter oder Textzustand („TV an“) endet sofort. Ein Rollladen ohne Eintrag für eine Stufe überspringt sie.
 
 ### Sichtschutz
+
+Seit 2.52.0 übersteht die Ausgangsstellung auch einen Neustart und das Speichern im Panel: Endet der Sichtschutz danach, fährt der Rollladen trotzdem dorthin zurück, wo er vorher stand.
 
 Trage am Rollladen eine **Sichtschutz-Entität** ein (Badbelegung, Licht, Schalter oder Binärsensor). Solange sie „an“ ist – oder „aus“, wenn du *Bedeutung umkehren* setzt –, steht der Rollladen auf seiner eigenen **Sichtschutz-Position** mit eigenen Lamellen (oder „unverändert“). Das hat Vorrang vor Morgenfahrt, Beschattung und Lüften; das Zufahren am Abend läuft weiter – dabei fährt die Höhe, die Lamellen bleiben auf der Sichtschutz-Stellung und bekommen den Winkel des Schließens erst, wenn der Sichtschutz endet. Endet der Sichtschutz, fährt der Rollladen auf die vorherige Höhe zurück oder holt eine zurückgehaltene Morgenfahrt nach, außer er wurde inzwischen von Hand bewegt oder die Abendfahrt, ein Dienst oder das Ende der Frostsperre haben ihn gefahren – dann bleibt er, wie er ist, auch wenn Sichtschutz und „geschlossen“ dieselbe Höhe haben. Wartet die Abendfahrt noch auf ein offenes Fenster, gilt die Rückfahrt wie gewohnt. Ohne Entität ändert sich nichts.
 

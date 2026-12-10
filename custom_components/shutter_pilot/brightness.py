@@ -56,6 +56,7 @@ from .const import (
     ROLE_CLOSED,
     ROLE_OPEN,
 )
+from .hand_pause import DOWN, UP, note_pause_missed, register_pause_runner
 from .close_hold import close_hold_active, note_close_held, register_down_runner
 from .helpers import (
     automated_up_blocked,
@@ -68,6 +69,7 @@ from .helpers import (
     shutter_held,
     privacy_active,
     privacy_hold_tilt,
+    hand_pause_until,
     note_privacy_missed_up,
     note_privacy_superseded,
     only_shutters,
@@ -300,7 +302,8 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
         )
 
     def _run_down(
-        area: dict, area_id: str, reason: str, episode: float | None = None
+        area: dict, area_id: str, reason: str, episode: float | None = None,
+        only: set[str] | None = None,
     ) -> bool:
         """Close every shutter of this area that is not closed already."""
         # Lux and the deadline both come through here, so "do not close yet"
@@ -318,6 +321,8 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
         ):
             cover_entity = shutter.get(CONF_COVER_ENTITY_ID)
             if not cover_entity:
+                continue
+            if only is not None and cover_entity not in only:
                 continue
             if cover_entity in covers_driven_down:
                 _LOGGER.debug("Brightness down: %s skipped (counts as down)", cover_entity)
@@ -343,6 +348,9 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
             if not is_shutter_automation_enabled(hass, entry, shutter) or shutter_held(
                 hass, entry, shutter
             ):
+                continue
+            if hand_pause_until(hass, entry, area, cover_entity):
+                note_pause_missed(hass, entry, data, cover_entity, DOWN)
                 continue
             if episode is not None:
                 down_fired[cover_entity] = episode
@@ -401,7 +409,8 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
             hass.async_create_task(
                 clear_manual_override_for_covers(hass, entry, down_covers)
             )
-            hass.async_create_task(run_group_light_action(hass, entry, area_id, "down"))
+            if only is None:
+                hass.async_create_task(run_group_light_action(hass, entry, area_id, "down"))
         return moved
 
     for b_area in brightness_areas:
@@ -410,6 +419,18 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
             register_down_runner(
                 data, b_id,
                 lambda a, b_id=b_id: _run_down(a, b_id, "Brightness down (nachgeholt)"),
+            )
+            register_pause_runner(
+                data, DOWN, b_id,
+                lambda a, only, b_id=b_id: _run_down(
+                    a, b_id, "Brightness down (Pause vorbei)", only=only
+                ),
+            )
+            register_pause_runner(
+                data, UP, b_id,
+                lambda a, only, b_id=b_id: _run_up(
+                    a, b_id, "Brightness up (Pause vorbei)", True, only=only
+                ),
             )
 
     # Spiegelbild fuer die Hochfahrt: eine Handfahrt auf die Schliessposition
@@ -423,6 +444,7 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
     def _run_up(
         area: dict, area_id: str, reason: str, within_up_window: bool,
         episode: float | None = None,
+        only: set[str] | None = None,
     ) -> bool:
         """Open every shutter of this area that shading and manual use allow."""
         # Both up paths – the lux threshold and the deadline – come through
@@ -450,6 +472,8 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
             cover_entity = shutter.get(CONF_COVER_ENTITY_ID)
             if not cover_entity:
                 continue
+            if only is not None and cover_entity not in only:
+                continue
             if cover_entity in covers_driven_up:
                 continue
             if episode is not None and up_fired.get(cover_entity) == episode:
@@ -457,6 +481,9 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
             if not is_shutter_automation_enabled(hass, entry, shutter) or shutter_held(
                 hass, entry, shutter
             ):
+                continue
+            if hand_pause_until(hass, entry, area, cover_entity):
+                note_pause_missed(hass, entry, data, cover_entity, UP)
                 continue
             if privacy_active(hass, shutter):
                 note_privacy_missed_up(data, cover_entity)
@@ -520,7 +547,8 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
             hass.async_create_task(
                 clear_manual_override_for_covers(hass, entry, up_covers)
             )
-            hass.async_create_task(run_group_light_action(hass, entry, area_id, "up"))
+            if only is None:
+                hass.async_create_task(run_group_light_action(hass, entry, area_id, "up"))
         return moved
 
     # --- Mindestdauer an der Schwelle ----------------------------------------

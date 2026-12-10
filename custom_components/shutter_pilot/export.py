@@ -125,6 +125,7 @@ from .helpers import (
     position_kept,
     shading_enabled,
     should_skip_automated_up,
+    hand_pause_until,
     sun_protect_area_ids_from_options,
     is_sun_protect_enabled,
     elevation_used,
@@ -143,6 +144,7 @@ from .helpers import (
     shading_time_window_ok,
     sun_protect_conditions_met,
 )
+from .hand_pause import pause_status
 from .position_store import get_position_store
 from .window_helper import (
     _canonical_state,
@@ -200,6 +202,7 @@ _VALUE_LABELS = {
         "never": "Bis zur nächsten Schließfahrt",
         "daily": "Nur am selben Tag",
         "next_action": "Automatik hat Vorrang",
+        "pause": "Pause, danach nachholen",
     },
 }
 
@@ -1136,10 +1139,18 @@ def _drive_verdict(
     elif blocked == "condition":
         reasons.append("Die Bedingung „nicht hochfahren\" trifft gerade zu.")
 
+    pause_end = hand_pause_until(hass, entry, area, cover)
+    if pause_end is not None:
+        reasons.append(
+            "Pause nach einer Handfahrt bis "
+            f"{dt_util.as_local(pause_end).strftime('%H:%M')} – eine ausfallende "
+            "Fahrt wird danach nachgeholt."
+        )
+
     # The manual override, spelled out. It is the one gate that keeps working
     # after everything else has been ruled out, and the report used to show
     # only "Quelle: manual" – true, and no help at all.
-    if should_skip_automated_up(
+    if pause_end is None and should_skip_automated_up(
         hass, entry, shutter, data, sun_protect_area_ids, within_up_window=True,
         area=area,
     ):
@@ -1563,6 +1574,13 @@ async def async_build_export(
         f"| Helligkeits-Phase seit | {_ages(data.get('_b_cond_since'))} |",
         f"| vorgemerkte Hochfahrt (Helligkeit) | {_fmt(sorted(data.get('_pending_up', {})))} |",
         f"| zuletzt von Hand bewegt | {_ages(data.get('_hand_moved_at'))} |",
+        f"| Pause nach Handfahrt bis | {_fmt([f'{c}: {t[11:16]}' for c, t in pause_status(hass, entry).items()])} |",
+        "| wegen der Pause ausgefallene Fahrten | "
+        + _fmt([
+            f"{c}: {r.get('direction')}"
+            for c, r in data.get("_hand_pause", {}).get("missed", {}).items()
+        ])
+        + " |",
         f"| Minuten-Ticker läuft | {_fmt(bool(data.get('_minute_ticker_unsub')))} |",
         "| zuletzt geladen | "
         + ("–" if age_minutes is None else f"vor {age_minutes:.0f} min")

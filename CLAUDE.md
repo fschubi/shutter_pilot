@@ -40,6 +40,8 @@ custom_components/shutter_pilot/
   open_stage2.py     Zweite Öffnungsstufe: später ganz hoch
   close_stage2.py    Zweite Schließstufe: bei Dunkelheit in die Nachtstellung
   close_hold.py      Noch nicht schließen: Abendfahrt aufschieben, später nachholen
+  hand_pause.py      Pause nach Handfahrt, Verpasstes nachholen
+  group_drive.py     Gruppenknöpfe des Panels: Abfolge im Hintergrund, Stop, Ersetzen
   advent.py          Adventszeit: abends Adventsstellung, später ganz zu
   insect_guard.py    Insektenschutz: einmal am Tag kurz ganz hoch und zurück
   schedule_times.py  Zeitmathematik: Wochenende, Jitter, Zeitklammern
@@ -57,7 +59,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~8000 Z., ein File)
-tests/               pytest-Suite (1380 Tests)
+tests/               pytest-Suite (1438 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -215,7 +217,8 @@ Fahrt), später einmal je Nacht ganz zu über den Minutentakt. Handfahrt danach 
 
 ### Manuelle Übersteuerung
 
-Drei Modi je Bereich: `never` (manuelle Position blockiert bis zum nächsten
+Vier Modi je Bereich: `pause` (2.52.0: feste Zeit, hält beide Richtungen samt Beschattung und
+Lüften, holt Verpasstes nach), `never` (manuelle Position blockiert bis zum nächsten
 Schließen), `daily` (gilt nur am selben Tag), `next_action` (Automatik gewinnt
 immer). Dafür trennt die Integration eigene Fahrten von fremden – über
 Pending-Marker und ein Zeitfenster („recent automation").
@@ -279,11 +282,10 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
   dazu Sonnenauf-/-untergang, Elevation, Azimut und die Tagesvorhersage. Die
   Schalter laufen über die WebSocket-Befehle und sind deshalb Admin-only, die
   Fahrknöpfe nicht – dieselbe Trennung wie auf den Karten.
-- **Die Bedienknöpfe rufen die `cover`-Dienste direkt auf** (damit HA die Rechte
+- **Gruppenknöpfe laufen seit 2.52.0 über `group_drive`** im Backend (Abfolge, Stop, Riegel dort).
+- **Die Zeilenknöpfe rufen die `cover`-Dienste direkt auf** (damit HA die Rechte
   je Entität prüft). Sie kommen damit an *jedem* Riegel im Backend vorbei.
-  Der Sonnenschutz-Knopf fragt sein Ziel beim Klick ab (`shade_targets` →
-  `manual_shade_target()`, dieselbe Antwort wie der Gruppendienst).
-  Viermal doppelt gebaut: Mindestabstand, Markisensperre, Aussperrschutz, Bereichs-Verzögerung (2.27.0). Bei
+  Doppelt gebaut: Markisensperre und Aussperrschutz. Bei
   einem neuen Riegel ist die erste Frage, ob das Panel ihn kennt. Trennung:
   **Gruppenknopf = Bereich handelt** (Rollladenschalter gilt), **Zeilenknopf und
   Dienste = von Hand** (gilt nicht – sonst ist ein reparierter Antrieb nicht
@@ -299,7 +301,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.51.0: je 961 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.52.0: je 967 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -307,6 +309,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 | Befehl | Rechte |
 | --- | --- |
 | `shutter_pilot/get_status`, `shade_targets` | alle (lesend) |
+| `group_drive` | alle – fährt im Benutzerkontext, HA prüft je Rollladen |
 | `save_area`, `delete_area`, `save_shutter`, `delete_shutter` | **Admin** |
 | `save_settings`, `set_master_enabled`, `set_auto_mode`, `set_shutter_automation`, `set_sun_protect` | **Admin** |
 | `emergency_open`, `emergency_reset` | **Admin** |
@@ -331,7 +334,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1380 Tests, ~80 s
+.venv/bin/pytest            # 1438 Tests, ~90 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -360,12 +363,29 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.51.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.52.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-10 – 2.52.0: Pause nach Handfahrt, Gruppenfahrt im Backend, Sichtschutz-Neustart
+
+**Sichtschutz** (Claus #300): `data["_privacy"]` liegt gespiegelt im Positionsspeicher
+(`RECORD_PRIVACY`); `_persist()` nach jedem `_sync`, `_restore_stored()` nur bei frischem `data`,
+`_not_back_yet()` wartet bis 5 min auf Entität und Cover. `cover_tracker`: erste Meldung nach dem
+Start nahe der gespeicherten Position ist keine Handfahrt. **Gruppenfahrt** (GitHub #38):
+`group_drive.py`, Register in `hass.data` außerhalb des Entrys (übersteht Speichern); neuere Anfrage
+nimmt ihre Cover aus älteren Läufen, `drop` vom Zeilenknopf; Fahrten über `cover`-Dienste im
+Benutzerkontext (Rechte, zählt als Handfahrt). Browser-Staffelung im Panel entfernt. **Pause**
+(octek0815 #289): vierter Modus `pause` + `manual_pause_minutes`, Ende aus `source`/`updated` des
+Positionsspeichers (kein eigener Merker), `hand_pause.py` holt nur *verpasste* Fahrten über den
+Bereichs-Fahrweg mit `only` nach. Wer einen neuen automatischen Fahrweg baut, fragt auch
+`hand_pause_until()`. i18n: 6 neue Schlüssel (je 967). **Verifiziert:** `test_privacy_restart.py`
+(12), `test_group_drive.py` (24), `test_hand_pause.py` (22), `drive_delay.mjs`/`shade_button.mjs`
+umgeschrieben, 32 Gegenproben (eine überlebt: doppelte Pausenprüfung, der Fahrweg fragt selbst).
+Nicht im echten HA geprüft.
 
 ### 2026-12-08 – 2.51.0: Assistenten für Bereich, Rollladen, Einstellungen
 
@@ -422,18 +442,6 @@ nach `covers_driven_down` zurück. In `close_stage2._ready()` setzt eine Handfah
 und steht vor den Auslösern (vorher nur „False“ bis zum nächsten Neustart). **Verifiziert:**
 `TestRestart` in `tests/test_close_stage2.py` (5, zwei rot vor der Korrektur), 7 Gegenproben rot
 (überlebt nur das Entfernen einer Logzeile). Nicht im echten HA geprüft.
-
-### 2026-12-07 – 2.48.2: Adventszeit nach Neustart (MartyBr #291)
-
-`covers_driven_down` ist reiner Speicher, der Scheduler holt eine verpasste Abendfahrt nach dem
-Start bewusst nicht nach – also schloss um 22:00 nichts. Neu: `position_store` hält `advent`
-(Cover → Abenddatum), `setup_advent()` legt nur Einträge von *heute Abend* zurück nach
-`covers_driven_down`, ältere werden gelöscht; geschrieben vom Minutentakt (nicht in derselben
-Minute wie die Abendfahrt). Handfahrt-Prüfung vor die Zeitprüfung gezogen, damit sie sofort auf
-die Platte geht. Tests: echte Zeitbasis beim Setup und echter Minutentakt abgeschaltet (Test hing
-am Datum und war ~1/20 wackelig). **Verifiziert:** `TestRestart` (8, drei rot vor der Korrektur),
-7 Gegenproben rot. Offen: `close_stage2` verliert denselben Zustand beim Neustart. Nicht im
-echten HA geprüft.
 
 ## graphify
 

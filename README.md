@@ -257,8 +257,20 @@ lasts is set per area under **Manual position**:
 | **Until the next closing run** (default) | the hand-set position holds until the area closes again in the evening |
 | **Only on the same day** | the next morning the automation takes over again |
 | **Automation always wins** | the next scheduled drive moves the shutter as usual |
+| **Pause, then catch up** | the automation leaves the shutter alone for a fixed time (5–720 minutes, default 120) and then takes over again |
 
-Only **intermediate** positions count. A shutter closed by hand is simply
+Unlike the first two, **Pause, then catch up** holds back not only the opening
+but also the evening close, shading and ventilation – only for the shutter that
+was moved by hand. If a scheduled drive was skipped meanwhile, it is made up
+afterwards as long as it still fits: a missed evening close is not run the next
+morning. If you open a shutter again after its evening close, nothing was
+missed and it stays open. Every further hand drive restarts the pause, and it
+survives a restart. Wind, rain and frost protection, the emergency open, privacy
+and the window contact keep running. A hand icon in the shutter's row on the
+dashboard shows how long the pause lasts. Here a shutter closed completely by
+hand counts as a hand drive too.
+
+With the other settings only **intermediate** positions count. A shutter closed by hand is simply
 closed – exactly what the automation would have done – and opens in the
 morning as usual. To hand shutters back right away, call
 `shutter_pilot.resume_automation`.
@@ -783,7 +795,7 @@ The shutters of an area drive one after another in the order of the stored list,
 - Saving reloads the integration, like every other save: the runtime markers ("counts as up/down") start from zero afterwards. That is why several clicks are saved together.
 - **Areas** run at the same time, each with its own delay; the **minimum gap between drive commands** under *Settings* spaces them out across areas, in the order the areas are stored.
 
-The **buttons on the dashboard** (Up, Down, Shading, Ventilate for an area or the whole house) now use the same delay as the automation: the larger of the area's delay and the minimum gap. Before 2.27.0 they sent all commands at once. *Stop* never waits. The sequence runs in the browser tab, so keep the panel open until the last shutter has moved.
+The **buttons on the dashboard** (Up, Down, Shading, Ventilate for an area or the whole house) now use the same delay as the automation: the larger of the area's delay and the minimum gap. Before 2.27.0 they sent all commands at once. *Stop* only waits for the minimum gap. Since 2.52.0 the sequence runs in Home Assistant instead of the browser: you may close the panel and the tablet may go to sleep. A second click replaces the running sequence, *Stop* also cancels the shutters still waiting, and a button in a shutter's own row takes that shutter out. Below the buttons you see how many are still waiting. Only a restart of Home Assistant ends a running sequence.
 
 ## Minimum gap between drive commands
 
@@ -1082,6 +1094,8 @@ On the dashboard every venetian blind with slats has two **slat buttons** (−10
 Above the ordinary shading, an area can define up to **three more levels**, each with its own condition (binary sensor, number with on/off thresholds or text state – e.g. brightness 2,000 / 4,000 / 6,000 lx). Position and slat angle per level are set on each shutter (or "unchanged"). The **highest level that holds wins**, also against the second shading position. A **level hold time** (0–120 min, default 0) keeps a higher level after its condition drops, so a cloud does not make the blind chase between levels. The hold applies to measured values (brightness, temperature) only; a level behind a switch or text state ("TV on") ends at once. A shutter with no entry for a level skips it.
 
 ### Privacy position
+
+Since 2.52.0 the starting position survives a restart and a save in the panel: when the privacy ends afterwards, the shutter still returns to where it stood before.
 
 Give a shutter a **privacy entity** (bathroom occupied, light, switch or binary sensor). While it is on – or off, with *Invert* ticked – the shutter stands at its own **privacy position** and slat angle (or "unchanged"). That outranks the morning opening, shading and ventilation; the evening close keeps running – the height closes, the slats stay at the privacy angle and get the closing angle only when the privacy ends. When the privacy ends the shutter returns to its previous height or catches up a held morning opening, unless it was moved by hand in the meantime, or the evening close, a service or the end of the frost lock drove it – then it stays as it is, even when privacy and "closed" are the same height. While the evening close is still waiting for an open window, the shutter returns as usual. Nothing changes without an entity.
 

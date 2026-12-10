@@ -808,12 +808,17 @@ DEFAULT_AREA_RANDOM_OFFSET = 0
 #   never       – a manual position blocks automated opening until the next close
 #   daily       – manual position only counts on the day it was set
 #   next_action – scheduled actions always win over a manual position
+#   pause       – no automatic drive at all for N minutes, then made up
 CONF_AREA_MANUAL_OVERRIDE = "manual_override"
 OVERRIDE_NEVER = "never"
 OVERRIDE_DAILY = "daily"
 OVERRIDE_NEXT_ACTION = "next_action"
-MANUAL_OVERRIDE_MODES = [OVERRIDE_NEVER, OVERRIDE_DAILY, OVERRIDE_NEXT_ACTION]
+OVERRIDE_PAUSE = "pause"
+MANUAL_OVERRIDE_MODES = [OVERRIDE_NEVER, OVERRIDE_DAILY, OVERRIDE_NEXT_ACTION, OVERRIDE_PAUSE]
 DEFAULT_AREA_MANUAL_OVERRIDE = OVERRIDE_NEVER
+CONF_AREA_MANUAL_PAUSE = "manual_pause_minutes"
+DEFAULT_AREA_MANUAL_PAUSE = 120
+MAX_AREA_MANUAL_PAUSE = 720
 
 # Global master switch entity id (stored in entry options after first setup)
 CONF_MASTER_ENTITY_ID = "master_entity_id"

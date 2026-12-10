@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from datetime import datetime, time as dt_time
+from datetime import datetime, time as dt_time, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -190,6 +190,10 @@ from .const import (
     EVENT_COVER_MOVED,
     OVERRIDE_DAILY,
     OVERRIDE_NEXT_ACTION,
+    OVERRIDE_PAUSE,
+    CONF_AREA_MANUAL_PAUSE,
+    DEFAULT_AREA_MANUAL_PAUSE,
+    MAX_AREA_MANUAL_PAUSE,
     ROLE_CLOSED,
     ROLE_OPEN,
     ROLE_SUN_PROTECT,
@@ -380,6 +384,16 @@ def privacy_role(
     return ROLE_PRIVACY
 
 
+def privacy_hand_moved(data: dict[str, Any], cover: str, record: dict[str, Any]) -> bool:
+    """True if somebody moved the cover since the privacy drive.
+
+    `hand` carries the answer across a restart, the clock values do not.
+    """
+    return bool(record.get("hand")) or (
+        data.get("_hand_moved_at", {}).get(cover, float("-inf")) > record["at"]
+    )
+
+
 def privacy_hold_tilt(
     hass: HomeAssistant,
     data: dict[str, Any],
@@ -400,7 +414,7 @@ def privacy_hold_tilt(
         tilt is not None
         and record is not None
         and privacy_active(hass, shutter)
-        and data.get("_hand_moved_at", {}).get(cover, float("-inf")) <= record["at"]
+        and not privacy_hand_moved(data, cover, record)
     ):
         own = get_tilt_for_role(shutter, record.get("role", ROLE_PRIVACY))
     if own is None:
@@ -2423,6 +2437,48 @@ def _persisted_position(hass: HomeAssistant, cover_entity_id: str) -> float | No
     return None
 
 
+def hand_pause_minutes(area: dict[str, Any] | None) -> float:
+    """Length of the area's pause after a hand drive, 0 without one."""
+    if not isinstance(area, dict) or area.get(CONF_AREA_MANUAL_OVERRIDE) != OVERRIDE_PAUSE:
+        return 0.0
+    try:
+        minutes = float(area.get(CONF_AREA_MANUAL_PAUSE, DEFAULT_AREA_MANUAL_PAUSE))
+    except (TypeError, ValueError):
+        minutes = float(DEFAULT_AREA_MANUAL_PAUSE)
+    return max(0.0, min(minutes, MAX_AREA_MANUAL_PAUSE))
+
+
+def _pause_end(
+    store: ShutterPositionStore, cover_entity_id: str, area: dict[str, Any] | None
+) -> datetime | None:
+    """End of the pause a hand drive started, or None if there is none now."""
+    minutes = hand_pause_minutes(area)
+    if not minutes:
+        return None
+    record = store.get_record(cover_entity_id) or {}
+    if record.get("source") != SOURCE_MANUAL:
+        return None
+    try:
+        moved = datetime.fromisoformat(str(record.get("updated")))
+    except (TypeError, ValueError):
+        return None
+    now = dt_util.utcnow()
+    # A clock set back would otherwise stretch the pause without limit.
+    if moved > now + timedelta(minutes=1):
+        return None
+    until = moved + timedelta(minutes=minutes)
+    return until if until > now else None
+
+
+def hand_pause_until(
+    hass: HomeAssistant, entry: ConfigEntry, area: dict[str, Any] | None, cover_entity_id: str
+) -> datetime | None:
+    """While set, schedule, shading and airing of this area leave the cover alone."""
+    if not hand_pause_minutes(area):
+        return None
+    return _pause_end(get_position_store(hass, entry.entry_id), cover_entity_id, area)
+
+
 def manual_override_still_blocks(
     store: ShutterPositionStore, cover_entity_id: str, area: dict[str, Any] | None
 ) -> bool:
@@ -2432,6 +2488,7 @@ def manual_override_still_blocks(
       never       – manual wins until the next close cycle (legacy default)
       daily       – manual only counts on the calendar day it was set
       next_action – scheduled actions always win
+      pause       – manual wins for the configured number of minutes
     """
     mode = DEFAULT_AREA_MANUAL_OVERRIDE
     if isinstance(area, dict):
@@ -2440,16 +2497,19 @@ def manual_override_still_blocks(
     if mode == OVERRIDE_NEXT_ACTION:
         return False
 
+    if mode == OVERRIDE_PAUSE:
+        return _pause_end(store, cover_entity_id, area) is not None
+
     if mode == OVERRIDE_DAILY:
         rec = store.get_record(cover_entity_id) or {}
         raw = rec.get("updated")
         if not raw:
             return True
         try:
-            updated = datetime.fromisoformat(str(raw))
+            updated = dt_util.as_local(datetime.fromisoformat(str(raw)))
         except (TypeError, ValueError):
             return True
-        if updated.date() < datetime.now().astimezone().date():
+        if updated.date() < dt_util.now().date():
             _LOGGER.debug(
                 "Manual override for %s expired (set on %s)",
                 cover_entity_id,

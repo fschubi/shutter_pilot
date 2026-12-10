@@ -8,6 +8,7 @@ from typing import Any, Literal
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 
@@ -20,6 +21,10 @@ PositionSource = Literal["manual", "automation"]
 # Modules that keep "driven down on this evening" on disk; each under its own
 # key, "advent" as written by 2.48.2.
 EVENING_KINDS = ("advent", "close2", "no_down")
+# Modules that keep one small record per cover on disk.
+RECORD_PRIVACY = "privacy"
+RECORD_PAUSE_MISSED = "pause_missed"
+RECORD_KINDS = (RECORD_PRIVACY, RECORD_PAUSE_MISSED)
 
 
 def _storage_key(entry_id: str) -> str:
@@ -49,6 +54,10 @@ class ShutterPositionStore:
         # nur im Speicher (covers_driven_down) - nach einem Neustart kam dann
         # nichts mehr nach (MartyBr, simon42 #291).
         self._evenings: dict[str, dict[str, str]] = {k: {} for k in EVENING_KINDS}
+        # Laufender Sichtschutz (Claus, simon42 #300) und während einer
+        # Handfahrt-Pause zurückgehaltene Fahrten: beides ginge mit jedem
+        # Neustart und jedem Speichern im Panel verloren.
+        self._records: dict[str, dict[str, dict[str, Any]]] = {k: {} for k in RECORD_KINDS}
 
     async def async_load(self) -> dict[str, dict[str, Any]]:
         """Load all cover records from disk."""
@@ -60,6 +69,7 @@ class ShutterPositionStore:
             self._pending = {}
             self._frost_held = {}
             self._evenings = {k: {} for k in EVENING_KINDS}
+            self._records = {k: {} for k in RECORD_KINDS}
         else:
             covers = raw.get("covers")
             self._covers = covers if isinstance(covers, dict) else {}
@@ -75,6 +85,9 @@ class ShutterPositionStore:
             for kind in EVENING_KINDS:
                 evenings = raw.get(kind)
                 self._evenings[kind] = evenings if isinstance(evenings, dict) else {}
+            for kind in RECORD_KINDS:
+                records = raw.get(kind)
+                self._records[kind] = records if isinstance(records, dict) else {}
         return self._covers
 
     async def async_save(self) -> None:
@@ -87,6 +100,7 @@ class ShutterPositionStore:
                 "pending": self._pending,
                 "frost_held": self._frost_held,
                 **self._evenings,
+                **self._records,
             }
         )
 
@@ -153,6 +167,28 @@ class ShutterPositionStore:
         await self.async_load()
         return {cid: str(ev) for cid, ev in self._evenings[kind].items()}
 
+    async def async_set_record(
+        self, kind: str, cover_entity_id: str, record: dict[str, Any] | None
+    ) -> None:
+        """Keep one module's record for this cover; None drops it."""
+        await self.async_load()
+        records = self._records[kind]
+        if records.get(cover_entity_id) == record:
+            return
+        if record is None:
+            records.pop(cover_entity_id, None)
+        else:
+            records[cover_entity_id] = dict(record)
+        await self.async_save()
+
+    async def async_get_records(self, kind: str) -> dict[str, dict[str, Any]]:
+        await self.async_load()
+        return {
+            cid: dict(rec)
+            for cid, rec in self._records[kind].items()
+            if isinstance(rec, dict)
+        }
+
     async def async_get_pending(self, max_age_hours: float) -> dict[str, dict[str, Any]]:
         """Return remembered drives that are still worth running.
 
@@ -196,7 +232,8 @@ class ShutterPositionStore:
         covers[cover_entity_id] = {
             "position": float(position),
             "source": source,
-            "updated": datetime.now().astimezone().isoformat(),
+            # Home Assistant's zone, not the container's: "daily" compares dates.
+            "updated": dt_util.now().isoformat(),
         }
         await self.async_save()
 

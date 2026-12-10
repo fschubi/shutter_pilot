@@ -56,6 +56,7 @@ from .helpers import (
     is_auto_enabled,
     is_shutter_automation_enabled,
     shutter_held,
+    hand_pause_until,
     privacy_active,
     is_sun_protect_enabled,
     resolve_shade_position,
@@ -436,6 +437,16 @@ async def setup_elevation_listener(hass: HomeAssistant, entry: ConfigEntry) -> N
                     )
                 continue
 
+            # Pause after a hand drive: neither shade nor release. A shading that
+            # was running has been moved by hand, so if it still applies after
+            # the pause it has to be driven again - the flag alone would say
+            # "already shaded" (octek0815, simon42 #289).
+            reshade = data.setdefault("_hand_pause_shade", set())
+            if hand_pause_until(hass, entry, area, cover):
+                if is_cover_sun_protected(data, cover):
+                    reshade.add(cover)
+                continue
+
             # A room may have windows facing different ways and watching
             # different sensors, so each shutter is judged with its own
             # merged config – area values apply where nothing is set.
@@ -510,7 +521,8 @@ async def setup_elevation_listener(hass: HomeAssistant, entry: ConfigEntry) -> N
                     # Sache der Daemmerungsfunktion selbst, bis sie den
                     # Eintrag wieder freigibt.
                     continue
-                if not was_active:
+                if not was_active or cover in reshade:
+                    reshade.discard(cover)
                     # Der Merker wird erst gesetzt, wenn die Fahrt durch ist.
                     to_shade.setdefault(area_id, []).append(shutter)
                 elif awning_tracks_sun(shutter):
@@ -538,6 +550,7 @@ async def setup_elevation_listener(hass: HomeAssistant, entry: ConfigEntry) -> N
                         to_shade.setdefault(area_id, []).append(shutter)
                 continue
 
+            reshade.discard(cover)
             if not was_active:
                 continue
 

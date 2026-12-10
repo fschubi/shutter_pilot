@@ -38,6 +38,7 @@ from .helpers import (
     is_cover_sun_protected,
     is_shutter_automation_enabled,
     shutter_held,
+    hand_pause_until,
     privacy_active,
     only_shutters,
     register_minute_callback,
@@ -88,12 +89,14 @@ async def setup_ventilation(hass: HomeAssistant, entry: ConfigEntry) -> None:
         except (TypeError, ValueError):
             return DEFAULT_AREA_DRIVE_DELAY
 
-    def _blocked(shutter: dict, cover: str) -> str | None:
+    def _blocked(area: dict, shutter: dict, cover: str) -> str | None:
         """Reason this shutter is off limits for ventilation right now."""
         if not is_shutter_automation_enabled(hass, entry, shutter) or shutter_held(
             hass, entry, shutter
         ):
             return "automation off, locked or storm"
+        if hand_pause_until(hass, entry, area, cover):
+            return "hand drive pause"
         if privacy_active(hass, shutter):
             return "privacy active"
         if is_cover_sun_protected(data, cover):
@@ -155,7 +158,7 @@ async def setup_ventilation(hass: HomeAssistant, entry: ConfigEntry) -> None:
                 if wanted:
                     if running:
                         continue
-                    blocked = _blocked(shutter, cover)
+                    blocked = _blocked(area, shutter, cover)
                     if blocked:
                         _LOGGER.debug(
                             "[ventilation] %s skipped: %s", cover, blocked
@@ -177,6 +180,8 @@ async def setup_ventilation(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
                 if not running:
                     continue
+                if hand_pause_until(hass, entry, area, cover):
+                    continue  # still running: released once the pause is over
                 active.discard(cover)
                 back_to = heights.pop(cover, None)
                 if back_to is None:

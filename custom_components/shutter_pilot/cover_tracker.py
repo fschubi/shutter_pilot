@@ -184,6 +184,16 @@ async def setup_cover_position_tracker(hass: HomeAssistant, entry: ConfigEntry) 
             old_position = _reported_position(event.data.get("old_state"))
             if old_position is not None and old_position == position:
                 return
+            # Nach einem Neustart meldet sich ein Cover zum ersten Mal und steht
+            # da, wo es vorher stand: das ist keine Handfahrt. Als solche
+            # gebucht hielt sie die Rueckfahrt nach dem Sichtschutz auf.
+            stored = store.get_position_sync(entity_id)
+            if (
+                old_position is None
+                and stored is not None
+                and abs(position - stored) <= _TARGET_NEAR_PCT
+            ):
+                return
             source = SOURCE_MANUAL
             # Unser zuletzt gesendetes Ziel sagt ab jetzt nichts mehr darueber,
             # wo dieser Rollladen steht.
@@ -310,6 +320,8 @@ async def async_restore_positions_on_startup(
             # Rollladen danach als hochgefahren, und der naechste Morgen
             # ueberspringt ihn.
             note_manual_position(data, shutter_by_cover[cover_id], stored_pos)
+            # Gebucht wird nur die Stellung; von Hand war daran nichts.
+            data.get("_hand_moved_at", {}).pop(cover_id, None)
             restored_any = True
 
         if not restored_any:

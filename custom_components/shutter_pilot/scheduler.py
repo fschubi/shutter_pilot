@@ -46,6 +46,7 @@ from .helpers import (
     shutter_held,
     privacy_active,
     privacy_hold_tilt,
+    hand_pause_until,
     note_privacy_missed_up,
     note_privacy_superseded,
     register_minute_callback,
@@ -64,6 +65,7 @@ from .window_helper import (
     get_effective_close_position,
     is_window_open_or_tilted,
 )
+from .hand_pause import DOWN, UP, note_pause_missed, register_pause_runner
 from .group_actions import run_group_light_action
 
 _LOGGER = logging.getLogger(__name__)
@@ -123,6 +125,9 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
                 hass, entry, shutter
             ):
                 _LOGGER.info("%s: %s übersprungen (Automatik aus, gesperrt oder Sturm)", direction, cover)
+                continue
+            if hand_pause_until(hass, entry, area_cfg, cover):
+                note_pause_missed(hass, entry, data, cover, UP if direction_up else DOWN)
                 continue
             # Sichtschutz haelt nur das Hochfahren zurueck; das Zufahren laeuft
             # weiter. Die Hochfahrt wird vorgemerkt und nach dem Ende nachgeholt.
@@ -248,7 +253,9 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
             await clear_manual_override_for_covers(hass, entry, driven_covers)
         return moved
 
-    async def _run_up_async(area: dict, trigger: str = "scheduler") -> None:
+    async def _run_up_async(
+        area: dict, trigger: str = "scheduler", only: set[str] | None = None
+    ) -> None:
         area_id = str(area.get(CONF_AREA_ID) or "")
         if not area_id:
             return
@@ -270,6 +277,8 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
             shutters, area_id, use_up=True, shutters_only=True
         )
         filtered = [s for s in filtered if (s.get(CONF_COVER_ENTITY_ID) or "") not in covers_driven_up]
+        if only is not None:
+            filtered = [s for s in filtered if s.get(CONF_COVER_ENTITY_ID) in only]
         if trigger == "catch-up":
             # Only who still belongs up: a shutter whose evening has begun stays down.
             filtered = [
@@ -282,7 +291,8 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
             ]
         if not filtered:
             return
-        pending_up.pop(area_id, None)
+        if only is None:
+            pending_up.pop(area_id, None)
         try:
             delay = max(0, int(area.get(CONF_AREA_DRIVE_DELAY, DEFAULT_AREA_DRIVE_DELAY)))
         except (TypeError, ValueError):
@@ -291,13 +301,18 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
             filtered, True, f"Schedule up ({area_id})", delay,
             apply_lock_protection=False, area_id=area_id,
         )
-        if moved > 0:
+        # Not for a single cover made up later: the light went with the area.
+        if moved > 0 and only is None:
             await run_group_light_action(hass, entry, area_id, "up")
 
-    def _run_up(area: dict, trigger: str = "scheduler") -> None:
-        hass.async_create_task(_run_up_async(area, trigger=trigger))
+    def _run_up(
+        area: dict, trigger: str = "scheduler", only: set[str] | None = None
+    ) -> None:
+        hass.async_create_task(_run_up_async(area, trigger=trigger, only=only))
 
-    async def _run_down_async(area: dict, trigger: str = "scheduler") -> None:
+    async def _run_down_async(
+        area: dict, trigger: str = "scheduler", only: set[str] | None = None
+    ) -> None:
         area_id = str(area.get(CONF_AREA_ID) or "")
         if not area_id:
             return
@@ -312,6 +327,8 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
             shutters, area_id, use_up=False, shutters_only=True
         )
         filtered = [s for s in filtered if (s.get(CONF_COVER_ENTITY_ID) or "") not in covers_driven_down]
+        if only is not None:
+            filtered = [s for s in filtered if s.get(CONF_COVER_ENTITY_ID) in only]
         if not filtered:
             return
         try:
@@ -322,17 +339,26 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
             filtered, False, f"Schedule down ({area_id})",
             delay, apply_lock_protection=True, area_id=area_id,
         )
-        if moved > 0:
+        if moved > 0 and only is None:
             await run_group_light_action(hass, entry, area_id, "down")
 
-    def _run_down(area: dict, trigger: str = "scheduler") -> None:
-        hass.async_create_task(_run_down_async(area, trigger=trigger))
+    def _run_down(
+        area: dict, trigger: str = "scheduler", only: set[str] | None = None
+    ) -> None:
+        hass.async_create_task(_run_down_async(area, trigger=trigger, only=only))
 
     for area in areas:
         if isinstance(area, dict) and str(area.get(CONF_AREA_MODE) or "") in (AREA_MODE_TIME, AREA_MODE_SUN):
             register_down_runner(
                 data, str(area.get(CONF_AREA_ID) or ""),
                 lambda a: _run_down(a, trigger="close-hold"),
+            )
+            own_id = str(area.get(CONF_AREA_ID) or "")
+            register_pause_runner(
+                data, UP, own_id, lambda a, only: _run_up(a, "hand-pause", only)
+            )
+            register_pause_runner(
+                data, DOWN, own_id, lambda a, only: _run_down(a, "hand-pause", only)
             )
 
     # Fixed-time schedule: run every minute, fire only once per event per day.

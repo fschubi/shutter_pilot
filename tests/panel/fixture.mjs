@@ -39,7 +39,7 @@ export function makePanel() {
       sun_cond_b_entity:"binary_sensor.rain", sun_cond_close_entity:"sensor.temp",
       sun_cond_frost_entity:"sensor.temp", vent_enabled:true, sun_cond_vent_a_entity:"sensor.temp",
       sun_cond_no_up_entity:"binary_sensor.rain", sun_cond_sp_alt_entity:"sensor.temp",
-      manual_override:"never", workday_sensor:"binary_sensor.fenster" },
+      manual_override:"pause", workday_sensor:"binary_sensor.fenster" },
     { id:"sleep", name:"Schlafbereich", mode:"sun", sun_protect_enabled:false, sunrise_offset:0, sunset_offset:0 },
     { id:"none",  name:"Ohne Zeitplan", mode:"none", sun_protect_enabled:true, elevation_enabled:false, azimuth_enabled:false },
     { id:"time",  name:"Nach Uhr", mode:"time", time_up:"07:00", time_down:"19:00", sun_protect_enabled:false },

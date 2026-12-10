@@ -31,7 +31,8 @@ close_group:
 stop_group:
   name: Gruppe anhalten
   description: >-
-    Hält alle fahrenden Rollläden und Markisen eines Bereichs an. Ohne Bereich
+    Hält alle fahrenden Rollläden und Markisen eines Bereichs an; wer in einer
+    laufenden Gruppenfahrt noch wartet, fährt nicht mehr los. Ohne Bereich
     gilt der Dienst für alle Bereiche – also für das ganze Haus.
   fields:
     area_id:
