@@ -59,7 +59,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~8000 Z., ein File)
-tests/               pytest-Suite (1438 Tests)
+tests/               pytest-Suite (1439 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -334,7 +334,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1438 Tests, ~90 s
+.venv/bin/pytest            # 1439 Tests, ~90 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -375,7 +375,8 @@ Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – 
 **Sichtschutz** (Claus #300): `data["_privacy"]` liegt gespiegelt im Positionsspeicher
 (`RECORD_PRIVACY`); `_persist()` nach jedem `_sync`, `_restore_stored()` nur bei frischem `data`,
 `_not_back_yet()` wartet bis 5 min auf Entität und Cover. `cover_tracker`: erste Meldung nach dem
-Start nahe der gespeicherten Position ist keine Handfahrt. **Gruppenfahrt** (GitHub #38):
+Start nahe der gespeicherten Position – oder ohne jede gespeicherte – ist keine Handfahrt (fand erst
+die CI mit HA 2026.2.3; lokal lief 2026.8). Echter Minutentakt jetzt zentral in `conftest.py` aus. **Gruppenfahrt** (GitHub #38):
 `group_drive.py`, Register in `hass.data` außerhalb des Entrys (übersteht Speichern); neuere Anfrage
 nimmt ihre Cover aus älteren Läufen, `drop` vom Zeilenknopf; Fahrten über `cover`-Dienste im
 Benutzerkontext (Rechte, zählt als Handfahrt). Browser-Staffelung im Panel entfernt. **Pause**
@@ -383,7 +384,7 @@ Benutzerkontext (Rechte, zählt als Handfahrt). Browser-Staffelung im Panel entf
 Positionsspeichers (kein eigener Merker), `hand_pause.py` holt nur *verpasste* Fahrten über den
 Bereichs-Fahrweg mit `only` nach. Wer einen neuen automatischen Fahrweg baut, fragt auch
 `hand_pause_until()`. i18n: 6 neue Schlüssel (je 967). **Verifiziert:** `test_privacy_restart.py`
-(12), `test_group_drive.py` (24), `test_hand_pause.py` (22), `drive_delay.mjs`/`shade_button.mjs`
+(13), `test_group_drive.py` (24), `test_hand_pause.py` (22), `drive_delay.mjs`/`shade_button.mjs`
 umgeschrieben, 32 Gegenproben (eine überlebt: doppelte Pausenprüfung, der Fahrweg fragt selbst).
 Nicht im echten HA geprüft.
 

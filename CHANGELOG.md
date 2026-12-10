@@ -33,7 +33,7 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
   Morgenfahrt und dem Winkel einer Abendfahrt. Nach dem Start wartet Shutter Pilot bis zu fünf
   Minuten, bis Sensor und Rollladen sich gemeldet haben.
 - Die erste Meldung eines Rollladens nach einem Neustart zählt nicht mehr als Handfahrt, wenn er
-  dort steht, wo er vorher stand.
+  dort steht, wo er vorher stand, oder Shutter Pilot ihn bisher nie gefahren hat.
 
 ## [2.51.0]
 

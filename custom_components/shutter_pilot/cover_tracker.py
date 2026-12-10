@@ -194,7 +194,12 @@ async def setup_cover_position_tracker(hass: HomeAssistant, entry: ConfigEntry) 
                 and abs(position - stored) <= _TARGET_NEAR_PCT
             ):
                 return
-            source = SOURCE_MANUAL
+            # Noch nie etwas gespeichert - etwa weil bisher nur die Lamellen
+            # liefen - und vorher keine Position gemeldet: es gibt nichts, womit
+            # sich eine Bewegung feststellen liesse.
+            first_seen = old_position is None and stored is None
+            hand_before = data.get("_hand_moved_at", {}).get(entity_id)
+            source = SOURCE_AUTOMATION if first_seen else SOURCE_MANUAL
             # Unser zuletzt gesendetes Ziel sagt ab jetzt nichts mehr darueber,
             # wo dieser Rollladen steht.
             forget_commanded_position(data, entity_id)
@@ -206,6 +211,8 @@ async def setup_cover_position_tracker(hass: HomeAssistant, entry: ConfigEntry) 
             shutter = shutter_by_cover.get(entity_id)
             if shutter is not None:
                 note_manual_position(data, shutter, position)
+                if first_seen and hand_before is None:
+                    data.get("_hand_moved_at", {}).pop(entity_id, None)
             # A drive that was only waiting for the window to close is a
             # decision from whenever it was queued - a hand move on this
             # exact cover since then is a newer, more direct decision and

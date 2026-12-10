@@ -37,6 +37,18 @@ def auto_enable_custom_integrations(enable_custom_integrations):
     yield
 
 
+@pytest.fixture(autouse=True)
+def no_real_minute_tick(monkeypatch):
+    """The tests tick by hand; a real minute turning mid-test must not drive.
+
+    It cost a red CI run every few weeks, each time in another file.
+    """
+    monkeypatch.setattr(
+        "custom_components.shutter_pilot.async_track_time_change",
+        lambda *a, **k: (lambda: None),
+    )
+
+
 # Two shutters with deliberately non-default positions, so any code path that
 # hard-codes 100/0 instead of reading the configuration shows up immediately.
 OPTIONS = {

@@ -187,6 +187,22 @@ async def test_the_first_report_after_a_restart_is_no_hand_drive(hass, sent):
     assert ("pos", 100) in sent
 
 
+async def test_the_first_report_of_an_unknown_cover_is_no_hand_drive(hass, sent):
+    """Nur Lamellen gefahren: der Speicher kennt den Rollladen noch nicht."""
+    entry = await _setup(hass)
+    await _light(hass, "on")
+    store = get_position_store(hass, entry.entry_id)
+    (await store.async_load()).clear()
+    await store.async_save()
+    await _restart(hass, entry, gone=(COVER,))
+    get_position_store(hass, entry.entry_id)._covers.clear()
+    _report(hass, 0, 60)
+    await hass.async_block_till_done()
+    assert get_position_store(hass, entry.entry_id).get_source_sync(COVER) == "automation"
+    await _light(hass, "off")
+    assert sent[-1] == ("tilt", 95)
+
+
 async def test_a_hand_move_before_the_restart_still_wins(hass, sent):
     entry = await _setup(hass)
     await _light(hass, "on")

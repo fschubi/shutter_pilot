@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/cover_tracker.py": {
-    "mtime": 1796932860.8988228,
-    "seen": 1796933297.146421,
-    "ast_hash": "798bf1f2093e89bbcd41f555af1d6aab",
+    "mtime": 1796933857.4856677,
+    "seen": 1796933873.290963,
+    "ast_hash": "2097685f202b8769b28749dc352bb820",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/cover_verify.py": {
@@ -192,10 +192,10 @@
     "semantic_hash": "b590124754394100cc147b2c479e1741"
   },
   "tests/conftest.py": {
-    "mtime": 1785415110.0335774,
-    "seen": 1788705844.6864781,
-    "ast_hash": "84a18dc31e45bf57b979d1a94834a6d1",
-    "semantic_hash": "84a18dc31e45bf57b979d1a94834a6d1"
+    "mtime": 1796933695.5756075,
+    "seen": 1796933873.290986,
+    "ast_hash": "c3248bef1cc19d95d08996ddfa938340",
+    "semantic_hash": ""
   },
   "tests/panel/copy_from.mjs": {
     "mtime": 1788426575.6049657,
@@ -564,15 +564,15 @@
     "semantic_hash": "b16cc81da386a69584857cc5676819f3"
   },
   "CHANGELOG.md": {
-    "mtime": 1796933068.2373695,
-    "seen": 1796933297.146541,
-    "ast_hash": "6543e556698cccea039ea97925610423",
+    "mtime": 1796933867.7666583,
+    "seen": 1796933873.291085,
+    "ast_hash": "8584dbc015e7dabde41c4090fda1d07c",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796933313.8627553,
-    "seen": 1796933317.850962,
-    "ast_hash": "644b747ca54df18add4e9ee0cf2f0e99",
+    "mtime": 1796933867.7652774,
+    "seen": 1796933873.2910862,
+    "ast_hash": "ee2b477b06fd93aa5813ddd650d37b8e",
     "semantic_hash": ""
   },
   "FORUM_POST.md": {
@@ -1176,9 +1176,9 @@
     "semantic_hash": ""
   },
   "tests/test_privacy_restart.py": {
-    "mtime": 1796932674.3440363,
-    "seen": 1796933297.146508,
-    "ast_hash": "dc851a3a5bcba60ebb01079784360a6f",
+    "mtime": 1796933695.5704598,
+    "seen": 1796933873.291053,
+    "ast_hash": "7fc6c38c625ea29681ea839cd592c802",
     "semantic_hash": ""
   }
 }
