@@ -12,6 +12,10 @@ lock, privacy, "do not open") never reaches the second stage on its own. Nor
 does it overrule a decision: a hand move today, an open window, the shading or
 the automation switch each keep it where it is. It fires once a day; the
 evening drive clears the bookkeeping it depends on.
+
+"Once a day" is kept on disk: in memory it was gone after a restart, and a
+blind booked as "up" by the startup restore went to the second stage again in
+the middle of the evening (Claus, simon42 #309).
 """
 
 from __future__ import annotations
@@ -47,6 +51,7 @@ from .helpers import (
     role_position,
     set_cover_position,
 )
+from .position_store import EveningMemory
 from .window_helper import is_window_open_or_tilted
 
 _LOGGER = logging.getLogger(__name__)
@@ -94,7 +99,11 @@ async def setup_open_stage2(hass: HomeAssistant, entry: ConfigEntry) -> None:
         register_minute_callback(data, "open_stage2", None)
         return
 
+    today = dt_util.now().date().isoformat()
+    memory = await EveningMemory.async_load(hass, entry.entry_id, "open2", today)
     done: dict[str, str] = data.setdefault("_open2_done", {})
+    for cover in memory.covers():
+        done.setdefault(cover, today)
 
     def _hand_moved_today(cover: str, now: datetime) -> bool:
         stamp = data.get("_hand_moved_at", {}).get(cover)
@@ -138,6 +147,7 @@ async def setup_open_stage2(hass: HomeAssistant, entry: ConfigEntry) -> None:
             if not _ready(shutter, cover, local):
                 continue
             done[cover] = local.date().isoformat()
+            memory.remember(cover, done[cover])
             _LOGGER.info("%s: second opening stage", cover)
             hass.async_create_task(
                 set_cover_position(

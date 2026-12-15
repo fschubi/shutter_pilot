@@ -4,6 +4,20 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.52.1]
+
+### Behoben
+- **Zweite Öffnungsstufe nach einem Neustart am Abend** (Claus, simon42 #309). Ein Raffstore,
+  der offen und zu auf derselben Höhe steht und sich nur in den Lamellen unterscheidet, galt nach
+  der Wiederherstellung beim Start als „oben“. Der Merker „Stufe 2 heute gefahren“ lag außerdem
+  nur im Speicher. Zusammen fuhr der Raffstore kurz nach dem Neustart mitten am Abend auf die
+  zweite Stufe. Jetzt entscheiden bei gleicher Höhe die Lamellen (ohne lesbaren Winkel wird nichts
+  geraten), und die zweite Stufe merkt sich den Tag auf der Platte.
+- **Ein Wiederherstellungsbefehl je Rollladen** (Claus, simon42 #309). Nach dem Start bekam jeder
+  Rollladen, dessen Position nicht stimmte, denselben Befehl bis zu viermal, weil KNX-Aktoren die
+  neue Position erst nach dem Fahren melden. Wiederholt wird nur noch für Rollläden, die beim Start
+  noch nicht erreichbar waren, oder wenn der Befehl nicht angekommen ist.
+
 ## [2.52.0]
 
 ### Neu

@@ -4,6 +4,16 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-12-07 – 2.48.3: Zweite Schließstufe nach Neustart
+
+Dieselbe Lücke wie 2.48.2, jetzt gemeinsam gelöst: `position_store.EveningMemory` (laden, Vorabend
+verwerfen, `covers()`, `remember()`), je Modul ein eigener Schlüssel (`EVENING_KINDS`: `advent`
+wie in 2.48.2, `close2`). `advent.py` und `close_stage2.py` holen nur Einträge von heute Abend
+nach `covers_driven_down` zurück. In `close_stage2._ready()` setzt eine Handfahrt jetzt `done`
+und steht vor den Auslösern (vorher nur „False“ bis zum nächsten Neustart). **Verifiziert:**
+`TestRestart` in `tests/test_close_stage2.py` (5, zwei rot vor der Korrektur), 7 Gegenproben rot
+(überlebt nur das Entfernen einer Logzeile). Nicht im echten HA geprüft.
+
 ### 2026-12-07 – 2.48.2: Adventszeit nach Neustart (MartyBr #291)
 
 `covers_driven_down` ist reiner Speicher, der Scheduler holt eine verpasste Abendfahrt nach dem

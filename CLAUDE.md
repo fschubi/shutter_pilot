@@ -59,7 +59,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~8000 Z., ein File)
-tests/               pytest-Suite (1439 Tests)
+tests/               pytest-Suite (1451 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -334,7 +334,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1439 Tests, ~90 s
+.venv/bin/pytest            # 1451 Tests, ~90 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -363,12 +363,25 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.52.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.52.1**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-15 – 2.52.1: Gleiche Höhe offen/zu, Stufe 2 nach Neustart (Claus #309)
+
+Raff mit offen = zu = 0 % (nur Lamellen 40/60): `note_manual_position()` fragte zuerst „offen?“
+und buchte die Startwiederherstellung auf 0 % als „oben“. Jetzt `_same_height_side()`: bei
+gleicher Höhe entscheiden die Lamellen (`tilt` als neuer optionaler Parameter, Tracker und
+Wiederherstellung reichen `current_tilt_position` durch), ohne lesbaren/unterscheidbaren Winkel
+bleiben die Merker unverändert. `open_stage2`: „heute gefahren“ als `EveningMemory` „open2“ (Tag
+statt Abend). Startwiederherstellung: `done`-Menge, jeder Rollladen höchstens ein Befehl,
+Wiederholung nur bei nicht erreichbar oder `set_cover_position` = False (vorher bis zu vier
+gleiche Befehle, weil KNX erst nach dem Fahren meldet). **Verifiziert:**
+`tests/test_same_height_restart.py` (12, darunter der ganze Abend von Claus), sieben Gegenproben
+je ≥1 rot. Nicht im echten HA geprüft.
 
 ### 2026-12-10 – 2.52.0: Pause nach Handfahrt, Gruppenfahrt im Backend, Sichtschutz-Neustart
 
@@ -433,16 +446,6 @@ Schieber durch null, `_renderAreaCopyFrom()` (`AREA_COPY_KEEP` ohne `down_light_
 6 neue Schlüssel, 3 umformuliert (je 679). **Verifiziert:** `TestMediaPlayer` (11) in
 `tests/test_privacy.py`, `tests/panel/usability_2_49.mjs` (25), zwei Backend-Gegenproben rot.
 Nicht im echten HA geprüft.
-
-### 2026-12-07 – 2.48.3: Zweite Schließstufe nach Neustart
-
-Dieselbe Lücke wie 2.48.2, jetzt gemeinsam gelöst: `position_store.EveningMemory` (laden, Vorabend
-verwerfen, `covers()`, `remember()`), je Modul ein eigener Schlüssel (`EVENING_KINDS`: `advent`
-wie in 2.48.2, `close2`). `advent.py` und `close_stage2.py` holen nur Einträge von heute Abend
-nach `covers_driven_down` zurück. In `close_stage2._ready()` setzt eine Handfahrt jetzt `done`
-und steht vor den Auslösern (vorher nur „False“ bis zum nächsten Neustart). **Verifiziert:**
-`TestRestart` in `tests/test_close_stage2.py` (5, zwei rot vor der Korrektur), 7 Gegenproben rot
-(überlebt nur das Entfernen einer Logzeile). Nicht im echten HA geprüft.
 
 ## graphify
 

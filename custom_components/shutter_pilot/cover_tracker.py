@@ -210,7 +210,9 @@ async def setup_cover_position_tracker(hass: HomeAssistant, entry: ConfigEntry) 
             # came.
             shutter = shutter_by_cover.get(entity_id)
             if shutter is not None:
-                note_manual_position(data, shutter, position)
+                note_manual_position(
+                    data, shutter, position, _reported_tilt(new_state)
+                )
                 if first_seen and hand_before is None:
                     data.get("_hand_moved_at", {}).pop(entity_id, None)
             # A drive that was only waiting for the window to close is a
@@ -243,6 +245,16 @@ async def setup_cover_position_tracker(hass: HomeAssistant, entry: ConfigEntry) 
             data["_cover_tracker_unsubs"].append(unsub)
 
     _LOGGER.debug("Cover position tracker: %d entities", len(cover_ids))
+
+
+def _current_tilt(hass: HomeAssistant, cover_id: str) -> float | None:
+    state = hass.states.get(cover_id)
+    if state is None:
+        return None
+    try:
+        return float((state.attributes or {}).get("current_tilt_position"))
+    except (TypeError, ValueError):
+        return None
 
 
 async def async_restore_positions_on_startup(
@@ -282,10 +294,15 @@ async def async_restore_positions_on_startup(
         if cid:
             shutter_by_cover[cid] = shutter
 
+    # Jeder Rollladen bekommt hoechstens einen Befehl. Die Wiederholungen sind
+    # fuer die, die beim Start noch nicht erreichbar waren - ein Aktor, der
+    # erst nach dem Fahren meldet, sah sonst in jeder Runde noch "falsch" aus
+    # und bekam denselben Befehl vier Mal (Claus, simon42 #309).
+    done: set[str] = set()
     for attempt in range(STARTUP_RESTORE_MAX_RETRIES + 1):
         restored_any = False
         for cover_id, record in covers.items():
-            if cover_id not in shutter_by_cover:
+            if cover_id not in shutter_by_cover or cover_id in done:
                 continue
             try:
                 stored_pos = float(record.get("position", 0))
@@ -301,6 +318,7 @@ async def async_restore_positions_on_startup(
             if current is None:
                 continue
 
+            done.add(cover_id)
             if not positions_differ_significantly(
                 current, stored_pos, POSITION_TOLERANCE_PCT
             ):
@@ -314,22 +332,31 @@ async def async_restore_positions_on_startup(
                 stored_pos,
                 source,
             )
-            await set_cover_position(
+            if not await set_cover_position(
                 hass,
                 entry,
                 cover_id,
                 stored_pos,
                 "Startup restore",
                 source=SOURCE_AUTOMATION,
-            )
+            ):
+                # Nicht angekommen (Riegel, Fehler): die naechste Runde versucht
+                # es noch einmal, wie vorher.
+                done.discard(cover_id)
+                restored_any = True
+                continue
             # Die falsche Startmeldung wurde vom Tracker als Handfahrt
             # verbucht (100 % = "oben"). Ohne diese Korrektur gilt der
             # Rollladen danach als hochgefahren, und der naechste Morgen
             # ueberspringt ihn.
-            note_manual_position(data, shutter_by_cover[cover_id], stored_pos)
+            note_manual_position(
+                data,
+                shutter_by_cover[cover_id],
+                stored_pos,
+                _current_tilt(hass, cover_id),
+            )
             # Gebucht wird nur die Stellung; von Hand war daran nichts.
             data.get("_hand_moved_at", {}).pop(cover_id, None)
-            restored_any = True
 
         if not restored_any:
             break

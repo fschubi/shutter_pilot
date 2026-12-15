@@ -2626,8 +2626,29 @@ def should_skip_automated_up(
     return True
 
 
+def _same_height_side(
+    shutter: dict[str, Any], tilt: float | None
+) -> str | None:
+    """Up or down for a blind whose open and closed height coincide.
+
+    Only the slats tell them apart then. Without a readable angle, or with the
+    same angle on both sides, there is no answer, and guessing "up" is what
+    made a closed blind count as opened after a restart (Claus, simon42 #309).
+    """
+    open_tilt = get_tilt_for_role(shutter, ROLE_OPEN)
+    closed_tilt = get_tilt_for_role(shutter, ROLE_CLOSED)
+    if tilt is None or open_tilt is None or closed_tilt is None:
+        return None
+    if abs(open_tilt - closed_tilt) <= POSITION_TOLERANCE_PCT:
+        return None
+    return "up" if abs(tilt - open_tilt) < abs(tilt - closed_tilt) else "down"
+
+
 def note_manual_position(
-    data: dict[str, Any], shutter: dict[str, Any], position: float
+    data: dict[str, Any],
+    shutter: dict[str, Any],
+    position: float,
+    tilt: float | None = None,
 ) -> None:
     """Book a hand-driven end position into the up/down bookkeeping.
 
@@ -2655,7 +2676,19 @@ def note_manual_position(
     # nach dem Beginn der laufenden Dunkel-Episode von Hand gefahren wurde.
     data.setdefault("_hand_moved_at", {})[cover] = time.monotonic()
 
-    if abs(position - open_pos) <= POSITION_TOLERANCE_PCT:
+    at_open = abs(position - open_pos) <= POSITION_TOLERANCE_PCT
+    if at_open and manual_position_is_a_close(shutter, position):
+        # Offen und zu auf derselben Hoehe: die Lamellen entscheiden, sonst
+        # bleibt der Merker, wie er war.
+        side = _same_height_side(shutter, tilt)
+        if side == "up":
+            up.add(cover)
+            down.discard(cover)
+        elif side == "down":
+            down.add(cover)
+            up.discard(cover)
+        return
+    if at_open:
         up.add(cover)
         down.discard(cover)
         return
