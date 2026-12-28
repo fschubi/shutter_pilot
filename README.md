@@ -122,6 +122,8 @@ The dashboard (the "whole house" block) and the top of the settings carry the sw
 - **Whatever you already use stays visible** – a section or field that differs from its default is shown in the simple view as well (sections are tagged "Expert"). Slats appear on their own when the cover reports them.
 - The end of every form says how many settings are hidden, with a "Show all" button.
 - New installs start in the simple view. An install that already has shutters when it is updated stays in the expert view.
+
+**Help for a setting:** the question mark next to a label opens its explanation right below, a second click closes it. Warnings are always shown.
 - The view applies to the whole install (phone and desktop show the same) and is named in the export.
 
 The remaining chapters of this guide describe the expert view.

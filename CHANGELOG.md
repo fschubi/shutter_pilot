@@ -4,6 +4,28 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.53.0]
+
+### Neu
+- **Hilfe hinter einem Fragezeichen** (Tristan, smarthome #206). In den Formularen stehen die
+  Erklärungen nicht mehr dauerhaft unter den Feldern, sondern hinter einem Fragezeichen direkt an
+  der Beschriftung. Ein Klick klappt den Text genau unter dieser Einstellung auf, ein zweiter wieder
+  zu. Warnungen, gemeldete Sensorwerte und die Einleitung eines Abschnitts bleiben sichtbar, die
+  Assistenten erklären weiterhin ohne Klick.
+
+### Geändert
+- **Kein Offset-Hinweis, wenn eine Zeitgrenze die Fahrt bestimmt** (Tristan, smarthome #206). Bei
+  Sonnenaufgang 08:23 und „spätestens 08:00“ stand „Offset: +15 min → Hoch-Fahrt um 08:00“. Jetzt
+  steht dort nur noch die Fahrzeit und die Grenze, die gilt.
+
+### Behoben
+- **Fenster-Hilfetexte passen zum eingerichteten Kontakt** (Tristan, smarthome #206). Der Text zu
+  *Nachholen* verwies auf einen „nächsten Haken“, den es erst nach dem Setzen gibt. Die beiden
+  Verzögerungen sprachen vom Drehen des Griffs von „gekippt“ auf „offen“, auch wenn der Kontakt gar
+  kein „gekippt“ kennt; dort steht jetzt, was sie an einem solchen Kontakt bewirken.
+- **Verzögerung beim Schließen** zeigte 0 s, wenn nichts gespeichert war. Gefahren wurde mit der
+  Vorgabe 5 s, und die steht jetzt auch da.
+
 ## [2.52.1]
 
 ### Behoben

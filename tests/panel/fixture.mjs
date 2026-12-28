@@ -28,6 +28,9 @@ export function makePanel() {
   p.t = k => k;
   p.requestUpdate = () => {};
   p._secIsOpen = () => true;
+  /* Hilfetexte aufgeklappt, damit ein Fehler darin auffaellt. Das Klappen
+     selbst prueft help_buttons.mjs an der echten Methode. */
+  p._helpIsOpen = () => true;
   p._isAdmin = () => true;
   p._isMobile = false;
 

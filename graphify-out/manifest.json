@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/frontend/shutter-pilot-panel.js": {
-    "mtime": 1796933188.012624,
-    "seen": 1796933297.146425,
-    "ast_hash": "c645f9d12cfe973c7c91cb8db1a2a490",
+    "mtime": 1798456027.5270545,
+    "seen": 1798456062.7087739,
+    "ast_hash": "110f8aa80303093a2ad8190665243dee",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/group_actions.py": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/manifest.json": {
-    "mtime": 1797359310.615412,
-    "seen": 1797359318.5088892,
-    "ast_hash": "d1cc94bd730aaab0aa53cfa233af456e",
+    "mtime": 1798456057.1653328,
+    "seen": 1798456062.708779,
+    "ast_hash": "c2399827325461b3ad9ee25dede46bfe",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/position_store.py": {
@@ -402,9 +402,9 @@
     "semantic_hash": "c17cbc50d406171f3add2e4c5778be36"
   },
   "tests/test_panel.py": {
-    "mtime": 1796715326.561795,
-    "seen": 1796724741.846516,
-    "ast_hash": "900fac1d36f8f004e0e4475753eed8f9",
+    "mtime": 1798455825.8346632,
+    "seen": 1798456062.708862,
+    "ast_hash": "bc4da052de0ddf4d9147a417ab3192e3",
     "semantic_hash": ""
   },
   "tests/test_pending_persist.py": {
@@ -564,15 +564,15 @@
     "semantic_hash": "b16cc81da386a69584857cc5676819f3"
   },
   "CHANGELOG.md": {
-    "mtime": 1797359176.5087013,
-    "seen": 1797359318.509005,
-    "ast_hash": "b0b8ffd2dc8eeaa99d49781ed369f1e7",
+    "mtime": 1798456057.1646917,
+    "seen": 1798456062.708899,
+    "ast_hash": "f66e7270950c9b993afcca1def5e6c55",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797359310.618557,
-    "seen": 1797359318.509005,
-    "ast_hash": "45124d7b722e9d45f36b15e39fa7c7bb",
+    "mtime": 1798456057.168249,
+    "seen": 1798456062.7089002,
+    "ast_hash": "bc2bb8221a1f426ec6b23d742f23b5ba",
     "semantic_hash": ""
   },
   "FORUM_POST.md": {
@@ -582,15 +582,15 @@
     "semantic_hash": ""
   },
   "README.de.md": {
-    "mtime": 1796933068.2344959,
-    "seen": 1796933297.146543,
-    "ast_hash": "d2971b4be4c5c90d32a5da875c762842",
+    "mtime": 1798456057.1660337,
+    "seen": 1798456062.708906,
+    "ast_hash": "1d066bcbf4cb5893c315a8ef3c80be57",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796933068.2359295,
-    "seen": 1796933297.146543,
-    "ast_hash": "fca53c6e33890c628fc687cdf31dfbe4",
+    "mtime": 1798456057.1671968,
+    "seen": 1798456062.708906,
+    "ast_hash": "43cdc86a7771f7d281de43d42fece08a",
     "semantic_hash": ""
   },
   "RELEASE.md": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "docs/CHANGELOG_DEV.md": {
-    "mtime": 1797359185.3168066,
-    "seen": 1797359318.509011,
-    "ast_hash": "973e2c2dabcda2a76471a5a5ba1a0a71",
+    "mtime": 1798456057.169739,
+    "seen": 1798456062.70891,
+    "ast_hash": "f1bc8c686fd802ae1d6c9a95ca163852",
     "semantic_hash": ""
   },
   "tests/test_manual_move_clears_pending_drive.py": {
@@ -924,9 +924,9 @@
     "semantic_hash": ""
   },
   "tests/panel/fixture.mjs": {
-    "mtime": 1796933184.9723754,
-    "seen": 1796933297.1464489,
-    "ast_hash": "bc0abdc8bbcc0ab9347bf14492116106",
+    "mtime": 1798455794.075463,
+    "seen": 1798456062.7088041,
+    "ast_hash": "7823e868992cd24eccdd91beeab427bf",
     "semantic_hash": ""
   },
   "tests/panel/ui_mode.mjs": {
@@ -978,9 +978,9 @@
     "semantic_hash": ""
   },
   "tests/panel/insect_frost.mjs": {
-    "mtime": 1795967990.531869,
-    "seen": 1795968124.2264802,
-    "ast_hash": "fd7526df9100cb176277f584e3e1e00b",
+    "mtime": 1798455825.8229973,
+    "seen": 1798456062.708809,
+    "ast_hash": "c23c82c9a86f5f020c6478c0c5805e33",
     "semantic_hash": ""
   },
   "tests/test_frost_open.py": {
@@ -1185,6 +1185,12 @@
     "mtime": 1797359043.0266905,
     "seen": 1797359318.508977,
     "ast_hash": "5dd480528d3f4a974fb4ba8ba9764266",
+    "semantic_hash": ""
+  },
+  "tests/panel/help_buttons.mjs": {
+    "mtime": 1798456027.529714,
+    "seen": 1798456062.708807,
+    "ast_hash": "3ae500d3f6210f34f8d7b20418042606",
     "semantic_hash": ""
   }
 }

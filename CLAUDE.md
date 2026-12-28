@@ -59,7 +59,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~8000 Z., ein File)
-tests/               pytest-Suite (1451 Tests)
+tests/               pytest-Suite (1452 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -294,6 +294,9 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
   `BASIC_SECS`, `EXPERT_SECS` oder `UNFILTERED_SECS`; Experten-Abschnitte über `_xsec(used,…)`,
   Experten-Felder über `_adv(used, tpl)`. `used` hält sichtbar, was vom Standard abweicht.
   Ein neues Feld ohne Einstufung steht in beiden Ansichten.
+- **Hilfetexte** (2.53.0): Erklärung zu einem Feld immer als Paar `_hl(T("f_x"),"f_x_hint")` an der
+  Beschriftung und `_ht("f_x_hint")` darunter, nie als nacktes `.hint`. Nur Warnungen, gemeldete Werte
+  und Abschnitts-Einleitungen stehen offen.
 - **Assistenten** (2.51.0): Bereich, Rollladen/Markise/Dachfenster, Einstellungen; Kapitel in
   `_gChapters()`, lesen/schreiben dieselben Schlüssel wie die Formulare. Ein neues Formularfeld mit
   Bedeutung braucht ein Kapitel (oder `keys` eines vorhandenen) und, wenn es eine Frage beantwortet,
@@ -301,7 +304,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.52.0: je 967 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.53.0: je 970 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -334,7 +337,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1451 Tests, ~90 s
+.venv/bin/pytest            # 1452 Tests, ~90 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -363,12 +366,24 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.52.1**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.53.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-28 – 2.53.0: Hilfe hinter dem Fragezeichen (Tristan, smarthome #206)
+
+Panel-only. `_hl(label,id)` hängt das Fragezeichen an die Beschriftung, `_ht(id)` steht, wo der Text
+aufklappt; `id` = Textschlüssel, mehrere mit `+`, `#slot` bei mehrfach verwendeten Bausteinen. Im
+Assistenten (`__gInline`) offen und ohne Knopf. Sichtbar bleiben `.hint.warn`, gemeldete Werte,
+Abschnitts-Einleitungen. `_renderSunInfo`: kein Versatz, wenn `up_bound`/`down_bound` gesetzt ist.
+`knowsTilt()`/`winHelp()`: `…_2state`-Texte ohne Kippzustand – die Verzögerungen selbst bleiben, sie
+wirken auch dort. `pctRange` hat jetzt eine Vorgabe (Entprellung zeigte 0 statt 5 s). i18n: 3 neue
+Schlüssel (je 970). **Verifiziert:** `tests/panel/help_buttons.mjs` (Paarung Knopf/Text je
+Formular), elf Gegenproben je ≥1 rot, Ansicht im Browser mit Lit-Ersatz (390/720 px). Nicht im
+echten HA geprüft.
 
 ### 2026-12-15 – 2.52.1: Gleiche Höhe offen/zu, Stufe 2 nach Neustart (Claus #309)
 
@@ -432,19 +447,6 @@ mehr, wenn `scheduled_role_now(area, area)` schon OPEN sagt, nicht bei Auto aus.
 kein Haken wie `no_up_catch_up`. Panel: Abschnitt `sec_nodown` (Experte), 8 Schlüssel (je 687).
 **Verifiziert:** `tests/test_close_hold.py` (28), `tests/panel/no_down.mjs` (11), zwölf Gegenproben
 je ≥1 rot. Dazu: Assistent erneut startbar (`_wizStart()`, `tests/panel/wizard_again.mjs`, zwei Gegenproben rot).
-Nicht im echten HA geprüft.
-
-### 2026-12-07 – 2.49.0: Usability-Paket (Tristan, Forum #197)
-
-Backend: `_privacy_entity_on()` zählt bei `media_player.*` auch `playing/paused/idle/buffering`
-(nur dort, „idle“ heißt anderswo anderes). `position_kept()` erlaubt „unverändert“ ohne Lamellen
-genau für `ROLE_PRIVACY` mit `privacy_sun` und eigener Sonnenhöhe – Blendschutz ohne Fahrt ohne
-Sonne. Panel: `_entityArea()/_entityName()` (Bereich aus Entität oder Gerät, nicht doppelt),
-`_entityField(…, opts)` mit `exclude`/`onPick`, `_coverField()` + `_coverPicked()`,
-`_notifyPicker()`, Fensterabschnitt hinter dem Kontakt (`f_window_none`), `zeroMarked()` für
-Schieber durch null, `_renderAreaCopyFrom()` (`AREA_COPY_KEEP` ohne `down_light_entity`). i18n:
-6 neue Schlüssel, 3 umformuliert (je 679). **Verifiziert:** `TestMediaPlayer` (11) in
-`tests/test_privacy.py`, `tests/panel/usability_2_49.mjs` (25), zwei Backend-Gegenproben rot.
 Nicht im echten HA geprüft.
 
 ## graphify

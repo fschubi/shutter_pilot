@@ -35,7 +35,7 @@ ok("einfach, gesetzt: bleibt sichtbar", out.includes("f_pos_open_frost_hint"));
 
 console.log("— Insektenschutz —");
 out = form({ ...base });
-ok("Experte: Haken sichtbar", out.includes("> f_insect</label>"));
+ok("Experte: Haken sichtbar", /> f_insect(<button|<\/label>)/.test(out));
 ok("Haken aus: keine Felder", !out.includes("f_insect_from"));
 out = form({ ...base, insect_guard: true, insect_guard_from: "11:00", insect_guard_to: "16:00" });
 ok("Zeitfenster sichtbar", out.includes("f_insect_from") && out.includes("f_insect_to"));

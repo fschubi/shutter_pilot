@@ -4,6 +4,19 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-12-07 – 2.49.0: Usability-Paket (Tristan, Forum #197)
+
+Backend: `_privacy_entity_on()` zählt bei `media_player.*` auch `playing/paused/idle/buffering`
+(nur dort, „idle“ heißt anderswo anderes). `position_kept()` erlaubt „unverändert“ ohne Lamellen
+genau für `ROLE_PRIVACY` mit `privacy_sun` und eigener Sonnenhöhe – Blendschutz ohne Fahrt ohne
+Sonne. Panel: `_entityArea()/_entityName()` (Bereich aus Entität oder Gerät, nicht doppelt),
+`_entityField(…, opts)` mit `exclude`/`onPick`, `_coverField()` + `_coverPicked()`,
+`_notifyPicker()`, Fensterabschnitt hinter dem Kontakt (`f_window_none`), `zeroMarked()` für
+Schieber durch null, `_renderAreaCopyFrom()` (`AREA_COPY_KEEP` ohne `down_light_entity`). i18n:
+6 neue Schlüssel, 3 umformuliert (je 679). **Verifiziert:** `TestMediaPlayer` (11) in
+`tests/test_privacy.py`, `tests/panel/usability_2_49.mjs` (25), zwei Backend-Gegenproben rot.
+Nicht im echten HA geprüft.
+
 ### 2026-12-07 – 2.48.3: Zweite Schließstufe nach Neustart
 
 Dieselbe Lücke wie 2.48.2, jetzt gemeinsam gelöst: `position_store.EveningMemory` (laden, Vorabend

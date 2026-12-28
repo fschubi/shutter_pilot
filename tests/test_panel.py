@@ -449,3 +449,11 @@ def test_guides_panel():
     result = _run("guide.mjs")
     assert result.returncode == 0, result.stdout + result.stderr
     assert "FAIL" not in result.stdout
+
+
+def test_help_buttons_panel():
+    """Hilfe hinter dem Fragezeichen, Versatz-Hinweis, Fenstertexte (Tristan,
+    Forum #206): jedes Fragezeichen hat seinen Text, Warnungen bleiben sichtbar."""
+    result = _run("help_buttons.mjs")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "FAIL" not in result.stdout

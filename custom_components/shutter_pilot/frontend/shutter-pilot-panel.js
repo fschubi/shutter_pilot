@@ -167,6 +167,11 @@ const KIND_WINDOW = "window";
    und Frostschutz haengt. Positiv gefragt, nicht als "kein Rollladen" – ein
    Filter, der die Ausnahme nennt statt der Teilnehmer, nimmt jede kuenftige
    Art stillschweigend mit. */
+/* Kann der Kontakt "gekippt" ueberhaupt melden? Ohne Kippzustand reden manche
+   Hilfetexte von Zustaenden, die es an diesem Fenster nicht gibt (Tristan,
+   Forum #206). Die Felder selbst wirken auch dort, nur aus anderem Grund. */
+const knowsTilt = s => !!((s.window_tilted_state&&s.window_tilted_state!=="none")||s.window_tilted_entity_id);
+const winHelp = (s,key) => knowsTilt(s)?key:key+"_2state";
 const kindOf = s => String(s?.device_kind||KIND_SHUTTER);
 const isAwning = s => kindOf(s) === KIND_AWNING;
 const isWindow = s => kindOf(s) === KIND_WINDOW;
@@ -496,7 +501,9 @@ de:{
   f_lock_replay:"Rückfahrt nach der Sperre nachholen",f_lock_replay_hint:"Hält die Sperr-Entität die Rückfahrt nach dem Schließen des Fensters zurück (etwa ein Aktor, der sich bei offener Tür selbst sperrt), fährt der Rollladen auf die gemerkte Höhe zurück, sobald die Sperre endet und das Fenster zu ist. Aus: Er bleibt stehen.",
   f_window_react:"Beim Öffnen des Fensters auf die Lüftungsposition fahren",f_window_react_hint:"An: Wird das Fenster geöffnet oder gekippt, fährt der Rollladen auf die Position oben und nach dem Schließen zurück. Aus: Der Kontakt bewegt nichts, er hält nur automatische Fahrten zurück, solange das Fenster offen ist (mit Nachholen). Sinnvoll für Türen und Raffstores.",f_drive_after_up:"Auch das Hochfahren nachholen",f_drive_after_up_hint:"Ist die Hochfahrt (Zeit oder Helligkeit) fällig, das Fenster aber offen oder gekippt, wird sie nach dem Schließen ausgeführt, samt Lamellenwinkel. Sinnvoll, wenn auf und zu dieselbe Position haben (Raffstore). Unabhängig vom Haken Nachholen.",
   f_drive_after:"Nachholen wenn Fenster offen oder gekippt",
-  f_drive_after_hint:"Ist das Fenster offen oder gekippt, wenn der Rollladen schließen soll, wartet die Fahrt und läuft, sobald das Fenster zu ist. Bis dahin bleibt der Rollladen stehen – außer der nächste Haken („schon auf die Lüftungsposition fahren“) ist gesetzt.",
+  f_drive_after_hint:"Ist das Fenster offen oder gekippt, wenn der Rollladen schließen soll, wartet die Fahrt und läuft, sobald das Fenster zu ist. Bis dahin bleibt der Rollladen stehen. Ist dieser Haken gesetzt, erscheint weiter unten ein zweiter, mit dem er in der Zwischenzeit schon auf die Lüftungsposition fährt.",
+  f_win_debounce_hint_2state:"So lange muss „geschlossen“ anhalten, bevor der Rollladen zurückfährt. Fängt kurzes Prellen des Kontakts ab. 0 = sofort reagieren.",f_win_open_delay_hint_2state:"So lange muss das Fenster offen sein, bevor der Rollladen fährt. Kurzes Öffnen bewegt dann nichts. 0 = sofort reagieren.",
+  help_show:"Erklärung anzeigen",
   f_win_debounce:"Verzögerung beim Schließen (Sek.)",f_win_debounce_hint:"Beim Drehen des Griffs von „gekippt“ auf „offen“ meldet der Kontakt kurz „geschlossen“. So lange muss „geschlossen“ anhalten, bevor der Rollladen zurückfährt. 0 = sofort reagieren.",
   f_win_open_delay:"Verzögerung beim Öffnen (Sek.)",f_win_open_delay_hint:"Manche Sensoren melden „gekippt“ und „offen“ nacheinander. So lange muss der Zustand anhalten, bevor der Rollladen fährt – danach wird der Kontakt erneut gelesen und der Rollladen fährt einmal an die richtige Position. 0 = sofort reagieren.",
   f_win_keep_open:"Offen lassen vor der Hochfahrt (Min.)",f_win_keep_open_hint:"Kommt die planmäßige Hochfahrt innerhalb dieser Zeit, fährt der Rollladen beim Schließen des Fensters nicht zurück, sondern bleibt oben. Gilt nicht im Helligkeitsmodus und nicht, wenn die Hochfahrt gesperrt ist. 0 = aus.",
@@ -886,7 +893,9 @@ en:{
   f_lock_replay:"Catch up the restore after the lock",f_lock_replay_hint:"If the lock entity holds back the restore when the window closes (for example an actuator that locks itself while the door is open), the shutter returns to the saved height as soon as the lock ends and the window is closed. Off: it stays where it is.",
   f_window_react:"Move to the ventilation position when the window opens",f_window_react_hint:"On: when the window is opened or tilted, the shutter drives to the position above and back after closing. Off: the contact moves nothing, it only holds back automatic drives while the window is open (with catch-up). Useful for doors and venetian blinds.",f_drive_after_up:"Catch up opening too",f_drive_after_up_hint:"When an opening drive (time or brightness) is due but the window is open or tilted, it runs after the window closes, slat angle included. Useful when open and closed share the same position (venetian blind). Independent of the catch-up option above.",
   f_drive_after:"Catch up when window open or tilted",
-  f_drive_after_hint:"If the window is open or tilted when the shutter should close, the drive waits and runs as soon as the window is shut. Until then the shutter stays where it is – unless the next checkbox (“already move to the ventilation position”) is set.",
+  f_drive_after_hint:"If the window is open or tilted when the shutter should close, the drive waits and runs as soon as the window is shut. Until then the shutter stays where it is. With this box ticked, a second one appears further down that already moves it to the ventilation position in the meantime.",
+  f_win_debounce_hint_2state:"How long closed has to hold before the shutter returns. Absorbs brief contact bounce. 0 = react immediately.",f_win_open_delay_hint_2state:"How long the window has to be open before the shutter moves. Opening it briefly then moves nothing. 0 = react immediately.",
+  help_show:"Show explanation",
   f_win_debounce:"Close delay (sec.)",f_win_debounce_hint:"Turning the handle from tilted to open makes the contact report \"closed\" for a moment. This is how long \"closed\" has to hold before the shutter drives back. 0 = react immediately.",
   f_win_open_delay:"Open delay (sec.)",f_win_open_delay_hint:"Some sensors report \"tilted\" and \"open\" one after the other. This is how long the state has to hold before the shutter drives – the contact is then read again and the shutter drives once, to the right position. 0 = react immediately.",
   f_win_keep_open:"Keep open before opening (min.)",f_win_keep_open_hint:"If the scheduled opening is due within this time, the shutter stays up when the window closes instead of driving back down. Not used in brightness mode or when the opening is blocked. 0 = off.",
@@ -1219,7 +1228,9 @@ fr:{
   f_tilt_hand:"Détecter le réglage manuel des lamelles",f_tilt_hand_hint:"Si seul l'angle des lamelles est modifié à la main (hauteur inchangée), cela compte comme un mouvement manuel : les rattrapages en attente et le cycle de fenêtre sont abandonnés, et le réglage de priorité manuelle de la zone s'applique. Pendant 15 s après tout déplacement en hauteur rien n'est détecté, certains actionneurs signalant brièvement de faux angles. Désactivé : ignoré comme avant.",
   f_lock_replay:"Rattraper le retour après le verrou",f_lock_replay_hint:"Si l'entité de verrouillage retient le retour à la fermeture de la fenêtre (par exemple un actionneur qui se verrouille lui-même porte ouverte), le volet revient à la hauteur mémorisée dès que le verrou cesse et que la fenêtre est fermée. Désactivé : il reste en place.",
   f_window_react:"Aller en position d'aération à l'ouverture de la fenêtre",f_window_react_hint:"Activé : quand la fenêtre est ouverte ou basculée, le volet va à la position ci-dessus et revient après la fermeture. Désactivé : le contact ne bouge rien, il retient seulement les mouvements automatiques tant que la fenêtre est ouverte (avec rattrapage). Utile pour les portes et les stores à lamelles.",f_drive_after_up:"Rattraper aussi l'ouverture",f_drive_after_up_hint:"Si l'ouverture (heure ou luminosité) est due alors que la fenêtre est ouverte ou entrebâillée, elle est exécutée à la fermeture, angle des lamelles compris. Utile quand ouvert et fermé ont la même position (store à lamelles). Indépendant de l'option de rattrapage ci-dessus.",
-  f_drive_after:"Rattraper si fenêtre ouverte ou entrebâillée",f_drive_after_hint:"Si la fenêtre est ouverte ou basculée au moment de fermer, le mouvement attend et s'exécute dès que la fenêtre est fermée. Jusque-là le volet reste en place – sauf si la case suivante (« aller déjà en position d'aération ») est cochée.",
+  f_drive_after:"Rattraper si fenêtre ouverte ou entrebâillée",f_drive_after_hint:"Si la fenêtre est ouverte ou basculée au moment de fermer, le mouvement attend et s'exécute dès que la fenêtre est fermée. Jusque-là le volet reste en place. Une fois cette case cochée, une seconde apparaît plus bas pour l'amener entre-temps en position d'aération.",
+  f_win_debounce_hint_2state:"Durée pendant laquelle « fermé » doit se maintenir avant le retour du volet. Absorbe les rebonds du contact. 0 = immédiat.",f_win_open_delay_hint_2state:"Durée pendant laquelle la fenêtre doit rester ouverte avant que le volet ne bouge. Une ouverture brève ne déclenche alors rien. 0 = immédiat.",
+  help_show:"Afficher l'explication",
   f_win_debounce:"Délai à la fermeture (sec.)",f_win_debounce_hint:"Durée pendant laquelle « fermé » doit se maintenir avant le retour du volet. 0 = immédiat.",
   f_win_open_delay:"Délai à l'ouverture (sec.)",f_win_open_delay_hint:"Certains capteurs signalent « oscillo-battant » et « ouvert » l'un après l'autre. Durée pendant laquelle l'état doit se maintenir avant que le volet ne bouge ; le contact est ensuite relu et le volet se déplace une seule fois. 0 = immédiat.",
   f_win_keep_open:"Laisser ouvert avant l'ouverture (min)",f_win_keep_open_hint:"Si l'ouverture programmée est due dans ce délai, le volet reste ouvert à la fermeture de la fenêtre. Sans effet en mode luminosité ou si l'ouverture est bloquée. 0 = désactivé.",
@@ -1551,7 +1562,9 @@ es:{
   f_tilt_hand:"Detectar el ajuste manual de las lamas",f_tilt_hand_hint:"Si solo se cambia a mano el ángulo de las lamas (altura sin cambios), cuenta como un movimiento manual: se descartan las recuperaciones pendientes y el ciclo de ventana, y se aplica el ajuste de anulación del área. Durante 15 s tras cualquier movimiento de altura no se detecta nada, porque algunos actuadores informan brevemente de ángulos erróneos. Desactivado: se ignora como antes.",
   f_lock_replay:"Recuperar la vuelta tras el bloqueo",f_lock_replay_hint:"Si la entidad de bloqueo retiene la vuelta al cerrar la ventana (por ejemplo un actuador que se bloquea solo con la puerta abierta), la persiana vuelve a la altura guardada en cuanto termina el bloqueo y la ventana está cerrada. Desactivado: se queda donde está.",
   f_window_react:"Ir a la posición de ventilación al abrir la ventana",f_window_react_hint:"Activado: al abrir o inclinar la ventana, la persiana va a la posición de arriba y vuelve tras cerrarla. Desactivado: el contacto no mueve nada, solo retiene los movimientos automáticos mientras la ventana está abierta (con recuperación). Útil para puertas y persianas venecianas.",f_drive_after_up:"Recuperar también la subida",f_drive_after_up_hint:"Si toca subir (hora o luminosidad) y la ventana está abierta o basculante, se ejecuta al cerrarla, con el ángulo de las lamas. Útil cuando abierto y cerrado tienen la misma posición (persiana veneciana). Independiente de la opción de recuperación anterior.",
-  f_drive_after:"Recuperar si ventana abierta o basculante",f_drive_after_hint:"Si la ventana está abierta o inclinada cuando la persiana debe cerrarse, el movimiento espera y se ejecuta en cuanto se cierra la ventana. Hasta entonces la persiana no se mueve, salvo que esté marcada la siguiente casilla («ir ya a la posición de ventilación»).",
+  f_drive_after:"Recuperar si ventana abierta o basculante",f_drive_after_hint:"Si la ventana está abierta o inclinada cuando la persiana debe cerrarse, el movimiento espera y se ejecuta en cuanto se cierra la ventana. Hasta entonces la persiana no se mueve. Con esta casilla marcada aparece más abajo una segunda que la lleva mientras tanto a la posición de ventilación.",
+  f_win_debounce_hint_2state:"Tiempo que debe mantenerse «cerrado» antes de que la persiana vuelva. Absorbe los rebotes breves del contacto. 0 = inmediato.",f_win_open_delay_hint_2state:"Tiempo que la ventana debe estar abierta antes de que la persiana se mueva. Abrirla un momento no mueve nada. 0 = inmediato.",
+  help_show:"Mostrar explicación",
   f_win_debounce:"Retardo al cerrar (seg.)",f_win_debounce_hint:"Tiempo que debe mantenerse «cerrado» antes de que la persiana vuelva. 0 = inmediato.",
   f_win_open_delay:"Retardo al abrir (seg.)",f_win_open_delay_hint:"Algunos sensores informan «inclinada» y «abierta» uno tras otro. Tiempo que debe mantenerse el estado antes de que la persiana se mueva; después se vuelve a leer el contacto y la persiana se mueve una sola vez. 0 = inmediato.",
   f_win_keep_open:"Dejar abierta antes de la apertura (min)",f_win_keep_open_hint:"Si la apertura programada llega dentro de este tiempo, la persiana se queda arriba al cerrar la ventana. No vale en modo brillo ni si la apertura está bloqueada. 0 = desactivado.",
@@ -1883,7 +1896,9 @@ it:{
   f_tilt_hand:"Rileva la regolazione manuale delle lamelle",f_tilt_hand_hint:"Se si modifica a mano solo l'angolo delle lamelle (altezza invariata), conta come movimento manuale: i recuperi in sospeso e il ciclo finestra vengono scartati e vale l'impostazione di priorità manuale dell'area. Per 15 s dopo ogni movimento in altezza non viene rilevato nulla, perché alcuni attuatori segnalano brevemente angoli errati. Disattivato: ignorato come prima.",
   f_lock_replay:"Recupera il ritorno dopo il blocco",f_lock_replay_hint:"Se l'entità di blocco trattiene il ritorno alla chiusura della finestra (ad esempio un attuatore che si blocca da solo a porta aperta), la tapparella torna all'altezza salvata appena il blocco termina e la finestra è chiusa. Disattivato: resta dov'è.",
   f_window_react:"All'apertura della finestra andare in posizione di aerazione",f_window_react_hint:"Attivo: quando la finestra viene aperta o ribaltata, la tapparella va alla posizione sopra e torna dopo la chiusura. Disattivo: il contatto non muove nulla, trattiene solo i movimenti automatici finché la finestra è aperta (con recupero). Utile per porte e frangisole.",f_drive_after_up:"Recupera anche l'apertura",f_drive_after_up_hint:"Se l'apertura (orario o luminosità) è dovuta ma la finestra è aperta o a vasistas, viene eseguita alla chiusura, con l'angolo delle lamelle. Utile quando aperto e chiuso hanno la stessa posizione (frangisole). Indipendente dall'opzione di recupero sopra.",
-  f_drive_after:"Recupera se finestra aperta o a vasistas",f_drive_after_hint:"Se la finestra è aperta o ribaltata quando la tapparella dovrebbe chiudersi, il movimento attende e parte appena la finestra è chiusa. Fino ad allora la tapparella resta ferma – a meno che non sia spuntata la casella successiva («andare già in posizione di aerazione»).",
+  f_drive_after:"Recupera se finestra aperta o a vasistas",f_drive_after_hint:"Se la finestra è aperta o ribaltata quando la tapparella dovrebbe chiudersi, il movimento attende e parte appena la finestra è chiusa. Fino ad allora la tapparella resta ferma. Con questa casella spuntata ne compare più in basso una seconda che nel frattempo la porta già in posizione di aerazione.",
+  f_win_debounce_hint_2state:"Per quanto tempo deve permanere «chiuso» prima che la tapparella torni indietro. Assorbe i brevi rimbalzi del contatto. 0 = subito.",f_win_open_delay_hint_2state:"Per quanto tempo la finestra deve restare aperta prima che la tapparella si muova. Un'apertura breve non muove nulla. 0 = subito.",
+  help_show:"Mostra spiegazione",
   f_win_debounce:"Ritardo alla chiusura (sec.)",f_win_debounce_hint:"Per quanto tempo deve permanere «chiuso» prima che la tapparella torni indietro. 0 = subito.",
   f_win_open_delay:"Ritardo all'apertura (sec.)",f_win_open_delay_hint:"Alcuni sensori segnalano «ribaltata» e «aperta» uno dopo l'altro. Per quanto tempo lo stato deve permanere prima che la tapparella si muova; poi il contatto viene riletto e la tapparella si muove una sola volta. 0 = subito.",
   f_win_keep_open:"Lascia aperta prima dell'apertura (min)",f_win_keep_open_hint:"Se l'apertura programmata è prevista entro questo tempo, la tapparella resta alzata alla chiusura della finestra. Non vale in modalità luminosità o se l'apertura è bloccata. 0 = spento.",
@@ -2216,7 +2231,9 @@ nl:{
   f_tilt_hand:"Handmatige lamelverstelling herkennen",f_tilt_hand_hint:"Wordt alleen de lamelhoek met de hand versteld (hoogte ongewijzigd), dan telt dat als een handmatige rit: wachtende inhaalritten en de raamcyclus vervallen en de overschrijfinstelling van het gebied geldt. 15 s na elke hoogterit wordt niets herkend, omdat sommige actoren dan kort verkeerde hoeken melden. Uit: hoekwijzigingen worden genegeerd zoals voorheen.",
   f_lock_replay:"Terugkeer na de vergrendeling inhalen",f_lock_replay_hint:"Houdt de vergrendelingsentiteit de terugkeer bij het sluiten van het raam tegen (bijvoorbeeld een actor die zichzelf vergrendelt bij open deur), dan gaat het rolluik terug naar de opgeslagen hoogte zodra de vergrendeling eindigt en het raam dicht is. Uit: het blijft staan.",
   f_window_react:"Bij openen van het raam naar de ventilatiestand",f_window_react_hint:"Aan: wordt het raam geopend of gekanteld, dan gaat het rolluik naar de stand hierboven en na het sluiten terug. Uit: het contact beweegt niets, het houdt alleen automatische ritten tegen zolang het raam open is (met inhalen). Handig voor deuren en lamellen.",f_drive_after_up:"Ook openen inhalen",f_drive_after_up_hint:"Is een open-rit (tijd of helderheid) aan de beurt terwijl het raam open of gekiept is, dan wordt die na het sluiten uitgevoerd, inclusief lamelhoek. Handig als open en dicht dezelfde positie hebben (lamellenscherm). Los van de inhaaloptie hierboven.",
-  f_drive_after:"Inhalen als raam open of gekiept",f_drive_after_hint:"Staat het raam open of gekanteld wanneer het rolluik moet sluiten, dan wacht de rit en loopt zodra het raam dicht is. Tot dan blijft het rolluik staan – tenzij het volgende vinkje („al naar de ventilatiestand”) aan staat.",
+  f_drive_after:"Inhalen als raam open of gekiept",f_drive_after_hint:"Staat het raam open of gekanteld wanneer het rolluik moet sluiten, dan wacht de rit en loopt zodra het raam dicht is. Tot dan blijft het rolluik staan. Staat dit vinkje aan, dan verschijnt verderop een tweede waarmee het intussen al naar de ventilatiestand gaat.",
+  f_win_debounce_hint_2state:"Hoe lang «gesloten» moet aanhouden voordat het rolluik terugkeert. Vangt kort klapperen van het contact op. 0 = direct.",f_win_open_delay_hint_2state:"Hoe lang het raam open moet zijn voordat het rolluik beweegt. Kort openen beweegt dan niets. 0 = direct.",
+  help_show:"Uitleg tonen",
   f_win_debounce:"Vertraging bij sluiten (sec.)",f_win_debounce_hint:"Hoe lang «gesloten» moet aanhouden voordat het rolluik terugkeert. 0 = direct.",
   f_win_open_delay:"Vertraging bij openen (sec.)",f_win_open_delay_hint:"Sommige sensoren melden «kiep» en «open» na elkaar. Hoe lang de status moet aanhouden voordat het rolluik beweegt; daarna wordt het contact opnieuw gelezen en rijdt het rolluik één keer. 0 = direct.",
   f_win_keep_open:"Open laten vóór het openen (min)",f_win_keep_open_hint:"Als het geplande openen binnen deze tijd valt, blijft het rolluik open wanneer het raam sluit. Geldt niet in helderheidsmodus of bij geblokkeerd openen. 0 = uit.",
@@ -2549,7 +2566,9 @@ da:{
   f_tilt_hand:"Registrer manuel justering af lameller",f_tilt_hand_hint:"Ændres kun lamelvinklen i hånden (højden uændret), tæller det som en manuel kørsel: ventende indhentninger og vinduescyklussen droppes, og områdets tilsidesættelse gælder. I 15 s efter enhver højdekørsel registreres intet, fordi nogle aktuatorer kortvarigt melder forkerte vinkler. Fra: vinkelændringer ignoreres som før.",
   f_lock_replay:"Indhent tilbagekørslen efter låsen",f_lock_replay_hint:"Holder låseentiteten tilbagekørslen tilbage, når vinduet lukkes (fx en aktuator, der låser sig selv ved åben dør), kører rullegardinet tilbage til den gemte højde, så snart låsen slutter, og vinduet er lukket. Fra: det bliver stående.",
   f_window_react:"Kør til udluftningsposition, når vinduet åbnes",f_window_react_hint:"Til: Når vinduet åbnes eller vippes, kører rullegardinet til positionen ovenfor og tilbage efter lukning. Fra: Kontakten flytter intet, den holder kun automatiske kørsler tilbage, mens vinduet er åbent (med indhentning). Nyttigt til døre og persienner.",f_drive_after_up:"Indhent også åbning",f_drive_after_up_hint:"Hvis en åbnekørsel (tid eller lysstyrke) er forfalden, men vinduet er åbent eller på klem, udføres den efter lukning inklusive lamelvinkel. Nyttigt når åben og lukket har samme position (lamelgardin). Uafhængig af indhentningsvalget ovenfor.",
-  f_drive_after:"Indhent hvis vindue åbent eller på klem",f_drive_after_hint:"Er vinduet åbent eller vippet, når rullegardinet skal lukke, venter kørslen og udføres, så snart vinduet er lukket. Indtil da bliver rullegardinet stående – medmindre næste afkrydsning („kør allerede til udluftningsposition“) er sat.",
+  f_drive_after:"Indhent hvis vindue åbent eller på klem",f_drive_after_hint:"Er vinduet åbent eller vippet, når rullegardinet skal lukke, venter kørslen og udføres, så snart vinduet er lukket. Indtil da bliver rullegardinet stående. Når dette felt er sat, vises et andet længere nede, som i mellemtiden allerede kører det til udluftningsposition.",
+  f_win_debounce_hint_2state:"Hvor længe «lukket» skal holde, før rullegardinet kører tilbage. Opfanger kortvarig kontaktprel. 0 = med det samme.",f_win_open_delay_hint_2state:"Hvor længe vinduet skal være åbent, før rullegardinet kører. En kort åbning flytter så intet. 0 = med det samme.",
+  help_show:"Vis forklaring",
   f_win_debounce:"Forsinkelse ved lukning (sek.)",f_win_debounce_hint:"Hvor længe «lukket» skal holde, før rullegardinet kører tilbage. 0 = med det samme.",
   f_win_open_delay:"Forsinkelse ved åbning (sek.)",f_win_open_delay_hint:"Nogle sensorer melder «vippet» og «åben» efter hinanden. Hvor længe tilstanden skal holde, før rullegardinet kører; derefter aflæses kontakten igen, og rullegardinet kører én gang. 0 = med det samme.",
   f_win_keep_open:"Hold åben før åbning (min)",f_win_keep_open_hint:"Hvis den planlagte åbning ligger inden for dette tidsrum, bliver rullegardinet oppe, når vinduet lukkes. Gælder ikke i lysstyrketilstand eller ved spærret åbning. 0 = fra.",
@@ -2882,7 +2901,9 @@ sv:{
   f_tilt_hand:"Känn av manuell justering av lamellerna",f_tilt_hand_hint:"Ändras bara lamellvinkeln för hand (höjden oförändrad) räknas det som en manuell körning: väntande hämtningar och fönstercykeln förkastas och områdets åsidosättning gäller. I 15 s efter varje höjdkörning känns inget av, eftersom vissa ställdon kort rapporterar fel vinkel. Av: vinkeländringar ignoreras som förut.",
   f_lock_replay:"Hämta återkörningen efter spärren",f_lock_replay_hint:"Om spärrentiteten håller tillbaka återkörningen när fönstret stängs (till exempel ett ställdon som spärrar sig självt vid öppen dörr) kör rullgardinen tillbaka till den sparade höjden så snart spärren upphör och fönstret är stängt. Av: den blir stående.",
   f_window_react:"Kör till vädringsläget när fönstret öppnas",f_window_react_hint:"På: När fönstret öppnas eller fälls kör rullgardinen till läget ovan och tillbaka efter stängning. Av: Kontakten flyttar inget, den håller bara tillbaka automatiska körningar medan fönstret är öppet (med efterkörning). Bra för dörrar och persienner.",f_drive_after_up:"Hämta även öppning",f_drive_after_up_hint:"Om en öppningskörning (tid eller ljusstyrka) är aktuell men fönstret är öppet eller på glänt, utförs den efter stängning inklusive lamellvinkel. Bra när öppet och stängt har samma position (persienn). Oberoende av hämtningsvalet ovan.",
-  f_drive_after:"Hämta om fönster öppet eller på glänt",f_drive_after_hint:"Är fönstret öppet eller fällt när rullgardinen ska stänga, väntar körningen och sker så snart fönstret är stängt. Fram till dess står rullgardinen still – om inte nästa kryssruta (”kör redan till vädringsläget”) är ikryssad.",
+  f_drive_after:"Hämta om fönster öppet eller på glänt",f_drive_after_hint:"Är fönstret öppet eller fällt när rullgardinen ska stänga, väntar körningen och sker så snart fönstret är stängt. Fram till dess står rullgardinen still. När den här rutan är ikryssad visas en till längre ned som under tiden redan kör den till vädringsläget.",
+  f_win_debounce_hint_2state:"Hur länge «stängt» måste hålla innan jalusin åker tillbaka. Fångar upp korta kontaktstudsar. 0 = direkt.",f_win_open_delay_hint_2state:"Hur länge fönstret måste vara öppet innan jalusin åker. En kort öppning flyttar då ingenting. 0 = direkt.",
+  help_show:"Visa förklaring",
   f_win_debounce:"Fördröjning vid stängning (sek.)",f_win_debounce_hint:"Hur länge «stängt» måste hålla innan jalusin åker tillbaka. 0 = direkt.",
   f_win_open_delay:"Fördröjning vid öppning (sek.)",f_win_open_delay_hint:"Vissa sensorer rapporterar «tippat» och «öppet» efter varandra. Hur länge tillståndet måste hålla innan jalusin åker; sedan läses kontakten av igen och jalusin åker en gång. 0 = direkt.",
   f_win_keep_open:"Håll öppen före öppning (min)",f_win_keep_open_hint:"Om den schemalagda öppningen infaller inom denna tid stannar jalusin uppe när fönstret stängs. Gäller inte i ljusstyrkeläge eller vid spärrad öppning. 0 = av.",
@@ -3215,7 +3236,9 @@ pl:{
   f_tilt_hand:"Wykrywaj ręczną zmianę lamel",f_tilt_hand_hint:"Jeśli ręcznie zmieniono tylko kąt lamel (wysokość bez zmian), liczy się to jak ręczny przejazd: oczekujące nadrabianie i cykl okna są odrzucane, a obowiązuje ustawienie nadpisania obszaru. Przez 15 s po każdym przejeździe nic nie jest wykrywane, bo niektóre aktory krótko zgłaszają błędne kąty. Wyłączone: zmiany kąta są ignorowane jak dotąd.",
   f_lock_replay:"Nadrabiaj powrót po blokadzie",f_lock_replay_hint:"Jeśli encja blokady wstrzymuje powrót po zamknięciu okna (np. aktor blokujący się sam przy otwartych drzwiach), roleta wraca do zapamiętanej wysokości, gdy tylko blokada ustąpi, a okno jest zamknięte. Wyłączone: zostaje, gdzie jest.",
   f_window_react:"Przy otwarciu okna jechać na pozycję wietrzenia",f_window_react_hint:"Wł.: gdy okno zostanie otwarte lub uchylone, roleta jedzie na pozycję powyżej i wraca po zamknięciu. Wył.: kontaktron niczego nie porusza, tylko wstrzymuje automatyczne ruchy, dopóki okno jest otwarte (z nadrobieniem). Przydatne dla drzwi i żaluzji fasadowych.",f_drive_after_up:"Nadrabiaj także otwieranie",f_drive_after_up_hint:"Jeśli otwarcie (czas lub jasność) jest należne, a okno jest otwarte lub uchylone, zostanie wykonane po zamknięciu, wraz z kątem lamel. Przydatne, gdy otwarte i zamknięte mają tę samą pozycję (żaluzja). Niezależne od opcji nadrabiania powyżej.",
-  f_drive_after:"Nadrobić gdy okno otwarte lub uchylone",f_drive_after_hint:"Jeśli okno jest otwarte lub uchylone, gdy roleta ma się zamknąć, ruch czeka i wykona się, gdy tylko okno zostanie zamknięte. Do tego czasu roleta stoi – chyba że zaznaczono następne pole („od razu jechać na pozycję wietrzenia”).",
+  f_drive_after:"Nadrobić gdy okno otwarte lub uchylone",f_drive_after_hint:"Jeśli okno jest otwarte lub uchylone, gdy roleta ma się zamknąć, ruch czeka i wykona się, gdy tylko okno zostanie zamknięte. Do tego czasu roleta stoi. Po zaznaczeniu tego pola niżej pojawia się drugie, które w międzyczasie ustawia ją już w pozycji wietrzenia.",
+  f_win_debounce_hint_2state:"Jak długo musi utrzymać się stan „zamknięte”, zanim roleta wróci. Tłumi krótkie drgania styku. 0 = natychmiast.",f_win_open_delay_hint_2state:"Jak długo okno musi być otwarte, zanim roleta ruszy. Krótkie otwarcie niczego wtedy nie porusza. 0 = natychmiast.",
+  help_show:"Pokaż wyjaśnienie",
   f_win_debounce:"Opóźnienie przy zamykaniu (sek.)",f_win_debounce_hint:"Jak długo musi utrzymać się stan „zamknięte”, zanim roleta wróci. 0 = natychmiast.",
   f_win_open_delay:"Opóźnienie przy otwieraniu (sek.)",f_win_open_delay_hint:"Niektóre czujniki zgłaszają „uchylone” i „otwarte” jedno po drugim. Jak długo stan musi się utrzymać, zanim roleta ruszy; potem kontaktron jest odczytywany ponownie i roleta jedzie jeden raz. 0 = natychmiast.",
   f_win_keep_open:"Zostaw otwartą przed otwarciem (min)",f_win_keep_open_hint:"Jeśli planowe otwarcie nastąpi w tym czasie, roleta zostaje podniesiona po zamknięciu okna. Nie dotyczy trybu jasności ani zablokowanego otwarcia. 0 = wył.",
@@ -3548,7 +3571,9 @@ pt:{
   f_tilt_hand:"Detetar ajuste manual das lâminas",f_tilt_hand_hint:"Se apenas o ângulo das lâminas for alterado à mão (altura inalterada), conta como um movimento manual: as recuperações pendentes e o ciclo da janela são descartados e aplica-se a definição de substituição da área. Durante 15 s após qualquer movimento de altura nada é detetado, porque alguns atuadores comunicam brevemente ângulos errados. Desligado: ignorado como antes.",
   f_lock_replay:"Recuperar o regresso após o bloqueio",f_lock_replay_hint:"Se a entidade de bloqueio retiver o regresso ao fechar a janela (por exemplo um atuador que se bloqueia sozinho com a porta aberta), o estore volta à altura guardada assim que o bloqueio termina e a janela está fechada. Desligado: fica onde está.",
   f_window_react:"Ao abrir a janela, ir para a posição de ventilação",f_window_react_hint:"Ligado: quando a janela é aberta ou basculada, o estore vai para a posição acima e volta depois de fechar. Desligado: o contacto não move nada, apenas retém movimentos automáticos enquanto a janela está aberta (com recuperação). Útil para portas e estores de lâminas.",f_drive_after_up:"Recuperar também a abertura",f_drive_after_up_hint:"Se uma abertura (hora ou luminosidade) estiver pendente e a janela estiver aberta ou basculante, é executada ao fechar, com o ângulo das lâminas. Útil quando aberto e fechado têm a mesma posição (estore veneziano). Independente da opção de recuperação acima.",
-  f_drive_after:"Recuperar se janela aberta ou basculante",f_drive_after_hint:"Se a janela estiver aberta ou basculada quando o estore deveria fechar, o movimento espera e executa-se assim que a janela fechar. Até lá o estore fica parado – a não ser que a opção seguinte («ir já para a posição de ventilação») esteja marcada.",
+  f_drive_after:"Recuperar se janela aberta ou basculante",f_drive_after_hint:"Se a janela estiver aberta ou basculada quando o estore deveria fechar, o movimento espera e executa-se assim que a janela fechar. Até lá o estore fica parado. Com esta opção marcada, surge mais abaixo uma segunda que entretanto já o leva para a posição de ventilação.",
+  f_win_debounce_hint_2state:"Quanto tempo «fechado» tem de se manter antes de o estore recuar. Absorve ressaltos breves do contacto. 0 = imediato.",f_win_open_delay_hint_2state:"Quanto tempo a janela tem de estar aberta antes de o estore se mover. Uma abertura breve não move nada. 0 = imediato.",
+  help_show:"Mostrar explicação",
   f_win_debounce:"Atraso ao fechar (seg.)",f_win_debounce_hint:"Quanto tempo «fechado» tem de se manter antes de o estore recuar. 0 = imediato.",
   f_win_open_delay:"Atraso ao abrir (seg.)",f_win_open_delay_hint:"Alguns sensores comunicam «basculante» e «aberta» um após o outro. Quanto tempo o estado tem de se manter antes de o estore se mover; depois o contacto é lido de novo e o estore move-se uma só vez. 0 = imediato.",
   f_win_keep_open:"Deixar aberto antes da abertura (min)",f_win_keep_open_hint:"Se a abertura programada ocorrer dentro deste tempo, o estore fica aberto quando a janela fecha. Não vale no modo de luminosidade nem com a abertura bloqueada. 0 = desligado.",
@@ -3881,7 +3906,9 @@ nb:{
   f_tilt_hand:"Registrer manuell justering av lamellene",f_tilt_hand_hint:"Endres bare lamellvinkelen for hånd (høyden uendret), teller det som en manuell kjøring: ventende igjentakinger og vindussyklusen forkastes, og områdets overstyring gjelder. I 15 s etter hver høydekjøring registreres ingenting, fordi noen aktuatorer kort melder feil vinkel. Av: vinkelendringer ignoreres som før.",
   f_lock_replay:"Ta igjen tilbakekjøringen etter sperren",f_lock_replay_hint:"Holder sperreentiteten tilbake tilbakekjøringen når vinduet lukkes (for eksempel en aktuator som sperrer seg selv ved åpen dør), kjører rullegardinen tilbake til den lagrede høyden så snart sperren slutter og vinduet er lukket. Av: den blir stående.",
   f_window_react:"Kjør til luftestilling når vinduet åpnes",f_window_react_hint:"På: Når vinduet åpnes eller vippes, kjører rullegardinen til stillingen over og tilbake etter lukking. Av: Kontakten flytter ingenting, den holder bare automatiske kjøringer tilbake mens vinduet er åpent (med etterkjøring). Nyttig for dører og persienner.",f_drive_after_up:"Ta igjen åpning også",f_drive_after_up_hint:"Hvis en åpnekjøring (tid eller lysstyrke) er forfalt, men vinduet er åpent eller på gløtt, utføres den etter lukking, inkludert lamellvinkel. Nyttig når åpen og lukket har samme posisjon (lamellgardin). Uavhengig av valget om igjentaking ovenfor.",
-  f_drive_after:"Ta igjen hvis vindu åpent eller på gløtt",f_drive_after_hint:"Er vinduet åpent eller vippet når rullegardinen skal lukke, venter kjøringen og utføres så snart vinduet er lukket. Til da blir rullegardinen stående – med mindre neste avkrysning («kjør allerede til luftestilling») er satt.",
+  f_drive_after:"Ta igjen hvis vindu åpent eller på gløtt",f_drive_after_hint:"Er vinduet åpent eller vippet når rullegardinen skal lukke, venter kjøringen og utføres så snart vinduet er lukket. Til da blir rullegardinen stående. Når denne er krysset av, vises en til lenger ned som i mellomtiden allerede kjører den til luftestillingen.",
+  f_win_debounce_hint_2state:"Hvor lenge «lukket» må holde før rullegardinen kjører tilbake. Fanger opp kortvarig kontaktprell. 0 = umiddelbart.",f_win_open_delay_hint_2state:"Hvor lenge vinduet må være åpent før rullegardinen kjører. En kort åpning flytter da ingenting. 0 = umiddelbart.",
+  help_show:"Vis forklaring",
   f_win_debounce:"Forsinkelse ved lukking (sek.)",f_win_debounce_hint:"Hvor lenge «lukket» må holde før rullegardinen kjører tilbake. 0 = umiddelbart.",
   f_win_open_delay:"Forsinkelse ved åpning (sek.)",f_win_open_delay_hint:"Noen sensorer melder «vippet» og «åpen» etter hverandre. Hvor lenge tilstanden må holde før rullegardinen kjører; deretter leses kontakten av på nytt, og rullegardinen kjører én gang. 0 = umiddelbart.",
   f_win_keep_open:"Hold åpen før åpning (min)",f_win_keep_open_hint:"Hvis den planlagte åpningen kommer innenfor dette tidsrommet, blir rullegardinen oppe når vinduet lukkes. Gjelder ikke i lysstyrkemodus eller ved sperret åpning. 0 = av.",
@@ -4247,7 +4274,22 @@ class ShutterPilotPanel extends PanelBase {
     .field select{appearance:auto}
     .field input:focus,.field select:focus{outline:none;border-color:var(--sp)}
     .field .hint{font-size:11px;color:var(--txt2);margin-top:2px}
-    .hint.warn{color:var(--err,#c62828);font-weight:600}
+    .form .hint{font-size:12px;line-height:1.45;color:var(--txt2)}
+    .form .help-btn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;vertical-align:middle;
+      padding:4px;margin:-4px 0 -4px 4px;border:none;border-radius:50%;background:none;color:var(--txt2);cursor:pointer}
+    .form label:has(input[type=checkbox]) .help-btn{margin-left:-6px}
+    .help-btn ha-icon{--mdc-icon-size:18px;display:flex}
+    .form .help-btn:hover,.form .help-btn.on{color:var(--sp)}
+    .form .help-btn:focus-visible{outline:2px solid var(--sp)}
+    .help-txt{margin:-6px 0 14px;padding:8px 12px;border-left:3px solid var(--sp);border-radius:0 8px 8px 0;
+      background:var(--secondary-background-color,rgba(127,127,127,.12))}
+    .field .help-txt{margin:6px 0 0}
+    .field:has(input[type=checkbox]) .help-txt{margin-left:28px}
+    .form .field .help-txt .hint,.form .help-txt .hint{margin:0;color:var(--txt)}
+    .form .help-txt .hint+.hint{margin-top:6px}
+    .sec-body>.hint{margin-bottom:12px}
+    .help-title{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--txt)}
+    .form .hint.warn{color:var(--err,#c62828);font-weight:600}
     .export-box{width:100%;min-height:220px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
       font-size:11px;line-height:1.45;margin-top:10px;padding:8px;box-sizing:border-box;
       border:1px solid var(--bd,#3336);border-radius:8px;background:var(--card,#0000000d);
@@ -4764,8 +4806,8 @@ class ShutterPilotPanel extends PanelBase {
     const key=this._condInvertKey(slot);
     const checked=this._condInverted(obj,slot,numericDefault);
     return html`<div class="field"><label><input type="checkbox" .checked=${checked}
-      @change=${e=>{obj[key]=e.target.checked;this.requestUpdate();}}> ${T("f_cond_invert_label")}</label>
-      <div class="hint">${T("f_cond_invert_hint")}</div></div>`;
+      @change=${e=>{obj[key]=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_cond_invert_label"),"f_cond_invert_hint#"+slot)}</label>
+      ${this._ht("f_cond_invert_hint#"+slot)}</div>`;
   }
   /* Zahl, die auch leer bleiben darf. Der allgemeine Feld-Helfer der drei
      Formulare macht `Number("")` – und das ist 0, nicht "leer". Bei einer
@@ -4810,10 +4852,10 @@ class ShutterPilotPanel extends PanelBase {
         a[`sun_cond_${slot}_off_below`]!==""&&a[`sun_cond_${slot}_off_below`]!=null&&
         (inverted?off<on:off>on);
       return html`
-        ${this._numOpt(a,`sun_cond_${slot}_on_above`,T(L.on))}
-        ${this._numOpt(a,`sun_cond_${slot}_off_below`,T(L.off))}
+        ${this._numOpt(a,`sun_cond_${slot}_on_above`,this._hl(T(L.on),L.hint+"#"+slot))}
+        ${this._numOpt(a,`sun_cond_${slot}_off_below`,this._hl(T(L.off),L.hint+"#"+slot))}
         ${wrongWay?html`<div class="hint warn">⚠️ ${T("f_sun_cond_wrong_way")}</div>`:""}
-        <div class="hint">${T(L.hint)}</div>
+        ${this._ht(L.hint+"#"+slot)}
         ${FORCED_BELOW_SLOTS.includes(slot)?"":this._renderInvertCheckbox(a,slot,true)}`;
     }
 
@@ -4858,7 +4900,7 @@ class ShutterPilotPanel extends PanelBase {
       this.requestUpdate();
     };
     return html`
-      <div class="field"><label>${T("f_sun_cond_states")}</label>
+      <div class="field"><label>${this._hl(T("f_sun_cond_states"),"f_sun_cond_states_hint#"+slot)}</label>
         <div class="preset-row">${known.map(v=>html`
           <button class="btn preset ${chosen.has(v)?"active":""}"
             @click=${()=>toggle(v)}>${v}</button>`)}</div>
@@ -4866,7 +4908,7 @@ class ShutterPilotPanel extends PanelBase {
           <input class="cond-add" type="text" placeholder="${T("f_sun_cond_add")}"
             @change=${addManual} @keydown=${e=>{if(e.key==="Enter"){e.preventDefault();addManual(e);}}}>
           <div class="hint">${T("f_sun_cond_add_hint")}</div>`}
-        <div class="hint">${T("f_sun_cond_states_hint")}</div></div>`;
+        ${this._ht("f_sun_cond_states_hint#"+slot)}</div>`;
   }
 
   /* Aufklappbare Abschnitte. Zugeklappt bleibt die Kopfzeile mit ihrer kurzen
@@ -4950,6 +4992,35 @@ class ShutterPilotPanel extends PanelBase {
     catch(e){console.warn(e);put(prev);alert("Error: "+e.message);}
   }
 
+  /* Hilfe hinter einem Fragezeichen (Tristan, Forum #206): unter langen
+     Formularen war nicht zu sehen, welcher Text zu welcher Einstellung gehoert.
+     `_hl` haengt das Fragezeichen an die Beschriftung, `_ht` steht dort, wo der
+     Text aufklappt. Beide tragen dieselbe Kennung: Textschluessel, mehrere mit
+     "+", dazu "#slot", wo derselbe Baustein mehrmals im Formular steht – sonst
+     klappte ein Klick beim Wind auch Regen und Frost auf.
+     Dahinter gehoert nur Erklaerung. Warnungen, gemeldete Werte und die
+     Einleitung eines Abschnitts bleiben sichtbar. Im Assistenten steht je
+     Frage ohnehin nur ihr eigener Text, dort bleibt er offen. */
+  _helpIsOpen(id){return !!this.__help?.has(id);}
+  _helpToggle(e,id){
+    /* Das Fragezeichen sitzt in der Beschriftung eines Hakens. */
+    e.preventDefault();e.stopPropagation();
+    const h=this.__help||(this.__help=new Set());
+    h.has(id)?h.delete(id):h.add(id);
+    this.requestUpdate();
+  }
+  _hl(label,id){
+    if(this.__gInline)return label;
+    const open=this._helpIsOpen(id);
+    return html`${label}<button type="button" class="help-btn ${open?"on":""}" title="${this.t("help_show")}"
+      aria-label="${this.t("help_show")}" aria-expanded=${open?"true":"false"}
+      @click=${e=>this._helpToggle(e,id)}><ha-icon icon="${open?"mdi:help-circle":"mdi:help-circle-outline"}"></ha-icon></button>`;
+  }
+  _ht(id){
+    const parts=id.split("#")[0].split("+").map(k=>html`<div class="hint">${this.t(k)}</div>`);
+    if(this.__gInline)return html`${parts}`;
+    return this._helpIsOpen(id)?html`<div class="help-txt">${parts}</div>`:"";
+  }
   _sec(icon,titleKey,subKey,body,dim=false,xp=false){
     if(this.__gInline)return body;
     const open=this._secIsOpen(titleKey);
@@ -5139,11 +5210,11 @@ class ShutterPilotPanel extends PanelBase {
           <input type="range" min="${min}" max="${max}" step="${step}" .value=${s[k]??min} @input=${e=>{s[k]=Number(e.target.value);this.requestUpdate();}}>
           <span class="slider-val">${s[k]??min}${suffix}</span></div></div>`,
         false))}
-      <div class="field"><label>${T("f_guard_grace")}</label><div class="slider-row">
+      <div class="field"><label>${this._hl(T("f_guard_grace"),"f_guard_grace_hint")}</label><div class="slider-row">
         <input type="range" min="0" max="60" step="1" .value=${s.awning_sensor_grace??10}
           @input=${e=>{s.awning_sensor_grace=Number(e.target.value);this.requestUpdate();}}>
         <span class="slider-val">${s.awning_sensor_grace??10} min</span></div>
-        <div class="hint">${T("f_guard_grace_hint")}</div></div>
+        ${this._ht("f_guard_grace_hint")}</div>
 
       `,noGuarded)}${this._xsec(!!s.sun_cond_rwind_entity,"mdi:weather-windy","sec_rwind","sec_rwind_sub",html`
       <div class="hint">${T("f_rwind_intro")}</div>
@@ -5163,19 +5234,19 @@ class ShutterPilotPanel extends PanelBase {
           <input type="range" min="${min}" max="${max}" step="${step}" .value=${s[k]??min} @input=${e=>{s[k]=Number(e.target.value);this.requestUpdate();}}>
           <span class="slider-val">${s[k]??min}${suffix}</span></div></div>`,
         false)}
-      <div class="field"><label><input type="checkbox" .checked=${s.frost_lock_catch_up!==false} @change=${e=>{s.frost_lock_catch_up=e.target.checked;this.requestUpdate();}}> ${T("f_cold_catch_up")}</label>
-        <div class="hint">${T("f_cold_catch_up_hint")}</div></div>
+      <div class="field"><label><input type="checkbox" .checked=${s.frost_lock_catch_up!==false} @change=${e=>{s.frost_lock_catch_up=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_cold_catch_up"),"f_cold_catch_up_hint")}</label>
+        ${this._ht("f_cold_catch_up_hint")}</div>
       `)}${this._renderEmergencySettings(s,d)}${this._xsec(Number(s.min_drive_gap)>0,"mdi:transit-connection-horizontal","sec_drive","sec_drive_sub",html`
-      <div class="hint">${T("f_min_gap_hint")}</div>
-      <div class="field"><label>${T("f_min_gap")}</label><div class="slider-row">
+      <div class="field"><label>${this._hl(T("f_min_gap"),"f_min_gap_hint")}</label><div class="slider-row">
         <input type="range" min="0" max="10" step="0.5" .value=${s.min_drive_gap??0}
           @input=${e=>{s.min_drive_gap=Number(e.target.value);this.requestUpdate();}}>
-        <span class="slider-val">${(s.min_drive_gap??0)==0?T("f_min_gap_off"):(s.min_drive_gap+" s")}</span></div></div>
+        <span class="slider-val">${(s.min_drive_gap??0)==0?T("f_min_gap_off"):(s.min_drive_gap+" s")}</span></div>
+        ${this._ht("f_min_gap_hint")}</div>
 
       `)}${this._xsec(!!s.verify_enabled,"mdi:check-circle-outline","sec_verify","sec_verify_sub",html`
-      <div class="hint">${T("f_verify_hint")}</div>
       <div class="field"><label><input type="checkbox" .checked=${!!s.verify_enabled}
-        @change=${e=>{s.verify_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_verify_enabled")}</label></div>
+        @change=${e=>{s.verify_enabled=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_verify_enabled"),"f_verify_hint")}</label>
+        ${this._ht("f_verify_hint")}</div>
       ${s.verify_enabled?html`
         <div class="field"><label>${T("f_verify_after")}</label><div class="slider-row">
           <input type="range" min="5" max="180" step="5" .value=${s.verify_after??45}
@@ -5327,11 +5398,11 @@ class ShutterPilotPanel extends PanelBase {
       <div class="hint">${T("f_emg_intro")}</div>
       ${rows}
       <div class="field"><label><input type="checkbox" .checked=${!!s.emergency_auto_reset}
-        @change=${e=>{s.emergency_auto_reset=e.target.checked;this.requestUpdate();}}> ${T("f_emg_autoreset")}</label>
-        <div class="hint">${T("f_emg_autoreset_hint")}</div></div>
+        @change=${e=>{s.emergency_auto_reset=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_emg_autoreset"),"f_emg_autoreset_hint")}</label>
+        ${this._ht("f_emg_autoreset_hint")}</div>
       <div class="field"><label><input type="checkbox" .checked=${!!s.emergency_resume_after_reset}
-        @change=${e=>{s.emergency_resume_after_reset=e.target.checked;this.requestUpdate();}}> ${T("f_emg_resume")}</label>
-        <div class="hint">${T("f_emg_resume_hint")}</div></div>
+        @change=${e=>{s.emergency_resume_after_reset=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_emg_resume"),"f_emg_resume_hint")}</label>
+        ${this._ht("f_emg_resume_hint")}</div>
       <div class="hint">${T("f_emg_entities_hint")}</div>
       ${this._isAdmin()?html`<div class="form-actions" style="justify-content:flex-start">
         <button class="btn" @click=${()=>this._emergencyTest()}><ha-icon icon="mdi:alarm-light-outline"></ha-icon>${T("btn_emg_test")}</button></div>
@@ -5398,23 +5469,23 @@ class ShutterPilotPanel extends PanelBase {
       const next=chosen.includes(name)?chosen.filter(c=>c!==name):[...chosen,name];
       s.notify_targets=next;this.requestUpdate();
     };
-    const tick=(key,label,hint="")=>html`<div class="field"><label><input type="checkbox" .checked=${s[key]!==false}
-      @change=${e=>{s[key]=e.target.checked;this.requestUpdate();}}> ${label}</label>
-      ${hint?html`<div class="hint">${hint}</div>`:""}</div>`;
+    const tick=(key,label,help="")=>html`<div class="field"><label><input type="checkbox" .checked=${s[key]!==false}
+      @change=${e=>{s[key]=e.target.checked;this.requestUpdate();}}> ${help?this._hl(label,help):label}</label>
+      ${help?this._ht(help):""}</div>`;
     return this._xsec(on||chosen.length>0,"mdi:bell-ring-outline","sec_notify","sec_notify_sub",html`
       <div class="hint">${T("f_notify_intro")}</div>
       <div class="field"><label><input type="checkbox" .checked=${on} ?disabled=${!this._isAdmin()}
-        @change=${e=>this._setNotifyEnabled(e.target.checked)}> ${T("f_notify_enabled")}</label>
-        <div class="hint">${T("f_notify_enabled_hint")}</div></div>
+        @change=${e=>this._setNotifyEnabled(e.target.checked)}> ${this._hl(T("f_notify_enabled"),"f_notify_enabled_hint")}</label>
+        ${this._ht("f_notify_enabled_hint")}</div>
       ${list.length?this._notifyPicker(list,chosen,toggle):html`<div class="field"><label>${T("f_notify_targets")}</label><div class="hint warn">${T("f_notify_none")}</div></div>`}
       <div class="field"><label>${T("f_notify_occasions")}</label></div>
-      ${tick("notify_failed",T("f_notify_failed"),T("f_notify_failed_hint"))}
+      ${tick("notify_failed",T("f_notify_failed"),"f_notify_failed_hint")}
       ${tick("notify_weather",T("f_notify_weather"))}
       ${tick("notify_emergency",T("f_notify_emergency"))}
       ${tick("notify_sensor",T("f_notify_sensor"))}
-      ${this._timeField(s,"notify_quiet_from",T("f_notify_quiet_from"),"22:00",true)}
-      ${this._timeField(s,"notify_quiet_to",T("f_notify_quiet_to"),"07:00",true)}
-      <div class="hint">${T("f_notify_quiet_hint")}</div>
+      ${this._timeField(s,"notify_quiet_from",this._hl(T("f_notify_quiet_from"),"f_notify_quiet_hint"),"22:00",true)}
+      ${this._timeField(s,"notify_quiet_to",this._hl(T("f_notify_quiet_to"),"f_notify_quiet_hint"),"07:00",true)}
+      ${this._ht("f_notify_quiet_hint")}
       <div class="hint">${T("f_notify_throttle")}</div>
       ${this._isAdmin()?html`<div class="form-actions" style="justify-content:flex-start">
         <button class="btn" @click=${()=>this._notifyTest(chosen)}><ha-icon icon="mdi:bell-check-outline"></ha-icon>${T("btn_notify_test")}</button></div>
@@ -5903,7 +5974,7 @@ class ShutterPilotPanel extends PanelBase {
       {id:"r_win_open",icon:"mdi:window-open",ty:"ch",opts:["vent","stay"],show:contact,
         get:o=>o.window_react===false?"stay":"vent",set:(o,v)=>{o.window_react=v==="vent";},
         keys:["window_react","position_when_window_open","position_when_window_tilted"],
-        body:(o,F,a)=>a!=="vent"?"":((o.window_tilted_state&&o.window_tilted_state!=="none")||o.window_tilted_entity_id
+        body:(o,F,a)=>a!=="vent"?"":(knowsTilt(o)
           ?html`${F.pct("position_when_window_open",T("f_pos_win_open"),true)}${F.pct("position_when_window_tilted",T("f_pos_win_tilt"),true)}`
           :html`${F.pct("position_when_window_tilted",T("f_pos_win_2state"),true)}${F.hint("f_pos_win_tilt_2state_hint")}`)},
       {id:"r_win_evening",icon:"mdi:weather-night",ty:"ch",opts:["wait","vent","close"],show:contact,
@@ -5919,8 +5990,8 @@ class ShutterPilotPanel extends PanelBase {
           ${F.rng("window_close_delay_minutes",T("f_win_close_delay"),0,120,1," min",0)}${F.hint("f_win_close_delay_hint")}`},
       {id:"r_win_fine",icon:"mdi:tune-vertical",ty:"info",show:contact,
         keys:["window_close_debounce","window_open_delay","window_keep_open_minutes"],
-        body:(o,F)=>html`${F.rng("window_close_debounce",T("f_win_debounce"),0,30,1," s",5)}${F.hint("f_win_debounce_hint")}
-          ${F.rng("window_open_delay",T("f_win_open_delay"),0,60,1," s",0)}${F.hint("f_win_open_delay_hint")}
+        body:(o,F)=>html`${F.rng("window_close_debounce",T("f_win_debounce"),0,30,1," s",5)}${F.hint(winHelp(o,"f_win_debounce_hint"))}
+          ${F.rng("window_open_delay",T("f_win_open_delay"),0,60,1," s",0)}${F.hint(winHelp(o,"f_win_open_delay_hint"))}
           ${F.rng("window_keep_open_minutes",T("f_win_keep_open"),0,240,5," min",0)}${F.hint("f_win_keep_open_hint")}`},
       {id:"r_sun",icon:"mdi:sun-compass",ty:"yn",
         get:o=>o.shading_enabled!==false,set:(o,v)=>{o.shading_enabled=v;},
@@ -6568,8 +6639,12 @@ class ShutterPilotPanel extends PanelBase {
     const sun=d.sun||{};
     /* Nach Sonnenhoehe ruhen die Versaetze; die Zeit kommt vom Backend. */
     const byElev=!!area.sun_by_elevation;
-    const offUp=byElev?0:parseInt(area.sunrise_offset)||0;
-    const offDown=byElev?0:parseInt(area.sunset_offset)||0;
+    /* Bestimmt eine Zeitklammer die Fahrt, bewirkt der Versatz heute nichts –
+       "+15 min → 08:00" bei Sonnenaufgang 08:23 las sich wie ein Rechenfehler
+       (Tristan, Forum #206). Die Klammer selbst steht dahinter. */
+    const tr=(d.area_triggers||{})[area.id||""]||null;
+    const offUp=byElev||tr?.up_bound?0:parseInt(area.sunrise_offset)||0;
+    const offDown=byElev||tr?.down_bound?0:parseInt(area.sunset_offset)||0;
     const atElev=(v,dflt)=>byElev?html`<span class="sun-off">(${this.t("sun_elevation")} ${Number(v??dflt)}°)</span>`:"";
     const fmtTime=(iso,offsetMin)=>{
       if(!iso)return "–";
@@ -6583,7 +6658,6 @@ class ShutterPilotPanel extends PanelBase {
     /* Die tatsächliche Fahrzeit rechnet das Backend: Zeitklammern und der
        Präsenz-Jitter sind hier nicht nachbaubar. Fehlt sie (altes Backend,
        keine sun.sun), bleibt es beim bisherigen Verhalten. */
-    const tr=(d.area_triggers||{})[area.id||""]||null;
     const bound=(kind,at)=>{
       if(!kind)return "";
       const lbl=kind==="earliest"?this.t("sun_bound_earliest"):this.t("sun_bound_latest");
@@ -6834,8 +6908,8 @@ class ShutterPilotPanel extends PanelBase {
           ${this._expert()||m==="none"?html`<option value="none" ?selected=${m==="none"}>${T("mode_none")}</option>`:""}</select></div>
       ${m==="none"?html`<div class="hint">${T("mode_none_hint")}</div>`:""}
       ${this._adv(a.drive_delay!=null&&Number(a.drive_delay)!==10,html`${rng("drive_delay",T("f_drive_delay"),0,120,1,"s")}`)}
-      ${this._adv(!!a.temp_sensor,html`${ep("temp_sensor",T("f_temp_sensor"),["sensor"],HINTS.temperature)}
-      <div class="hint">${T("f_temp_sensor_hint")}</div>`)}
+      ${this._adv(!!a.temp_sensor,html`${ep("temp_sensor",this._hl(T("f_temp_sensor"),"f_temp_sensor_hint"),["sensor"],HINTS.temperature)}
+      ${this._ht("f_temp_sensor_hint")}`)}
 
       ${/* Ohne Zeitplan bleiben Zeitplan- und Kalenderabschnitt weg: beide
            beschreiben ausschliesslich Fahrten nach Uhr, Lux oder Sonnenstand,
@@ -6846,24 +6920,24 @@ class ShutterPilotPanel extends PanelBase {
       ${m==="time"?html`${tm("time_up",T("f_time_up"))}${tm("time_down",T("f_time_down"))}${tm("time_we_up",T("f_time_we_up"))}${tm("time_we_down",T("f_time_we_down"))}`:
         m==="sun"?html`${a.sun_by_elevation
           ?html`${rng("sun_up_elevation",T("f_sun_up_elev"),-18,30,0.5,"°")}${rng("sun_down_elevation",T("f_sun_down_elev"),-18,30,0.5,"°")}`
-          :html`${rng("sunrise_offset",T("f_sunrise_off"),-60,60,1," min")}${rng("sunset_offset",T("f_sunset_off"),-60,60,1," min")}
-          <div class="hint">${T("f_sun_off_hint")}</div>`}
+          :html`${rng("sunrise_offset",this._hl(T("f_sunrise_off"),"f_sun_off_hint"),-60,60,1," min")}${rng("sunset_offset",this._hl(T("f_sunset_off"),"f_sun_off_hint"),-60,60,1," min")}
+          ${this._ht("f_sun_off_hint")}`}
           ${this._adv(!!a.sun_by_elevation,html`<div class="field"><label><input type="checkbox" .checked=${!!a.sun_by_elevation}
             @change=${e=>{a.sun_by_elevation=e.target.checked;
               /* Sonst zeigt der Schieber sein Minimum, gefahren wird die Vorgabe. */
               if(a.sun_by_elevation){if(a.sun_up_elevation==null)a.sun_up_elevation=0;if(a.sun_down_elevation==null)a.sun_down_elevation=-6;}
-              this.requestUpdate();}}> ${T("f_sun_by_elev")}</label>
-            <div class="hint">${T("f_sun_by_elev_hint")}</div></div>`)}
-          ${this._adv(SUN_BRACKET_KEYS.some(k=>!!a[k]),html`<div class="hint" style="margin-top:10px"><b>${T("f_bounds_title")}</b><br>${T("f_bounds_hint")}</div>
+              this.requestUpdate();}}> ${this._hl(T("f_sun_by_elev"),"f_sun_by_elev_hint")}</label>
+            ${this._ht("f_sun_by_elev_hint")}</div>`)}
+          ${this._adv(SUN_BRACKET_KEYS.some(k=>!!a[k]),html`<div class="help-title">${this._hl(T("f_bounds_title"),"f_bounds_hint")}</div>${this._ht("f_bounds_hint")}
           ${bd("sun_earliest_up",T("f_earliest_up"),"07:30")}${bd("sun_latest_up",T("f_latest_up"),"09:00")}
           ${bd("sun_earliest_down",T("f_earliest_down"),"17:00")}${bd("sun_latest_down",T("f_latest_down"),"22:30")}
           <div class="hint">${T("f_bounds_we_hint")}</div>
           ${bd("sun_we_earliest_up",T("f_we_earliest_up"),"08:00")}${bd("sun_we_latest_up",T("f_we_latest_up"),"09:00")}
           ${bd("sun_we_earliest_down",T("f_we_earliest_down"),"17:00")}${bd("sun_we_latest_down",T("f_we_latest_down"),"22:30")}`)}`:
-        html`${ep("brightness_sensor",T("f_brightness_sensor"),["sensor"],HINTS.illuminance)}${rngOpen("lux_up",T("f_lux_up"),0,2000,10,"lx")}${rngOpen("lux_down",T("f_lux_down"),0,2000,10,"lx")}
-          <div class="hint">${T("f_lux_hint")}</div>
-          ${this._adv(Number(a.lux_hold)>0,html`${rng("lux_hold",T("f_lux_hold"),0,60,1," min")}
-          <div class="hint">${T("f_lux_hold_hint")}</div>`)}
+        html`${ep("brightness_sensor",T("f_brightness_sensor"),["sensor"],HINTS.illuminance)}${rngOpen("lux_up",this._hl(T("f_lux_up"),"f_lux_hint"),0,2000,10,"lx")}${rngOpen("lux_down",this._hl(T("f_lux_down"),"f_lux_hint"),0,2000,10,"lx")}
+          ${this._ht("f_lux_hint")}
+          ${this._adv(Number(a.lux_hold)>0,html`${rng("lux_hold",this._hl(T("f_lux_hold"),"f_lux_hold_hint"),0,60,1," min")}
+          ${this._ht("f_lux_hold_hint")}`)}
           ${/* Hoch gilt oberhalb, Runter unterhalb. Liegt die Hoch-Schwelle
                darunter, ist dazwischen beides zugleich wahr – solange sich die
                Zeitfenster nicht überschneiden fällt das niemandem auf, danach
@@ -6871,7 +6945,7 @@ class ShutterPilotPanel extends PanelBase {
           ${Number(a.lux_up??500)<=Number(a.lux_down??400)&&luxWindowsOverlap(a)?html`<div class="hint warn">⚠️ ${T("f_lux_wrong_way")}</div>`:""}
           ${tm("w_up_from",T("f_w_up_from"))}${tm("w_up_to",T("f_w_up_to"))}${tm("w_down_from",T("f_w_down_from"))}${tm("w_down_to",T("f_w_down_to"))}
           ${tm("we_up_from",T("f_we_up_from"))}${tm("we_up_to",T("f_we_up_to"))}${tm("we_down_from",T("f_we_down_from"))}${tm("we_down_to",T("f_we_down_to"))}
-          ${this._adv([a.b_down_after_sunset,a.b_up_before_sunrise].some(v=>v!==""&&v!=null),html`<div class="hint" style="margin-top:10px"><b>${T("f_sunbound_title")}</b><br>${T("f_sunbound_hint")}</div>
+          ${this._adv([a.b_down_after_sunset,a.b_up_before_sunrise].some(v=>v!==""&&v!=null),html`<div class="help-title">${this._hl(T("f_sunbound_title"),"f_sunbound_hint")}</div>${this._ht("f_sunbound_hint")}
           ${numOpt("b_down_after_sunset",T("f_b_down_sunset"))}
           ${numOpt("b_up_before_sunrise",T("f_b_up_sunrise"))}
           ${/* Eine 0 ist eine Grenze (erst ab Sonnenaufgang), nur das leere
@@ -6882,7 +6956,7 @@ class ShutterPilotPanel extends PanelBase {
                dunklen Jahreszeit wird die Hoch-Schwelle nie erreicht – dafür
                diese Frist. Abschaltbar, weil sie sonst in jeder zufriedenen
                Anlage anfinge, Rollläden zu bewegen. */""}
-          ${this._adv(!!a.b_latest_up_enabled||!!a.b_latest_down_enabled,html`<div class="hint" style="margin-top:10px"><b>${T("f_blatest_title")}</b><br>${T("f_blatest_hint")}</div>
+          ${this._adv(!!a.b_latest_up_enabled||!!a.b_latest_down_enabled,html`<div class="help-title">${this._hl(T("f_blatest_title"),"f_blatest_hint")}</div>${this._ht("f_blatest_hint")}
           <div class="field"><label><input type="checkbox" .checked=${!!a.b_latest_up_enabled}
             @change=${e=>{a.b_latest_up_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_blatest_up_enabled")}</label></div>
           ${a.b_latest_up_enabled?html`${tm("b_latest_up",T("f_latest_up"))}
@@ -6893,31 +6967,31 @@ class ShutterPilotPanel extends PanelBase {
             ${bd("b_we_latest_down",T("f_we_latest_down"),"18:00")}`:""}`)}`}
 
       `)}${m==="none"?"":this._xsec(!!a.workday_sensor||Number(a.random_offset)>0||(a.manual_override||"never")!=="never","mdi:calendar-check","sec_calendar","sec_calendar_sub",html`
-      ${ep("workday_sensor",T("f_workday_sensor"),["binary_sensor"],HINTS.workday)}
-      <div class="hint">${T("f_workday_hint")}</div>
-      ${rng("random_offset",T("f_random_offset"),0,60,1," min")}
-      <div class="hint">${T("f_random_offset_hint")}</div>
-      <div class="field"><label>${T("f_manual_override")}</label>
+      ${ep("workday_sensor",this._hl(T("f_workday_sensor"),"f_workday_hint"),["binary_sensor"],HINTS.workday)}
+      ${this._ht("f_workday_hint")}
+      ${rng("random_offset",this._hl(T("f_random_offset"),"f_random_offset_hint"),0,60,1," min")}
+      ${this._ht("f_random_offset_hint")}
+      <div class="field"><label>${this._hl(T("f_manual_override"),"f_manual_override_hint")}</label>
         <select .value=${a.manual_override||"never"} @change=${e=>{a.manual_override=e.target.value;this.requestUpdate();}}>
           ${OVERRIDE_OPTS.map(o=>html`<option value="${o}" ?selected=${(a.manual_override||"never")===o}>${T("f_override_"+o)}</option>`)}
-        </select><div class="hint">${T("f_manual_override_hint")}</div></div>
-      ${a.manual_override==="pause"?html`<div class="field"><label>${T("f_manual_pause")}</label><div class="slider-row">
+        </select>${this._ht("f_manual_override_hint")}</div>
+      ${a.manual_override==="pause"?html`<div class="field"><label>${this._hl(T("f_manual_pause"),"f_manual_pause_hint")}</label><div class="slider-row">
         <input type="range" min="5" max="720" step="5" .value=${a.manual_pause_minutes??120} @input=${e=>{a.manual_pause_minutes=Number(e.target.value);this.requestUpdate();}}>
         <span class="slider-val">${a.manual_pause_minutes??120} min</span></div></div>
-        <div class="hint">${T("f_manual_pause_hint")}</div>`:""}
+        ${this._ht("f_manual_pause_hint")}`:""}
 
       `)}${this._xsec(!!a.sun_protect_enabled,"mdi:sun-wireless-outline","sec_sunprotect","sec_sunprotect_sub",html`
       <div class="field"><label><input type="checkbox" .checked=${!!a.sun_protect_enabled} @change=${e=>{a.sun_protect_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_sun_protect")}</label></div>
       ${a.sun_protect_enabled?html`
         <div class="field"><label><input type="checkbox" .checked=${a.elevation_enabled!==false}
-          @change=${e=>{a.elevation_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_elev_enabled")}</label>
-          <div class="hint">${T("f_elev_enabled_hint")}</div></div>
+          @change=${e=>{a.elevation_enabled=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_elev_enabled"),"f_elev_enabled_hint")}</label>
+          ${this._ht("f_elev_enabled_hint")}</div>
         ${a.elevation_enabled!==false?html`
           ${rng("elevation_min",T("f_elev_min"),-5,45,0.5,"°")}${rng("elevation_max",T("f_elev_max"),-5,90,0.5,"°")}`:""}
-        ${rng("shade_hold",T("f_shade_hold"),0,120,5," min")}
-        <div class="hint">${T("f_shade_hold_hint")}</div>
-        <div class="field"><label><input type="checkbox" .checked=${!!a.azimuth_enabled} @change=${e=>{a.azimuth_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_azimuth")}</label>
-          <div class="hint">${T("f_azimuth_hint")}</div></div>
+        ${rng("shade_hold",this._hl(T("f_shade_hold"),"f_shade_hold_hint"),0,120,5," min")}
+        ${this._ht("f_shade_hold_hint")}
+        <div class="field"><label><input type="checkbox" .checked=${!!a.azimuth_enabled} @change=${e=>{a.azimuth_enabled=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_azimuth"),"f_azimuth_hint")}</label>
+          ${this._ht("f_azimuth_hint")}</div>
         ${a.azimuth_enabled?html`
           <div class="field"><label>${T("f_azimuth_preset")}</label>
             <div class="preset-row">${COMPASS_PRESETS.map(p=>html`
@@ -6925,7 +6999,7 @@ class ShutterPilotPanel extends PanelBase {
                 @click=${()=>{a.azimuth_min=p.min;a.azimuth_max=p.max;this.requestUpdate();}}>${T("compass_"+p.key)}</button>`)}
             </div></div>
           ${rng("azimuth_min",T("f_azimuth_min"),0,360,5,"°")}${rng("azimuth_max",T("f_azimuth_max"),0,360,5,"°")}`:""}
-        <div class="field"><label>${T("f_season")}</label>
+        <div class="field"><label>${this._hl(T("f_season"),"f_season_hint")}</label>
           <div class="time-row">
             <select .value=${String(a.season_from||"")} @change=${e=>{a.season_from=e.target.value;this.requestUpdate();}}>
               <option value="">${T("f_season_all")}</option>
@@ -6935,46 +7009,46 @@ class ShutterPilotPanel extends PanelBase {
               <option value="">${T("f_season_all")}</option>
               ${MONTHS.map(m=>html`<option value="${m}" ?selected=${String(a.season_to)===String(m)}>${T("month_"+m)}</option>`)}
             </select></div>
-          <div class="hint">${T("f_season_hint")}</div></div>
+          ${this._ht("f_season_hint")}</div>
         ${/* Elevation, Azimut, Bedingungen und Saison beschreiben die Sonne –
              diese beiden den Haushalt. Sie stehen deshalb ans Ende des Blocks,
              nach allem, was mit dem Sonnenstand zu tun hat. Beide einzeln
              optional: "erst ab 09:00" ist fuer sich eine gueltige Einstellung
              und war genau das Gefragte. */""}
-        ${bd("shade_from",T("f_shade_from"),"09:00")}
-        ${bd("shade_to",T("f_shade_to"),"20:00")}
-        <div class="hint">${T("f_shade_hours_hint")}</div>
+        ${bd("shade_from",this._hl(T("f_shade_from"),"f_shade_hours_hint"),"09:00")}
+        ${bd("shade_to",this._hl(T("f_shade_to"),"f_shade_hours_hint"),"20:00")}
+        ${this._ht("f_shade_hours_hint")}
         ${/* Zwei Haken zum Verhalten, nicht zur Bedingung: der eine sagt, was
              am Ende des Beschattungstags passiert, der andere, ob die
              Beschattung einen noch geschlossenen Rollladen anfassen darf. */""}
         <div class="field"><label><input type="checkbox" .checked=${!!a.shade_release_opens}
-          @change=${e=>{a.shade_release_opens=e.target.checked;this.requestUpdate();}}> ${T("f_shade_release_opens")}</label>
-          <div class="hint">${T("f_shade_release_opens_hint")}</div></div>
+          @change=${e=>{a.shade_release_opens=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_shade_release_opens"),"f_shade_release_opens_hint")}</label>
+          ${this._ht("f_shade_release_opens_hint")}</div>
         <div class="field"><label><input type="checkbox" .checked=${!!a.shade_only_when_open}
-          @change=${e=>{a.shade_only_when_open=e.target.checked;this.requestUpdate();}}> ${T("f_shade_only_when_open")}</label>
-          <div class="hint">${T("f_shade_only_when_open_hint")}</div></div>
-        <div class="hint" style="margin-top:10px"><b>${T("f_sun_cond_title")}</b><br>${T("f_sun_cond_hint")}</div>
+          @change=${e=>{a.shade_only_when_open=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_shade_only_when_open"),"f_shade_only_when_open_hint")}</label>
+          ${this._ht("f_shade_only_when_open_hint")}</div>
+        <div class="help-title">${this._hl(T("f_sun_cond_title"),"f_sun_cond_hint")}</div>${this._ht("f_sun_cond_hint")}
         ${this._renderConditionSlots(a,ep)}
         ${["a","b","c","d"].some(x=>a[`sun_cond_${x}_entity`])?html`<div class="field"><label><input type="checkbox" .checked=${!!a.shade_needs_sensors}
-          @change=${e=>{a.shade_needs_sensors=e.target.checked;this.requestUpdate();}}> ${T("f_shade_needs_sensors")}</label>
-          <div class="hint">${T("f_shade_needs_sensors_hint")}</div></div>`:""}
+          @change=${e=>{a.shade_needs_sensors=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_shade_needs_sensors"),"f_shade_needs_sensors_hint")}</label>
+          ${this._ht("f_shade_needs_sensors_hint")}</div>`:""}
         ${/* Zweite Beschattungsposition: die Bedingung steht am Bereich, die
              Position am Rollladen – dasselbe Paar wie beim abweichenden
              Schliessen. Ohne hinterlegte Position an einem Rollladen bleibt
              der Slot fuer ihn wirkungslos, deshalb der Verweis darunter. */""}
-        <div class="hint" style="margin-top:10px"><b>${T("f_sp_alt_title")}</b><br>${T("f_sp_alt_hint")}</div>
+        <div class="help-title">${this._hl(T("f_sp_alt_title"),"f_sp_alt_hint")}</div>${this._ht("f_sp_alt_hint")}
         ${ep("sun_cond_sp_alt_entity",T("f_sp_alt_cond"),COND_DOMAINS,HINTS.condition)}
         ${a.sun_cond_sp_alt_entity?this._renderCondDetail(a,"sp_alt",a.sun_cond_sp_alt_entity):""}
         ${/* Beschattungsstufen: bis zu drei Bedingungen am Bereich, Position und
              Lamellen je Stufe am Rollladen. Hoehere Stufe gewinnt. */""}
-        <div class="hint" style="margin-top:10px"><b>${T("f_sp_lvl_title")}</b><br>${T("f_sp_lvl_hint")}</div>
+        <div class="help-title">${this._hl(T("f_sp_lvl_title"),"f_sp_lvl_hint")}</div>${this._ht("f_sp_lvl_hint")}
         ${[1,2,3].map(n=>html`${ep(`sun_cond_sp_l${n}_entity`,`${T("f_sp_lvl_cond")} ${n}`,COND_DOMAINS,HINTS.condition)}
           ${a[`sun_cond_sp_l${n}_entity`]?this._renderCondDetail(a,`sp_l${n}`,a[`sun_cond_sp_l${n}_entity`]):""}`)}
-        ${rng("shade_level_hold",T("f_sp_lvl_hold"),0,120,5," min")}
-        <div class="hint">${T("f_sp_lvl_hold_hint")}</div>
+        ${rng("shade_level_hold",this._hl(T("f_sp_lvl_hold"),"f_sp_lvl_hold_hint"),0,120,5," min")}
+        ${this._ht("f_sp_lvl_hold_hint")}
         <div class="field"><label><input type="checkbox" .checked=${!!a.shade_pause_on_hand}
-          @change=${e=>{a.shade_pause_on_hand=e.target.checked;this.requestUpdate();}}> ${T("f_shade_pause")}</label>
-          <div class="hint">${T("f_shade_pause_hint")}</div></div>
+          @change=${e=>{a.shade_pause_on_hand=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_shade_pause"),"f_shade_pause_hint")}</label>
+          ${this._ht("f_shade_pause_hint")}</div>
         ${a.shade_pause_on_hand?rng("shade_pause_max",T("f_shade_pause_max"),0,480,15," min"):""}`:""}
 
       `)}${this._xsec(!!a.sun_cond_close_entity,"mdi:arrow-collapse-down","sec_altclose","sec_altclose_sub",html`
@@ -6985,9 +7059,9 @@ class ShutterPilotPanel extends PanelBase {
       ${/* Die zweite erst anbieten, wenn die erste steht – zwei leere Felder
            uebereinander sehen nach Pflicht aus. Beide muessen zutreffen. */""}
       ${a.sun_cond_close_entity?html`
-        ${ep("sun_cond_close_b_entity",T("f_close_cond")+" 2",COND_DOMAINS,HINTS.condition)}
-        ${a.sun_cond_close_b_entity?this._renderCondDetail(a,"close_b",a.sun_cond_close_b_entity):""}
-        <div class="hint">${T("f_close_cond_both_hint")}</div>`:""}
+        ${ep("sun_cond_close_b_entity",this._hl(T("f_close_cond")+" 2","f_close_cond_both_hint"),COND_DOMAINS,HINTS.condition)}
+        ${this._ht("f_close_cond_both_hint")}
+        ${a.sun_cond_close_b_entity?this._renderCondDetail(a,"close_b",a.sun_cond_close_b_entity):""}`:""}
 
       `)}${this._xsec(!!a.sun_cond_frost_entity,"mdi:snowflake-alert","sec_frost","sec_frost_sub",html`
       ${m==="none"?html`<div class="hint warn">⚠️ ${T("f_needs_schedule")}</div>`:""}
@@ -6998,8 +7072,8 @@ class ShutterPilotPanel extends PanelBase {
 
       `)}${this._xsec(!!a.vent_enabled,"mdi:air-filter","sec_vent","sec_vent_sub",html`
       <div class="field"><label><input type="checkbox" .checked=${!!a.vent_enabled}
-        @change=${e=>{a.vent_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_vent_enabled")}</label>
-        <div class="hint">${T("f_vent_hint")}</div></div>
+        @change=${e=>{a.vent_enabled=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_vent_enabled"),"f_vent_hint")}</label>
+        ${this._ht("f_vent_hint")}</div>
       ${a.vent_enabled?html`
         ${ep("sun_cond_vent_a_entity",T("f_vent_cond")+" 1",COND_DOMAINS,HINTS.condition)}
         ${a.sun_cond_vent_a_entity?this._renderCondDetail(a,"vent_a",a.sun_cond_vent_a_entity):""}
@@ -7011,31 +7085,31 @@ class ShutterPilotPanel extends PanelBase {
       ${m==="none"?html`<div class="hint warn">⚠️ ${T("f_needs_schedule")}</div>`:""}
       <div class="hint">${T("f_noup_intro")}</div>
       <div class="field"><label><input type="checkbox" .checked=${!!a.we_no_up}
-        @change=${e=>{a.we_no_up=e.target.checked;this.requestUpdate();}}> ${T("f_we_no_up")}</label>
-        <div class="hint">${T("f_we_no_up_hint")}</div></div>
-      ${ep("sun_cond_no_up_entity",T("f_no_up_cond"),COND_DOMAINS,HINTS.condition)}
+        @change=${e=>{a.we_no_up=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_we_no_up"),"f_we_no_up_hint")}</label>
+        ${this._ht("f_we_no_up_hint")}</div>
+      ${ep("sun_cond_no_up_entity",this._hl(T("f_no_up_cond"),"f_no_up_hint"),COND_DOMAINS,HINTS.condition)}
+      ${this._ht("f_no_up_hint")}
       ${a.sun_cond_no_up_entity?this._renderCondDetail(a,"no_up",a.sun_cond_no_up_entity):""}
-      <div class="hint">${T("f_no_up_hint")}</div>
       ${a.sun_cond_no_up_entity&&(m==="time"||m==="sun")?html`<div class="field"><label><input type="checkbox" .checked=${!!a.no_up_catch_up}
-        @change=${e=>{a.no_up_catch_up=e.target.checked;this.requestUpdate();}}> ${T("f_no_up_catch_up")}</label>
-        <div class="hint">${T("f_no_up_catch_up_hint")}</div></div>`:""}
+        @change=${e=>{a.no_up_catch_up=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_no_up_catch_up"),"f_no_up_catch_up_hint")}</label>
+        ${this._ht("f_no_up_catch_up_hint")}</div>`:""}
 
       `)}${/* Das Gegenstueck fuer den Abend (Tristan, Forum #197): solange jemand
            im Raum ist, wartet die Abendfahrt und kommt nach der Nachlaufzeit.
            Kein Haken fuers Nachholen wie bei no_up: eine Abendfahrt, die nie
            kommt, laesst das Haus die ganze Nacht offen. */""}${this._xsec(!!a.sun_cond_no_down_entity,"mdi:account-clock-outline","sec_nodown","sec_nodown_sub",html`
       ${m==="none"?html`<div class="hint warn">⚠️ ${T("f_needs_schedule")}</div>`:""}
-      ${ep("sun_cond_no_down_entity",T("f_no_down_cond"),COND_DOMAINS,HINTS.condition)}
+      ${ep("sun_cond_no_down_entity",this._hl(T("f_no_down_cond"),"f_no_down_hint"),COND_DOMAINS,HINTS.condition)}
+      ${this._ht("f_no_down_hint")}
       ${a.sun_cond_no_down_entity?this._renderCondDetail(a,"no_down",a.sun_cond_no_down_entity):""}
-      <div class="hint">${T("f_no_down_hint")}</div>
       ${a.sun_cond_no_down_entity?html`${/* Ohne gespeicherten Wert gilt im Backend 5 – der Schieber zeigt das
              auch, statt bei 0 zu stehen und "sofort" vorzutaeuschen. */""}
-        <div class="field"><label>${T("f_no_down_delay")}</label><div class="slider-row">
+        <div class="field"><label>${this._hl(T("f_no_down_delay"),"f_no_down_delay_hint")}</label><div class="slider-row">
           <input type="range" min="0" max="60" step="1" .value=${a.no_down_delay??5} @input=${e=>{a.no_down_delay=Number(e.target.value);this.requestUpdate();}}>
           <span class="slider-val">${a.no_down_delay??5} min</span></div></div>
-        <div class="hint">${T("f_no_down_delay_hint")}</div>
-        ${bd("no_down_latest",T("f_no_down_latest"),"23:00")}
-        <div class="hint">${T("f_no_down_latest_hint")}</div>`:""}
+        ${this._ht("f_no_down_delay_hint")}
+        ${bd("no_down_latest",this._hl(T("f_no_down_latest"),"f_no_down_latest_hint"),"23:00")}
+        ${this._ht("f_no_down_latest_hint")}`:""}
       `)}${/* Adventszeit (eurofinder #286): der Bereich sagt wann, der Rollladen
            ob und wie weit. Datumsfelder als Text TT.MM., weil die nativen
            Picker in der Mac-App nicht gehen; gespeichert wird MM-DD. */""}${this._xsec(!!a.advent,"mdi:pine-tree","sec_advent","sec_advent_sub",html`
@@ -7357,9 +7431,9 @@ class ShutterPilotPanel extends PanelBase {
   _renderAwningForm(d){
     const s=this._editShutter;const areas=this._sortedAreas(d);const T=k=>this.t(k);
     this.__gForm="guarded";
-    const pct=(k,lbl,hint=null)=>html`<div class="field"><label>${lbl}</label><div class="slider-row">
+    const pct=(k,lbl,help="")=>html`<div class="field"><label>${help?this._hl(lbl,help):lbl}</label><div class="slider-row">
       <input type="range" min="0" max="100" .value=${pctValue(s,k)} @input=${e=>{s[k]=Number(e.target.value);this.requestUpdate();}}>
-      <span class="slider-val">${pctValue(s,k)}%</span></div>${hint?html`<div class="hint">${hint}</div>`:""}</div>`;
+      <span class="slider-val">${pctValue(s,k)}%</span></div>${help?this._ht(help):""}</div>`;
     const rng=(k,lbl,min,max,step=1,suffix="")=>html`<div class="field"><label>${lbl}</label><div class="slider-row">
       <input type="range" min="${min}" max="${max}" step="${step}" .value=${s[k]??min} @input=${e=>{s[k]=Number(e.target.value);this.requestUpdate();}}>
       <span class="slider-val">${s[k]??min}${suffix}</span></div></div>`;
@@ -7389,37 +7463,37 @@ class ShutterPilotPanel extends PanelBase {
               <ha-icon icon="mdi:swap-horizontal"></ha-icon>${T(K("f_convert_to_awning","f_convert_to_window"))}</button>`):""}
       ${f("name",T("f_name"))}
       <div class="field"><label><input type="checkbox" .checked=${s.automation_enabled!==false}
-        @change=${e=>{s.automation_enabled=e.target.checked;this.requestUpdate();}}> ${T(K("f_awning_auto","f_window_auto"))}</label>
-        <div class="hint">${T(K("f_awning_auto_hint","f_window_auto_hint"))}</div></div>
-      <div class="field"><label>${T("f_area_shade")}</label>
+        @change=${e=>{s.automation_enabled=e.target.checked;this.requestUpdate();}}> ${this._hl(T(K("f_awning_auto","f_window_auto")),K("f_awning_auto_hint","f_window_auto_hint"))}</label>
+        ${this._ht(K("f_awning_auto_hint","f_window_auto_hint"))}</div>
+      <div class="field"><label>${this._hl(T("f_area_shade"),"f_area_shade_hint")}</label>
         <select .value=${s.area_down_id||""} @change=${e=>{s.area_down_id=e.target.value;this.requestUpdate();}}>
           ${areas.map(a=>html`<option value="${a.id}" ?selected=${s.area_down_id===a.id}>${a.name||a.id}</option>`)}
-        </select><div class="hint">${T("f_area_shade_hint")}</div></div>
+        </select>${this._ht("f_area_shade_hint")}</div>
       ${this._renderCopyFrom(d,s)}
 
       `)}${this._sec("mdi:arrow-expand-horizontal",K("sec_awning_pos","sec_window_pos"),K("sec_awning_pos_sub","sec_window_pos_sub"),html`
       ${win?html`
         ${/* Die Ruhestellung ist beim Fenster die geschlossene – dorthin faehrt
              der Schutz. position_open ist, was der Hand-Knopf "Auf" fuehrt. */""}
-        ${pct("position_closed",T("f_pos_window_closed"),T("f_pos_window_closed_hint"))}
-        ${pct("position_sun_protect",T("f_pos_window_vent"),T("f_pos_window_vent_hint"))}
-        ${pct("position_open",T("f_pos_window_open"),T("f_pos_window_open_hint"))}`:html`
-        ${pct("position_open",T("f_pos_retracted"),T("f_pos_retracted_hint"))}
-        ${pct("position_sun_protect",T("f_pos_extended"),T("f_pos_extended_hint"))}`}
+        ${pct("position_closed",T("f_pos_window_closed"),"f_pos_window_closed_hint")}
+        ${pct("position_sun_protect",T("f_pos_window_vent"),"f_pos_window_vent_hint")}
+        ${pct("position_open",T("f_pos_window_open"),"f_pos_window_open_hint")}`:html`
+        ${pct("position_open",T("f_pos_retracted"),"f_pos_retracted_hint")}
+        ${pct("position_sun_protect",T("f_pos_extended"),"f_pos_extended_hint")}`}
       ${win?"":html`
       <div class="field"><label><input type="checkbox" .checked=${!!s.awning_track_enabled}
-        @change=${e=>{s.awning_track_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_track")}</label>
-        <div class="hint">${T("f_track_hint")}</div></div>
+        @change=${e=>{s.awning_track_enabled=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_track"),"f_track_hint")}</label>
+        ${this._ht("f_track_hint")}</div>
       ${s.awning_track_enabled?html`
         ${rng("awning_track_high_elev",T("f_track_high_elev"),5,90,1,"°")}
         ${pct("awning_track_high_pos",T("f_track_high_pos"))}
         ${rng("awning_track_low_elev",T("f_track_low_elev"),0,60,1,"°")}
         ${pct("awning_track_low_pos",T("f_track_low_pos"))}
-        ${rng("awning_track_step",T("f_track_step"),1,50,1," %")}
-        <div class="hint">${T("f_track_step_hint")}</div>`:""}`}
+        ${rng("awning_track_step",this._hl(T("f_track_step"),"f_track_step_hint"),1,50,1," %")}
+        ${this._ht("f_track_step_hint")}`:""}`}
       <div class="field"><label><input type="checkbox" .checked=${!!s.blind_drive}
-        @change=${e=>{s.blind_drive=e.target.checked;this.requestUpdate();}}> ${T("f_blind_drive")}</label>
-        <div class="hint">${T("f_blind_drive_hint")}</div></div>
+        @change=${e=>{s.blind_drive=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_blind_drive"),"f_blind_drive_hint")}</label>
+        ${this._ht("f_blind_drive_hint")}</div>
       ${win?"":this._renderMyPosition(s,ep,pct)}
 
       `)}${win?"":this._sec("mdi:weather-night","sec_awning_dusk","sec_awning_dusk_sub",html`
@@ -7449,12 +7523,12 @@ class ShutterPilotPanel extends PanelBase {
 
       `)}${this._sec("mdi:sun-compass",K("sec_awning_sun","sec_window_sun"),K("sec_awning_sun_sub","sec_window_sun_sub"),html`
       <div class="field"><label><input type="checkbox" .checked=${!!s.sun_geometry_override}
-        @change=${e=>{s.sun_geometry_override=e.target.checked;this.requestUpdate();}}> ${T("f_geo_override")}</label>
-        <div class="hint">${T("f_geo_override_hint")}</div></div>
+        @change=${e=>{s.sun_geometry_override=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_geo_override"),"f_geo_override_hint")}</label>
+        ${this._ht("f_geo_override_hint")}</div>
       ${s.sun_geometry_override?html`
         <div class="field"><label><input type="checkbox" .checked=${s.elevation_enabled!==false}
-          @change=${e=>{s.elevation_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_elev_enabled")}</label>
-          <div class="hint">${T("f_elev_enabled_hint")}</div></div>
+          @change=${e=>{s.elevation_enabled=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_elev_enabled"),"f_elev_enabled_hint")}</label>
+          ${this._ht("f_elev_enabled_hint")}</div>
         ${s.elevation_enabled!==false?html`
           ${rng("elevation_min",T("f_elev_min"),-5,45,0.5,"°")}
           ${rng("elevation_max",T("f_elev_max"),-5,90,0.5,"°")}`:""}
@@ -7469,9 +7543,9 @@ class ShutterPilotPanel extends PanelBase {
             </div></div>
           ${rng("azimuth_min",T("f_azimuth_min"),0,360,5,"°")}
           ${rng("azimuth_max",T("f_azimuth_max"),0,360,5,"°")}`:""}`:""}
-      ${this._timeField(s,"shade_from",T("f_shade_from"),"09:00",true)}
-      ${this._timeField(s,"shade_to",T("f_shade_to"),"20:00",true)}
-      <div class="hint">${T("f_shade_hours_shutter_hint")}</div>
+      ${this._timeField(s,"shade_from",this._hl(T("f_shade_from"),"f_shade_hours_shutter_hint"),"09:00",true)}
+      ${this._timeField(s,"shade_to",this._hl(T("f_shade_to"),"f_shade_hours_shutter_hint"),"20:00",true)}
+      ${this._ht("f_shade_hours_shutter_hint")}
       <div class="hint">${T(K("f_awning_cond_hint","f_window_cond_hint"))}</div>
       ${this._renderConditionSlots(s,ep)}`)}
 
@@ -7493,11 +7567,11 @@ class ShutterPilotPanel extends PanelBase {
     const T=k=>this.t(k);
     if(!s.blind_drive)return "";
     return html`
-      ${ep("my_position_entity",T("f_my_position"),["button","input_button","scene","script"])}
-      <div class="hint">${T("f_my_position_hint")}</div>
+      ${ep("my_position_entity",this._hl(T("f_my_position"),"f_my_position_hint"),["button","input_button","scene","script"])}
+      ${this._ht("f_my_position_hint")}
       ${s.my_position_entity?html`
-        ${pct("my_position_pct",T("f_my_position_pct"))}
-        <div class="hint">${T("f_my_position_pct_hint")}</div>`:""}`;
+        ${pct("my_position_pct",this._hl(T("f_my_position_pct"),"f_my_position_pct_hint"))}
+        ${this._ht("f_my_position_pct_hint")}`:""}`;
   }
   _renderGuardSlot(obj,slot,ep,rng,perAwning){
     const T=k=>this.t(k);
@@ -7545,18 +7619,18 @@ class ShutterPilotPanel extends PanelBase {
         ${eid&&!isBool&&!useStates&&wrongWay?html`<div class="hint warn">⚠️ ${T("f_guard_wrong_way"+sfx)}</div>`:""}
         ${cold&&eid&&!isBool&&!useStates&&Number.isFinite(on)&&!blank(onRaw)&&on>10?html`<div class="hint warn">⚠️ ${T("f_cold_high_warn").replace("{x}",String(on))}</div>`:""}
         ${eid&&!isBool&&!useStates?html`
-          ${this._numOpt(obj,`sun_cond_${slot}_on_above`,T("f_guard_on_"+(inverted?"below":"above")))}
-          ${this._numOpt(obj,`sun_cond_${slot}_off_below`,T("f_guard_off_"+(inverted?"above":"below")))}
-          <div class="hint">${T("f_guard_hyst_hint")}</div>
+          ${this._numOpt(obj,`sun_cond_${slot}_on_above`,this._hl(T("f_guard_on_"+(inverted?"below":"above")),"f_guard_hyst_hint#"+slot))}
+          ${this._numOpt(obj,`sun_cond_${slot}_off_below`,this._hl(T("f_guard_off_"+(inverted?"above":"below")),"f_guard_hyst_hint#"+slot))}
+          ${this._ht("f_guard_hyst_hint#"+slot)}
           ${FORCED_BELOW_SLOTS.includes(slot)?"":this._renderInvertCheckbox(obj,slot,true)}`:""}
         ${eid&&isBool&&!useStates?html`<div class="hint">${T("f_guard_bin_hint"+sfx)}</div>
           ${this._renderInvertCheckbox(obj,slot,false)}`:""}
-        ${eid?rng(`guard_${slot}_lockout`,T("f_guard_lockout"+sfx),0,120,5," min"):""}
+        ${eid?rng(`guard_${slot}_lockout`,this._hl(T("f_guard_lockout"+sfx),"f_guard_lockout_hint_"+slot),0,120,5," min"):""}
         ${/* Je Slot ein eigener Text. Der eine Satz ueber die Boe stand vorher
              auch unter Regen und Frost – bei Frost beschreibt er das Gegenteil
              dessen, was die Sperrzeit dort tut (Vorgabe 0, weil Frost nicht
              boeig kommt). Gemeldet als Textfehler, war aber einer. */""}
-        ${eid?html`<div class="hint">${T("f_guard_lockout_hint_"+slot)}</div>`:""}
+        ${eid?this._ht("f_guard_lockout_hint_"+slot):""}
       </div>`;
   }
   /* Aus einem bestehenden Rollladen eine Markise machen. Die Schlüssel, die
@@ -7599,9 +7673,9 @@ class ShutterPilotPanel extends PanelBase {
       <input type="range" min="0" max="100" .value=${pctValue(s,k)} @input=${e=>{s[k]=Number(e.target.value);this.requestUpdate();}}>
       <span class="slider-val">${pctValue(s,k)}%</span></div></div>`;
     const ep=(k,lbl,domains,hint=null)=>this._entityField(s,k,lbl,domains,hint);
-    const pctRange=(k,lbl,min,max,step=1,suffix="")=>html`<div class="field"><label>${lbl}</label><div class="slider-row">
-      <input type="range" min="${min}" max="${max}" step="${step}" .value=${s[k]??min} @input=${e=>{s[k]=Number(e.target.value);this.requestUpdate();}}>
-      <span class="slider-val">${s[k]??min}${suffix}</span></div></div>`;
+    const pctRange=(k,lbl,min,max,step=1,suffix="",dflt=min)=>html`<div class="field"><label>${lbl}</label><div class="slider-row">
+      <input type="range" min="${min}" max="${max}" step="${step}" .value=${s[k]??dflt} @input=${e=>{s[k]=Number(e.target.value);this.requestUpdate();}}>
+      <span class="slider-val">${s[k]??dflt}${suffix}</span></div></div>`;
     /* "Unveraendert" je Zustand: nur mit Lamellen, sonst bliebe nichts zu
        fahren. Ist der Haken gesetzt, entfaellt der Schieber - eine Zahl, die
        nicht gilt, waere genau die Sorte Einstellung, die gespeichert,
@@ -7626,8 +7700,8 @@ class ShutterPilotPanel extends PanelBase {
         .replace("{name}",this._duplicateCover(s).name||this._duplicateCover(s).cover_entity_id)}</div>`:""}
       ${f("name",T("f_name"))}
       <div class="field"><label><input type="checkbox" .checked=${s.automation_enabled!==false}
-        @change=${e=>{s.automation_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_shutter_auto")}</label>
-        <div class="hint">${T("f_shutter_auto_hint")}</div></div>
+        @change=${e=>{s.automation_enabled=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_shutter_auto"),"f_shutter_auto_hint")}</label>
+        ${this._ht("f_shutter_auto_hint")}</div>
       ${this._renderCopyFrom(d,s)}
 
       `)}${this._sec("mdi:map-marker","sec_areas","sec_areas_sub",html`
@@ -7643,20 +7717,19 @@ class ShutterPilotPanel extends PanelBase {
            am Bereich, Position am Rollladen. Ohne Bedingung im Bereich bleibt
            sie wirkungslos, deshalb der Hinweis. */""}
       ${this._adv(s.position_sun_protect_alt!==""&&s.position_sun_protect_alt!=null,html`<div class="field"><label><input type="checkbox" .checked=${s.position_sun_protect_alt!==""&&s.position_sun_protect_alt!=null}
-        @change=${e=>{s.position_sun_protect_alt=e.target.checked?30:"";this.requestUpdate();}}> ${T("f_pos_sun_alt")}</label>
-        <div class="hint">${T("f_pos_sun_alt_hint")}</div></div>
+        @change=${e=>{s.position_sun_protect_alt=e.target.checked?30:"";this.requestUpdate();}}> ${this._hl(T("f_pos_sun_alt"),"f_pos_sun_alt_hint")}</label>
+        ${this._ht("f_pos_sun_alt_hint")}</div>
       ${s.position_sun_protect_alt!==""&&s.position_sun_protect_alt!=null?pct("position_sun_protect_alt",T("f_pos_sun_alt_val")):""}`)}
       ${this._adv([1,2,3].some(n=>(s["position_sun_protect_l"+n]!==""&&s["position_sun_protect_l"+n]!=null)||!!s["keep_position_sun_protect_l"+n]),html`${[1,2,3].map(n=>{const pk=`position_sun_protect_l${n}`,fk=`keep_position_sun_protect_l${n}`,tk=`tilt_sun_protect_l${n}`;
         const on=(s[pk]!==""&&s[pk]!=null)||(s.tilt_enabled&&!!s[fk]);
         return html`<div class="field"><label><input type="checkbox" .checked=${on}
-          @change=${e=>{if(e.target.checked){s[pk]=50;if(s.tilt_enabled&&s[tk]==null)s[tk]=s.tilt_sun_protect!=null?s.tilt_sun_protect:50;}else{s[pk]="";s[fk]=false;s[tk]="";}this.requestUpdate();}}> ${T("f_pos_lvl")} ${n}</label>
-          ${n===1?html`<div class="hint">${T("f_pos_lvl_hint")}</div>`:""}</div>
+          @change=${e=>{if(e.target.checked){s[pk]=50;if(s.tilt_enabled&&s[tk]==null)s[tk]=s.tilt_sun_protect!=null?s.tilt_sun_protect:50;}else{s[pk]="";s[fk]=false;s[tk]="";}this.requestUpdate();}}> ${n===1?this._hl(T("f_pos_lvl")+" 1","f_pos_lvl_hint"):T("f_pos_lvl")+" "+n}</label>
+          ${n===1?this._ht("f_pos_lvl_hint"):""}</div>
           ${on?html`${keepRow(pk,fk,T("f_pos_lvl_val"),"f_keep_position","f_keep_position_on",pct)}${s.tilt_enabled?pct(tk,T("f_tilt_lvl")):""}`:""}`;})}`)}
       ${/* Sichtschutz: eine Entitaet stellt den Rollladen auf eigene Position und
            Lamellen, solange sie an ist. Opt-in; ohne Entitaet keine Wirkung. */""}
-      ${this._adv(!!(s.privacy_entity||s.privacy2_entity),html`${ep("privacy_entity",T("f_privacy_entity"),["binary_sensor","light","switch","input_boolean","media_player"])}
-      <div class="hint">${T("f_privacy_hint")}</div>
-      <div class="hint">${T("f_privacy_tv")}</div>
+      ${this._adv(!!(s.privacy_entity||s.privacy2_entity),html`${ep("privacy_entity",this._hl(T("f_privacy_entity"),"f_privacy_hint+f_privacy_tv"),["binary_sensor","light","switch","input_boolean","media_player"])}
+      ${this._ht("f_privacy_hint+f_privacy_tv")}
       ${s.privacy_entity?html`
         <div class="field"><label><input type="checkbox" .checked=${!!s.privacy_invert}
           @change=${e=>{s.privacy_invert=e.target.checked;this.requestUpdate();}}> ${T("f_privacy_invert")}</label></div>
@@ -7666,20 +7739,20 @@ class ShutterPilotPanel extends PanelBase {
         ${!s.tilt_enabled&&s.privacy_sun&&!s.keep_position_privacy_sun
           ?html`${s.keep_position_privacy?html`<div class="field"><label>${T("f_privacy_pos")}</label><div class="hint">${T("f_keep_position_on")}</div></div>`:pct("position_privacy",T("f_privacy_pos"))}
             <div class="field"><label><input type="checkbox" .checked=${!!s.keep_position_privacy}
-              @change=${e=>{s.keep_position_privacy=e.target.checked;this.requestUpdate();}}> ${T("f_keep_position")}</label>
-              <div class="hint">${T("f_privacy_keep_hint")}</div></div>`
+              @change=${e=>{s.keep_position_privacy=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_keep_position"),"f_privacy_keep_hint")}</label>
+              ${this._ht("f_privacy_keep_hint")}</div>`
           :keepRow("position_privacy","keep_position_privacy",T("f_privacy_pos"),"f_keep_position","f_keep_position_on",pct)}
         ${s.tilt_enabled?pct("tilt_privacy",T("f_privacy_tilt")):""}
         <div class="field"><label><input type="checkbox" .checked=${!!s.privacy_sun}
-          @change=${e=>{s.privacy_sun=e.target.checked;this.requestUpdate();}}> ${T("f_privacy_sun")}</label>
-          <div class="hint">${T("f_privacy_sun_hint")}</div></div>
+          @change=${e=>{s.privacy_sun=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_privacy_sun"),"f_privacy_sun_hint")}</label>
+          ${this._ht("f_privacy_sun_hint")}</div>
         ${s.privacy_sun?html`
           ${keepRow("position_privacy_sun","keep_position_privacy_sun",T("f_privacy_sun_pos"),"f_keep_position","f_keep_position_on",pct)}
           ${s.tilt_enabled?pct("tilt_privacy_sun",T("f_privacy_sun_tilt")):""}`:""}`:""}
       ${/* Zweite Stufe mit eigener Entitaet; sie hat Vorrang. */""}
       ${s.privacy_entity||s.privacy2_entity?html`
-        ${ep("privacy2_entity",T("f_privacy2_entity"),["binary_sensor","light","switch","input_boolean","media_player"])}
-        <div class="hint">${T("f_privacy2_hint")}</div>
+        ${ep("privacy2_entity",this._hl(T("f_privacy2_entity"),"f_privacy2_hint"),["binary_sensor","light","switch","input_boolean","media_player"])}
+        ${this._ht("f_privacy2_hint")}
         ${s.privacy2_entity?html`
           <div class="field"><label><input type="checkbox" .checked=${!!s.privacy2_invert}
             @change=${e=>{s.privacy2_invert=e.target.checked;this.requestUpdate();}}> ${T("f_privacy_invert")}</label></div>
@@ -7687,8 +7760,8 @@ class ShutterPilotPanel extends PanelBase {
           ${s.tilt_enabled?pct("tilt_privacy2",T("f_privacy2_tilt")):""}`:""}`:""}`)}
       ${/* Zweite Oeffnungsstufe: morgens nur die Lamellen, spaeter ganz hoch. */""}
       ${this._adv(!!s.open_stage2,html`<div class="field"><label><input type="checkbox" .checked=${!!s.open_stage2}
-        @change=${e=>{s.open_stage2=e.target.checked;if(e.target.checked&&!s.open_stage2_time)s.open_stage2_time="10:00";this.requestUpdate();}}> ${T("f_open2")}</label>
-        <div class="hint">${T("f_open2_hint")}</div></div>
+        @change=${e=>{s.open_stage2=e.target.checked;if(e.target.checked&&!s.open_stage2_time)s.open_stage2_time="10:00";this.requestUpdate();}}> ${this._hl(T("f_open2"),"f_open2_hint")}</label>
+        ${this._ht("f_open2_hint")}</div>
       ${s.open_stage2?html`${this._timeField(s,"open_stage2_time",T("f_open2_time"),"10:00")}
         ${ep("open_stage2_entity",T("f_open2_entity"),["binary_sensor","input_boolean","switch","light","person"])}
         ${keepRow("position_open_stage2","keep_position_open_stage2",T("f_open2_pos"),"f_keep_position","f_keep_position_on",pct)}
@@ -7697,8 +7770,8 @@ class ShutterPilotPanel extends PanelBase {
            ist (oder ab einer Uhrzeit / unter einer Bedingung) eine Nachtstellung.
            Ohne einen der drei Ausloeser faehrt sie nie - deshalb die Warnung. */""}
       ${this._adv(!!s.close_stage2,html`<div class="field"><label><input type="checkbox" .checked=${!!s.close_stage2}
-        @change=${e=>{s.close_stage2=e.target.checked;if(e.target.checked){if(s.close_stage2_lux==null||s.close_stage2_lux==="")s.close_stage2_lux=2;if(s.close_stage2_minutes==null||s.close_stage2_minutes==="")s.close_stage2_minutes=5;}this.requestUpdate();}}> ${T("f_close2")}</label>
-        <div class="hint">${T("f_close2_hint")}</div></div>
+        @change=${e=>{s.close_stage2=e.target.checked;if(e.target.checked){if(s.close_stage2_lux==null||s.close_stage2_lux==="")s.close_stage2_lux=2;if(s.close_stage2_minutes==null||s.close_stage2_minutes==="")s.close_stage2_minutes=5;}this.requestUpdate();}}> ${this._hl(T("f_close2"),"f_close2_hint")}</label>
+        ${this._ht("f_close2_hint")}</div>
       ${s.close_stage2?html`${ep("close_stage2_lux_entity",T("f_close2_lux_entity"),["sensor"])}
         ${s.close_stage2_lux_entity?html`<div class="field"><label>${T("f_close2_lux")}</label><input type="number" min="0" step="1" .value=${s.close_stage2_lux??2}
           @input=${e=>{const v=e.target.value.trim();s.close_stage2_lux=v===""?"":Number(v);}}></div>
@@ -7712,15 +7785,15 @@ class ShutterPilotPanel extends PanelBase {
         ${s.tilt_enabled?pct("tilt_closed_stage2",T("f_close2_tilt")):""}`:""}`)}
       ${/* Adventszeit: abends nur bis hierher, spaeter ganz zu (Zeit am Bereich). */""}
       ${this._adv(!!s.advent,html`<div class="field"><label><input type="checkbox" .checked=${!!s.advent}
-        @change=${e=>{s.advent=e.target.checked;if(e.target.checked&&(s.position_advent==null||s.position_advent===""))s.position_advent=50;this.requestUpdate();}}> ${T("f_advent_shutter")}</label>
-        <div class="hint">${T("f_advent_shutter_hint")}</div></div>
+        @change=${e=>{s.advent=e.target.checked;if(e.target.checked&&(s.position_advent==null||s.position_advent===""))s.position_advent=50;this.requestUpdate();}}> ${this._hl(T("f_advent_shutter"),"f_advent_shutter_hint")}</label>
+        ${this._ht("f_advent_shutter_hint")}</div>
       ${s.advent?html`${!(d.areas||[]).some(x=>x.id===s.area_down_id&&x.advent)?html`<div class="hint warn">⚠️ ${T("f_advent_area_off")}</div>`:""}
         ${keepRow("position_advent","keep_position_advent",T("f_advent_pos"),"f_keep_position","f_keep_position_on",pct)}
         ${s.tilt_enabled?keepRow("tilt_advent","keep_tilt_advent",T("f_advent_tilt"),"f_keep_tilt","f_keep_tilt_on",pct):""}`:""}`)}
       ${/* Insektenschutz (Claus #267): einmal am Tag kurz ganz hoch und zurueck. */""}
       ${this._adv(!!s.insect_guard,html`<div class="field"><label><input type="checkbox" .checked=${!!s.insect_guard}
-        @change=${e=>{s.insect_guard=e.target.checked;if(e.target.checked){if(!s.insect_guard_from)s.insect_guard_from="11:00";if(!s.insect_guard_to)s.insect_guard_to="16:00";}this.requestUpdate();}}> ${T("f_insect")}</label>
-        <div class="hint">${T("f_insect_hint")}</div></div>
+        @change=${e=>{s.insect_guard=e.target.checked;if(e.target.checked){if(!s.insect_guard_from)s.insect_guard_from="11:00";if(!s.insect_guard_to)s.insect_guard_to="16:00";}this.requestUpdate();}}> ${this._hl(T("f_insect"),"f_insect_hint")}</label>
+        ${this._ht("f_insect_hint")}</div>
       ${s.insect_guard?html`${this._timeField(s,"insect_guard_from",T("f_insect_from"),"11:00")}
         ${this._timeField(s,"insect_guard_to",T("f_insect_to"),"16:00")}
         ${ep("insect_guard_temp_entity",T("f_insect_temp_entity"),["sensor"])}
@@ -7731,8 +7804,8 @@ class ShutterPilotPanel extends PanelBase {
           @change=${e=>{s.insect_guard_invert=e.target.checked;this.requestUpdate();}}> ${T("f_insect_invert")}</label></div>`:""}`:""}`)}
       ${/* Referenzfahrt: in festem Abstand nachts auf "auf" und "zu" und zurueck. */""}
       ${this._adv(!!s.reference_run,html`<div class="field"><label><input type="checkbox" .checked=${!!s.reference_run}
-        @change=${e=>{s.reference_run=e.target.checked;if(e.target.checked){if(s.reference_run_days==null)s.reference_run_days=30;if(!s.reference_run_time)s.reference_run_time="03:00";}this.requestUpdate();}}> ${T("f_refrun")}</label>
-        <div class="hint">${T("f_refrun_hint")}</div></div>
+        @change=${e=>{s.reference_run=e.target.checked;if(e.target.checked){if(s.reference_run_days==null)s.reference_run_days=30;if(!s.reference_run_time)s.reference_run_time="03:00";}this.requestUpdate();}}> ${this._hl(T("f_refrun"),"f_refrun_hint")}</label>
+        ${this._ht("f_refrun_hint")}</div>
       ${s.reference_run?html`${pctRange("reference_run_days",T("f_refrun_days"),1,365,1," d")}
         ${this._timeField(s,"reference_run_time",T("f_refrun_time"),"03:00")}
         <div class="field"><label>${T("f_refrun_weekday")}</label>
@@ -7741,26 +7814,26 @@ class ShutterPilotPanel extends PanelBase {
             <option value="" ?selected=${s.reference_run_weekday==null||s.reference_run_weekday===""}>${T("f_refrun_any")}</option>
             ${[0,1,2,3,4,5,6].map(d=>html`<option value="${d}" ?selected=${String(s.reference_run_weekday)===String(d)}>${new Date(2024,0,1+d).toLocaleDateString(this._lang,{weekday:"long"})}</option>`)}
           </select></div>
-        ${pctRange("reference_run_monthday",T("f_refrun_monthday"),0,31,1)}
-        <div class="hint">${T("f_refrun_day_hint")}</div>
+        ${pctRange("reference_run_monthday",this._hl(T("f_refrun_monthday"),"f_refrun_day_hint"),0,31,1)}
+        ${this._ht("f_refrun_day_hint")}
         <div class="field"><label><input type="checkbox" .checked=${!!s.reference_run_full}
-          @change=${e=>{s.reference_run_full=e.target.checked;this.requestUpdate();}}> ${T("f_refrun_full")}</label>
-          <div class="hint">${T("f_refrun_full_hint")}</div></div>`:""}`)}
-      ${this._adv(!!s.position_sun_protect_entity,html`${ep("position_sun_protect_entity",T("f_pos_sun_entity"),["input_number","number","sensor"])}
-      <div class="hint">${T("f_pos_sun_entity_hint")}</div>`)}
+          @change=${e=>{s.reference_run_full=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_refrun_full"),"f_refrun_full_hint")}</label>
+          ${this._ht("f_refrun_full_hint")}</div>`:""}`)}
+      ${this._adv(!!s.position_sun_protect_entity,html`${ep("position_sun_protect_entity",this._hl(T("f_pos_sun_entity"),"f_pos_sun_entity_hint"),["input_number","number","sensor"])}
+      ${this._ht("f_pos_sun_entity_hint")}`)}
       ${this._adv(s.position_closed_alt!==""&&s.position_closed_alt!=null,html`<div class="field"><label><input type="checkbox" .checked=${s.position_closed_alt!==""&&s.position_closed_alt!=null}
-        @change=${e=>{s.position_closed_alt=e.target.checked?50:"";this.requestUpdate();}}> ${T("f_pos_closed_alt")}</label>
-        <div class="hint">${T("f_pos_closed_alt_hint")}</div></div>
+        @change=${e=>{s.position_closed_alt=e.target.checked?50:"";this.requestUpdate();}}> ${this._hl(T("f_pos_closed_alt"),"f_pos_closed_alt_hint")}</label>
+        ${this._ht("f_pos_closed_alt_hint")}</div>
       ${s.position_closed_alt!==""&&s.position_closed_alt!=null?pct("position_closed_alt",T("f_pos_closed_alt_val")):""}`)}
       ${this._adv(s.position_closed_frost!==""&&s.position_closed_frost!=null,html`<div class="field"><label><input type="checkbox" .checked=${s.position_closed_frost!==""&&s.position_closed_frost!=null}
-        @change=${e=>{s.position_closed_frost=e.target.checked?10:"";this.requestUpdate();}}> ${T("f_pos_closed_frost")}</label>
-        <div class="hint">${T("f_pos_closed_frost_hint")}</div></div>
+        @change=${e=>{s.position_closed_frost=e.target.checked?10:"";this.requestUpdate();}}> ${this._hl(T("f_pos_closed_frost"),"f_pos_closed_frost_hint")}</label>
+        ${this._ht("f_pos_closed_frost_hint")}</div>
       ${s.position_closed_frost!==""&&s.position_closed_frost!=null?pct("position_closed_frost",T("f_pos_closed_frost_val")):""}`)}
       ${/* Gegenstueck fuer die Hochfahrt (MartyBr #268): dieselbe Frost-Bedingung
            des Bereichs, der hochfaehrt; bei Frost nicht bis in den Kasten. */""}
       ${this._adv(s.position_open_frost!==""&&s.position_open_frost!=null,html`<div class="field"><label><input type="checkbox" .checked=${s.position_open_frost!==""&&s.position_open_frost!=null}
-        @change=${e=>{s.position_open_frost=e.target.checked?80:"";this.requestUpdate();}}> ${T("f_pos_open_frost")}</label>
-        <div class="hint">${T("f_pos_open_frost_hint")}</div></div>
+        @change=${e=>{s.position_open_frost=e.target.checked?80:"";this.requestUpdate();}}> ${this._hl(T("f_pos_open_frost"),"f_pos_open_frost_hint")}</label>
+        ${this._ht("f_pos_open_frost_hint")}</div>
       ${s.position_open_frost!==""&&s.position_open_frost!=null?pct("position_open_frost",T("f_pos_open_frost_val")):""}`)}
 
       `)}${this._xsec(s.shading_enabled===false||!!s.sun_geometry_override||!!s.shade_from||!!s.shade_to||Object.keys(s).some(k=>/^sun_cond_[a-d]_entity$/.test(k)&&!!s[k]),"mdi:sun-compass","sec_shutter_sun","sec_shutter_sun_sub",html`
@@ -7769,20 +7842,20 @@ class ShutterPilotPanel extends PanelBase {
            Automatik-Schalter am Rollladen – der haelt auch das morgendliche
            Hochfahren an, und gefragt war „dieses Fenster nie beschatten". */""}
       <div class="field"><label><input type="checkbox" .checked=${s.shading_enabled!==false}
-        @change=${e=>{s.shading_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_shading_enabled")}</label>
-        <div class="hint">${T("f_shading_enabled_hint")}</div></div>
+        @change=${e=>{s.shading_enabled=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_shading_enabled"),"f_shading_enabled_hint")}</label>
+        ${this._ht("f_shading_enabled_hint")}</div>
       ${s.shading_enabled===false?"":html`
       <div class="field"><label><input type="checkbox" .checked=${!!s.sun_geometry_override}
-        @change=${e=>{s.sun_geometry_override=e.target.checked;this.requestUpdate();}}> ${T("f_geo_override")}</label>
-        <div class="hint">${T("f_geo_override_hint")}</div></div>
+        @change=${e=>{s.sun_geometry_override=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_geo_override"),"f_geo_override_hint")}</label>
+        ${this._ht("f_geo_override_hint")}</div>
       ${/* Direkt unter den Haken, nicht hinter den Bedingungsblock: sonst hakt
            man an, sieht darunter die Bedingungen erscheinen – und findet die
            Felder nie, die der Haken tatsächlich freischaltet. Genau so ist im
            Forum eine Beschattung eingerichtet worden, die nie lief. */""}
       ${s.sun_geometry_override?html`
         <div class="field"><label><input type="checkbox" .checked=${s.elevation_enabled!==false}
-          @change=${e=>{s.elevation_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_elev_enabled")}</label>
-          <div class="hint">${T("f_elev_enabled_hint")}</div></div>
+          @change=${e=>{s.elevation_enabled=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_elev_enabled"),"f_elev_enabled_hint")}</label>
+          ${this._ht("f_elev_enabled_hint")}</div>
         ${s.elevation_enabled!==false?html`
           ${pctRange("elevation_min",T("f_elev_min"),-5,45,0.5,"°")}
           ${pctRange("elevation_max",T("f_elev_max"),-5,90,0.5,"°")}`:""}
@@ -7801,9 +7874,9 @@ class ShutterPilotPanel extends PanelBase {
            bleibt in den Ferien bis neun dunkel"), nicht der ganze Bereich.
            Leer heisst: der Bereichswert gilt – wie bei den Bedingungen und
            anders als bei der Geometrie, die am Haken haengt. */""}
-      ${this._timeField(s,"shade_from",T("f_shade_from"),"09:00",true)}
-      ${this._timeField(s,"shade_to",T("f_shade_to"),"20:00",true)}
-      <div class="hint">${T("f_shade_hours_shutter_hint")}</div>
+      ${this._timeField(s,"shade_from",this._hl(T("f_shade_from"),"f_shade_hours_shutter_hint"),"09:00",true)}
+      ${this._timeField(s,"shade_to",this._hl(T("f_shade_to"),"f_shade_hours_shutter_hint"),"20:00",true)}
+      ${this._ht("f_shade_hours_shutter_hint")}
       <div class="hint">${T("f_shutter_cond_hint")}</div>
       ${this._renderConditionSlots(s,ep)}`}
 
@@ -7817,11 +7890,11 @@ class ShutterPilotPanel extends PanelBase {
            zweimal, und ein zweiter Satz Woerter waere nur eine weitere Zeile
            zum Uebersehen. */""}
       ${s.window_entity_id?html`
-        ${ep("window_entity_id_2",T("f_window_sensor_2"),["binary_sensor","sensor"],HINTS.window)}
-        <div class="hint">${T("f_window_sensor_2_hint")}</div>`:""}
+        ${ep("window_entity_id_2",this._hl(T("f_window_sensor_2"),"f_window_sensor_2_hint"),["binary_sensor","sensor"],HINTS.window)}
+        ${this._ht("f_window_sensor_2_hint")}`:""}
       ${s.window_entity_id||s.window_tilted_entity_id?html`
-        ${ep("window_tilted_entity_id",T("f_window_tilt_sensor"),["binary_sensor","sensor"],HINTS.window)}
-        <div class="hint">${T("f_window_tilt_sensor_hint")}</div>`:""}
+        ${ep("window_tilted_entity_id",this._hl(T("f_window_tilt_sensor"),"f_window_tilt_sensor_hint"),["binary_sensor","sensor"],HINTS.window)}
+        ${this._ht("f_window_tilt_sensor_hint")}`:""}
       ${/* Ohne Kontakt gibt es keinen Fensterzustand – Zustaende, Positionen und
            Haken dazu waeren nur Zeilen zum Ueberlesen (Tristan). Gespeicherte
            Werte bleiben, sie wirken ohne Kontakt ohnehin nicht. */""}
@@ -7830,70 +7903,70 @@ class ShutterPilotPanel extends PanelBase {
       ${this._renderWinStateHint(s)}
       ${sel("window_tilted_state",T("f_win_tilt"),
         [{v:"none",l:T("f_win_tilt_none")},...WIN_TILT_OPTS.filter(x=>x!=="none").map(x=>({v:x,l:x}))])}
-      ${(s.window_tilted_state&&s.window_tilted_state!=="none")||s.window_tilted_entity_id
+      ${knowsTilt(s)
         ? html`${pct("position_when_window_open",T("f_pos_win_open"))}
                ${pct("position_when_window_tilted",T("f_pos_win_tilt"))}`
         /* Zweiwertiger Kontakt: gefahren wird die Kipp-Position, auch bei
            "offen" - offen und gekippt sind nicht zu unterscheiden. Zwei
            Schieber nebeneinander liessen den oberen wie den wirksamen
            aussehen, und der eingestellte Wert kam nie zum Zug. */
-        : html`${pct("position_when_window_tilted",T("f_pos_win_2state"))}
-               <div class="hint">${T("f_pos_win_tilt_2state_hint")}</div>`}
-      ${this._adv(s.window_react===false,html`<div class="field"><label><input type="checkbox" .checked=${s.window_react!==false} @change=${e=>{s.window_react=e.target.checked;this.requestUpdate();}}> ${T("f_window_react")}</label>
-        <div class="hint">${T("f_window_react_hint")}</div></div>`)}
+        : html`${pct("position_when_window_tilted",this._hl(T("f_pos_win_2state"),"f_pos_win_tilt_2state_hint"))}
+               ${this._ht("f_pos_win_tilt_2state_hint")}`}
+      ${this._adv(s.window_react===false,html`<div class="field"><label><input type="checkbox" .checked=${s.window_react!==false} @change=${e=>{s.window_react=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_window_react"),"f_window_react_hint")}</label>
+        ${this._ht("f_window_react_hint")}</div>`)}
       <div class="field"><label><input type="checkbox" .checked=${!!s.lock_protection} @change=${e=>{s.lock_protection=e.target.checked;this.requestUpdate();}}> ${T("f_lock")}</label></div>
       ${s.lock_protection?pct("min_position_when_open",T("f_min_pos")):""}
-      <div class="field"><label><input type="checkbox" .checked=${!!s.drive_after_close} @change=${e=>{s.drive_after_close=e.target.checked;this.requestUpdate();}}> ${T("f_drive_after")}</label>
-        <div class="hint">${T("f_drive_after_hint")}</div></div>
-      ${this._adv(!!s.drive_after_close_up,html`<div class="field"><label><input type="checkbox" .checked=${!!s.drive_after_close_up} @change=${e=>{s.drive_after_close_up=e.target.checked;this.requestUpdate();}}> ${T("f_drive_after_up")}</label>
-        <div class="hint">${T("f_drive_after_up_hint")}</div></div>`)}
+      <div class="field"><label><input type="checkbox" .checked=${!!s.drive_after_close} @change=${e=>{s.drive_after_close=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_drive_after"),"f_drive_after_hint")}</label>
+        ${this._ht("f_drive_after_hint")}</div>
+      ${this._adv(!!s.drive_after_close_up,html`<div class="field"><label><input type="checkbox" .checked=${!!s.drive_after_close_up} @change=${e=>{s.drive_after_close_up=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_drive_after_up"),"f_drive_after_up_hint")}</label>
+        ${this._ht("f_drive_after_up_hint")}</div>`)}
       ${/* Ohne diesen Haken passiert bei offenem Fenster gar nichts – auch
            nicht die Teilfahrt, die der Fensterkontakt gefahren haette. Genau
            so gemeldet: "im Schlafzimmer hat sich gar nichts bewegt". Er steht
            unter dem Nachholen, weil er nur mit ihm zusammen etwas tut. */""}
       ${s.drive_after_close?html`
         <div class="field"><label><input type="checkbox" .checked=${!!s.window_vent_while_open}
-          @change=${e=>{s.window_vent_while_open=e.target.checked;this.requestUpdate();}}> ${T("f_vent_while_open")}</label>
-          <div class="hint">${T("f_vent_while_open_hint")}</div></div>`:""}
-      ${this._adv(s.window_close_debounce!=null&&Number(s.window_close_debounce)!==5,html`${pctRange("window_close_debounce",T("f_win_debounce"),0,30,1," s")}
-      <div class="hint">${T("f_win_debounce_hint")}</div>`)}
-      ${this._adv(Number(s.window_open_delay)>0,html`${pctRange("window_open_delay",T("f_win_open_delay"),0,60,1," s")}
-      <div class="hint">${T("f_win_open_delay_hint")}</div>`)}
-      ${this._adv(Number(s.window_close_delay_minutes)>0,html`${pctRange("window_close_delay_minutes",T("f_win_close_delay"),0,120,1," min")}
-      <div class="hint">${T("f_win_close_delay_hint")}</div>`)}
-      ${this._adv(Number(s.window_keep_open_minutes)>0,html`${pctRange("window_keep_open_minutes",T("f_win_keep_open"),0,240,5," min")}
-      <div class="hint">${T("f_win_keep_open_hint")}</div>`)}
+          @change=${e=>{s.window_vent_while_open=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_vent_while_open"),"f_vent_while_open_hint")}</label>
+          ${this._ht("f_vent_while_open_hint")}</div>`:""}
+      ${this._adv(s.window_close_debounce!=null&&Number(s.window_close_debounce)!==5,html`${pctRange("window_close_debounce",this._hl(T("f_win_debounce"),winHelp(s,"f_win_debounce_hint")),0,30,1," s",5)}
+      ${this._ht(winHelp(s,"f_win_debounce_hint"))}`)}
+      ${this._adv(Number(s.window_open_delay)>0,html`${pctRange("window_open_delay",this._hl(T("f_win_open_delay"),winHelp(s,"f_win_open_delay_hint")),0,60,1," s")}
+      ${this._ht(winHelp(s,"f_win_open_delay_hint"))}`)}
+      ${this._adv(Number(s.window_close_delay_minutes)>0,html`${pctRange("window_close_delay_minutes",this._hl(T("f_win_close_delay"),"f_win_close_delay_hint"),0,120,1," min")}
+      ${this._ht("f_win_close_delay_hint")}`)}
+      ${this._adv(Number(s.window_keep_open_minutes)>0,html`${pctRange("window_keep_open_minutes",this._hl(T("f_win_keep_open"),"f_win_keep_open_hint"),0,240,5," min")}
+      ${this._ht("f_win_keep_open_hint")}`)}
       `:html`<div class="hint">${T("f_window_none")}</div>`}
       ${this._adv(!!s.blind_drive,html`<div class="field"><label><input type="checkbox" .checked=${!!s.blind_drive}
-        @change=${e=>{s.blind_drive=e.target.checked;this.requestUpdate();}}> ${T("f_blind_drive")}</label>
-        <div class="hint">${T("f_blind_drive_hint")}</div></div>`)}
-      ${this._adv(!!s.automation_lock_entity,html`${ep("automation_lock_entity",T("f_lock_entity"),["binary_sensor","switch","input_boolean"])}
-      <div class="hint">${T("f_lock_entity_hint")}</div>
-      ${s.automation_lock_entity?html`<div class="field"><label><input type="checkbox" .checked=${s.lock_replay_restore!==false} @change=${e=>{s.lock_replay_restore=e.target.checked;this.requestUpdate();}}> ${T("f_lock_replay")}</label>
-        <div class="hint">${T("f_lock_replay_hint")}</div></div>`:""}`)}
+        @change=${e=>{s.blind_drive=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_blind_drive"),"f_blind_drive_hint")}</label>
+        ${this._ht("f_blind_drive_hint")}</div>`)}
+      ${this._adv(!!s.automation_lock_entity,html`${ep("automation_lock_entity",this._hl(T("f_lock_entity"),"f_lock_entity_hint"),["binary_sensor","switch","input_boolean"])}
+      ${this._ht("f_lock_entity_hint")}
+      ${s.automation_lock_entity?html`<div class="field"><label><input type="checkbox" .checked=${s.lock_replay_restore!==false} @change=${e=>{s.lock_replay_restore=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_lock_replay"),"f_lock_replay_hint")}</label>
+        ${this._ht("f_lock_replay_hint")}</div>`:""}`)}
       ${this._renderMyPosition(s,ep,pct)}
 
       `)}${this._xsec(!!s.tilt_enabled||this._hasTilt(s.cover_entity_id),"mdi:blinds-horizontal","sec_slats","sec_slats_sub",html`
-      <div class="field"><label><input type="checkbox" .checked=${!!s.tilt_enabled} @change=${e=>{s.tilt_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_tilt")}</label>
-        <div class="hint">${this._supportsTilt(s.cover_entity_id)?T("f_tilt_hint"):T("f_tilt_unsupported")}</div></div>
+      <div class="field"><label><input type="checkbox" .checked=${!!s.tilt_enabled} @change=${e=>{s.tilt_enabled=e.target.checked;this.requestUpdate();}}> ${this._supportsTilt(s.cover_entity_id)?this._hl(T("f_tilt"),"f_tilt_hint"):T("f_tilt")}</label>
+        ${this._supportsTilt(s.cover_entity_id)?this._ht("f_tilt_hint"):html`<div class="hint">${T("f_tilt_unsupported")}</div>`}</div>
       ${s.tilt_enabled?html`
         ${keepRow("tilt_open","keep_tilt_open",T("f_tilt_open"),"f_keep_tilt","f_keep_tilt_on",pct)}
         ${keepRow("tilt_closed","keep_tilt_closed",T("f_tilt_closed"),"f_keep_tilt","f_keep_tilt_on",pct)}
         ${keepRow("tilt_sun_protect","keep_tilt_sun_protect",T("f_tilt_sun"),"f_keep_tilt","f_keep_tilt_on",pct)}
         <div class="field"><label><input type="checkbox" .checked=${!!s.tilt_after_position}
-          @change=${e=>{s.tilt_after_position=e.target.checked;this.requestUpdate();}}> ${T("f_tilt_after_position")}</label>
-          <div class="hint">${T("f_tilt_after_position_hint")}</div></div>
+          @change=${e=>{s.tilt_after_position=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_tilt_after_position"),"f_tilt_after_position_hint")}</label>
+          ${this._ht("f_tilt_after_position_hint")}</div>
         <div class="field"><label><input type="checkbox" .checked=${!!s.tilt_hand_detect}
-          @change=${e=>{s.tilt_hand_detect=e.target.checked;this.requestUpdate();}}> ${T("f_tilt_hand")}</label>
-          <div class="hint">${T("f_tilt_hand_hint")}</div></div>`:""}`)}${(s.tilt_enabled||s.storm_guard)?this._xsec(!!s.storm_guard,"mdi:weather-windy","sec_storm","sec_storm_sub",html`
+          @change=${e=>{s.tilt_hand_detect=e.target.checked;this.requestUpdate();}}> ${this._hl(T("f_tilt_hand"),"f_tilt_hand_hint")}</label>
+          ${this._ht("f_tilt_hand_hint")}</div>`:""}`)}${(s.tilt_enabled||s.storm_guard)?this._xsec(!!s.storm_guard,"mdi:weather-windy","sec_storm","sec_storm_sub",html`
       <div class="field"><label><input type="checkbox" .checked=${!!s.storm_guard}
-        @change=${e=>{s.storm_guard=e.target.checked;if(e.target.checked){if(s.storm_position==null)s.storm_position=100;if(s.storm_tilt==null)s.storm_tilt=100;}this.requestUpdate();}}> ${T("f_storm_guard")}</label>
-        <div class="hint">${T("f_storm_guard_hint")}</div></div>
+        @change=${e=>{s.storm_guard=e.target.checked;if(e.target.checked){if(s.storm_position==null)s.storm_position=100;if(s.storm_tilt==null)s.storm_tilt=100;}this.requestUpdate();}}> ${this._hl(T("f_storm_guard"),"f_storm_guard_hint")}</label>
+        ${this._ht("f_storm_guard_hint")}</div>
       ${s.storm_guard?html`${pct("storm_position",T("f_storm_position"))}${pct("storm_tilt",T("f_storm_tilt"))}
         ${this._renderGuardSlot(s,"rwind",ep,pctRange,true)}`:""}`):""}
       ${this._xsec(!!s.frost_lock||!!s.emergency_ignore,"mdi:lock-outline","sec_frostlock","sec_frostlock_sub",html`
-      <div class="field"><label><input type="checkbox" .checked=${!!s.frost_lock} @change=${e=>{s.frost_lock=e.target.checked;if(!e.target.checked){s.frost_lock_position="";s.frost_lock_tilt="";}this.requestUpdate();}}> ${T("f_frost_lock")}</label>
-        <div class="hint">${T("f_frost_lock_hint")}</div>
+      <div class="field"><label><input type="checkbox" .checked=${!!s.frost_lock} @change=${e=>{s.frost_lock=e.target.checked;if(!e.target.checked){s.frost_lock_position="";s.frost_lock_tilt="";}this.requestUpdate();}}> ${this._hl(T("f_frost_lock"),"f_frost_lock_hint")}</label>
+        ${this._ht("f_frost_lock_hint")}
         ${s.frost_lock&&!(d.settings||{}).sun_cond_cold_entity?html`<div class="hint warn">⚠️ ${T("f_frost_lock_no_sensor")}</div>`:""}</div>
       ${s.frost_lock?html`
         <div class="field"><label><input type="checkbox" .checked=${s.frost_lock_position!==""&&s.frost_lock_position!=null}
@@ -7904,8 +7977,8 @@ class ShutterPilotPanel extends PanelBase {
             @change=${e=>{s.frost_lock_tilt=e.target.checked?100:"";this.requestUpdate();}}> ${T("f_frost_lock_tilt_on")}</label></div>
           ${s.frost_lock_tilt!==""&&s.frost_lock_tilt!=null?pct("frost_lock_tilt",T("f_frost_lock_tilt")):""}`:""}`:""}
       <div class="field"><label><input type="checkbox" .checked=${!!s.emergency_ignore}
-        @change=${e=>{if(e.target.checked)s.emergency_ignore=true;else delete s.emergency_ignore;this.requestUpdate();}}> ${T("f_emg_ignore")}</label>
-        <div class="hint">${T("f_emg_ignore_hint")}</div></div>`)}
+        @change=${e=>{if(e.target.checked)s.emergency_ignore=true;else delete s.emergency_ignore;this.requestUpdate();}}> ${this._hl(T("f_emg_ignore"),"f_emg_ignore_hint")}</label>
+        ${this._ht("f_emg_ignore_hint")}</div>`)}
 
       ${this._modeHint()}
       <div class="form-actions">

@@ -127,6 +127,8 @@ Im Dashboard (Block „Ganzes Haus") und oben in den Einstellungen steht der Sch
 
 Die übrigen Kapitel dieser Anleitung beschreiben die Experten-Ansicht.
 
+**Hilfe zu einer Einstellung:** Das Fragezeichen neben der Beschriftung klappt die Erklärung direkt darunter auf, ein zweiter Klick schließt sie. Warnungen stehen immer offen da.
+
 ## Konfiguration
 
 Die gesamte Konfiguration erfolgt über das **Shutter Pilot Sidebar-Panel**:
