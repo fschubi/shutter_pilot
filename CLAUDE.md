@@ -53,13 +53,14 @@ custom_components/shutter_pilot/
   cover_verify.py    Fahrtkontrolle: erreicht der Rollladen die Position?
   position_store.py  JSON-Speicher der letzten Positionen
   privacy.py         Sichtschutz: Entität stellt den Rollladen auf eigene Position
+  burglar.py         Einbruchschutz: wann er gilt; gefahren wird als höchste Stufe von privacy.py
   reference_run.py   Referenzfahrt für Raffstores (auf, zu, zurück)
   weather_data.py    Tagesvorhersage über weather.get_forecasts
   group_actions.py   Folgeaktion Licht je Bereich
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~8000 Z., ein File)
-tests/               pytest-Suite (1453 Tests)
+tests/               pytest-Suite (1503 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -304,7 +305,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.53.0: je 970 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.54.0: je 999 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -337,7 +338,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1453 Tests, ~90 s
+.venv/bin/pytest            # 1503 Tests, ~90 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -366,12 +367,26 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.53.1**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.54.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-28 – 2.54.0: Einbruchschutz (Olli/octek0815, simon42 #313)
+
+`burglar.py` entscheidet nur *wann* (Schloss, Sonnenhöhe, Slots `burglar_a/b`; dreiwertig: unbekannt
+lässt alles, wie es ist), Zustand in `hass.data[BURGLAR_DATA_KEY]` neben dem Entry (übersteht Speichern).
+Gefahren wird über `privacy.py` als höchste Stufe `ROLE_BURGLAR`: `privacy_active()` schließt sie ein,
+jeder Fahrweg, der den Sichtschutz fragt, hält damit auch hier. Wartezeit in beide Richtungen und ab dem
+Schließen des Fensters. `resolve_close_role()` liefert währenddessen `ROLE_BURGLAR` und merkt
+`_burglar_close`; `_planned_close()` holt Frost-/Lauabend-/Adventsstellung nach dem Ende nach.
+`restore_burglar()` läuft vor dem ersten Fahrweg. Steht der Rollladen schon richtig, geht kein Befehl
+raus. Panel: `_renderBurglarSettings()` (auch im Assistenten), `sec_burglar` in beiden Formularen,
+`r_burglar` nur gefragt, wenn das Haus ein Schloss kennt. i18n: 29 neue Schlüssel (je 999).
+**Verifiziert:** `tests/test_burglar.py` (49), `tests/panel/burglar.mjs` (23), 21 Gegenproben rot,
+Ansicht im Browser mit Lit-Ersatz (390/720 px). Nicht im echten HA geprüft.
 
 ### 2026-12-28 – 2.53.1: Angezeigte Uhrzeit = geltende Uhrzeit (Christian, simon42 #312)
 
@@ -424,25 +439,6 @@ Bereichs-Fahrweg mit `only` nach. Wer einen neuen automatischen Fahrweg baut, fr
 (13), `test_group_drive.py` (24), `test_hand_pause.py` (22), `drive_delay.mjs`/`shade_button.mjs`
 umgeschrieben, 32 Gegenproben (eine überlebt: doppelte Pausenprüfung, der Fahrweg fragt selbst).
 Nicht im echten HA geprüft.
-
-### 2026-12-08 – 2.51.0: Assistenten für Bereich, Rollladen, Einstellungen
-
-Panel-only. `_gOpen()` öffnet einen von drei Assistenten über eine Kopie (`g.o`/`g.orig`); Kapitel
-aus `_gChapters(g)` mit `ty` yn/ch/info, `get`/`set` auf denselben Schlüsseln wie die Formulare,
-`keys` für Zusammenfassung und „Eigene Einstellung“ (`get` → null, `__custom` stellt `keys` aus dem
-Original wieder her). Dieselbe Antwort wie im Original schreibt keine Vorgabe (`_gAnswer`).
-Vorlagen `GUIDE_TPL` je Art, `_gCoverPick` für neue Bereiche (quick_setup in einem Zug, danach
-Fertig-Seite). Einstellungen: `save_settings` nur bei sonstigen Änderungen, Ansicht und
-Benachrichtigung über ihre eigenen Befehle. ✨ je Listenzeile, `_gSecBtn()` je Abschnitt über
-`GUIDE_SEC` (Schlüssel in Anführungszeichen, sonst zählt `test_storm_and_lock_fields…` falsch),
-`__gInline` rendert mitbenutzte Abschnitte ohne Klappkopf. Erster Start = Bereich-Assistent.
-Nachgezogen: Sonnenhöhe/Zeitklammern (`SUN_BRACKET_KEYS`), WE-Fenster, Zeitraum (`_gSeason`),
-`a_sun_lvl`/`r_sun_lvl` (`SHADE_VARIANT_SLOTS`, Bedingung am Bereich, Höhe am Rollladen),
-`position_sun_protect_entity`, `privacy2_*`, `a_members` (`_gToMember` fragt bei Ungespeichertem).
-i18n: 271 neue Schlüssel (je 961). **Verifiziert:** `tests/panel/guide.mjs` (127: rendert jedes
-Kapitel in jeder Antwort mit echtem Deutsch, jeder Schlüssel gegen `const.py`, Rundprobe
-schreiben→lesen je Antwort), `wizard_again.mjs`/`ui_mode.mjs` umgeschrieben, 30 Gegenproben je
-≥1 rot. Nicht im echten HA geprüft.
 
 ## graphify
 

@@ -4,6 +4,17 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.54.0]
+
+### Neu
+- **Einbruchschutz** (Olli/octek0815, simon42 #313). Ist die Haustür abgeschlossen und draußen
+  dunkel, schließen ausgewählte Rollläden schon vor der normalen Schließzeit. Schloss, Sonnenhöhe,
+  Wartezeit und bis zu zwei Zusatzbedingungen (Anwesenheit, Licht) stehen unter Einstellungen, am
+  Rollladen genügt ein Haken mit eigener Position. Kurzes Ab- und Aufschließen löst nichts aus, bei
+  offenem oder gekipptem Fenster wartet der Rollladen. Hochfahrt, Sonnenschutz und Lüften ruhen
+  solange, eine verpasste Hochfahrt wird nachgeholt. Übersteht einen Neustart. Vorgabe aus.
+- Beide Assistenten fragen danach, der Export nennt einen aktiven Einbruchschutz.
+
 ## [2.53.1]
 
 ### Behoben

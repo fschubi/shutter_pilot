@@ -120,6 +120,7 @@ from .helpers import (
     manual_position_is_a_close,
     resolve_shade_position,
     has_shade_level,
+    burglar_active,
     privacy2_active,
     privacy_active,
     position_kept,
@@ -1065,7 +1066,12 @@ def _shade_position_note(
             f"(`{CONF_POSITION_SUN_PROTECT_ALT}`), aber im Bereich steht keine "
             "Bedingung dafür – sie wird nie gefahren."
         )
-    if privacy_active(hass, shutter):
+    if burglar_active(hass, shutter):
+        out.append(
+            "> ℹ️ Einbruchschutz **aktiv** – der Rollladen bleibt auf seiner "
+            "Einbruchschutz-Position; Hochfahren, Beschattung und Lüften warten."
+        )
+    elif privacy_active(hass, shutter):
         stage = " (zweite Stufe)" if privacy2_active(hass, shutter) else ""
         out.append(
             f"> ℹ️ Sichtschutz **aktiv**{stage} – der Rollladen steht auf der "

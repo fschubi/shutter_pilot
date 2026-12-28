@@ -494,3 +494,10 @@ def test_area_times_match_the_backend():
     result = _run("area_times.mjs", json.dumps(want))
     assert result.returncode == 0, result.stdout + result.stderr
     assert "FAIL" not in result.stdout
+
+
+def test_burglar_panel():
+    """Einbruchschutz (Olli, simon42 #313): Einstellungen, Rollladen, Assistenten."""
+    result = _run("burglar.mjs")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "FAIL" not in result.stdout

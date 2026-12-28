@@ -1029,6 +1029,27 @@ While locked the shutter makes **no automatic drive**: no schedule, shading, ven
 
 With **Catch up after the frost** (default on) the shutter drives to where the schedule wants it now once released, for instance open in the morning. If it was driven by hand meanwhile it stays put; with an open window or the automation off nothing is caught up either. The frost position is not driven onto an open window, over privacy or against the storm guard; the lock still holds. The frost drive itself respects the master switch and the automation switches: with automation off the lock only holds still and does not drive. The hold survives a restart and a reload of the integration, so nothing is driven twice. A sensor that drops out during the frost does not end a running lock.
 
+## Burglar protection
+
+When the **front door is locked** and it is **dark** outside, selected shutters close before the regular closing time – meant for the patio door, floor-length windows and anything that can be reached from the garden.
+
+**For the whole house** (Settings → Burglar protection):
+
+| Setting | Meaning |
+| --- | --- |
+| Door lock | `lock`, alarm system ("armed" counts as locked), switch or binary sensor. Without one the feature is off |
+| Applies below sun height | default 0° (sunset), −6° is the end of dusk |
+| Waiting time | default 2 minutes, both ways: locking and unlocking briefly triggers nothing, and neither does coming home and locking again |
+| Extra condition 1 and 2 | optional, for example presence or a light. All of them must be met |
+
+**Per shutter** (section Burglar protection): tick **Close for burglar protection** and set position and slats (default 0 %).
+
+- **Open or tilted window:** the shutter waits until it is closed and has stayed closed for the waiting time. That needs a window contact. **Without one it also closes while somebody is outside** – the form warns about it. Mind that a closed contact does not tell whether somebody is still on the patio.
+- **While the protection holds,** opening, sun protection and ventilation wait. The evening drive runs but stays at the burglar position: a frost, mild-evening or Advent gap only comes afterwards.
+- **When it ends** (unlocked, or the sun above the set height), a missed opening is caught up, otherwise the shutter returns to its previous position. After the evening drive it stays down. If your shutters open in the dark in the morning, unlock the door for that – otherwise they open at daylight.
+- **Priority:** burglar protection before privacy. Emergency open, wind protection, frost lock, the lock entity and a switched-off automation hold it as well. A manual drive is left alone.
+- **If the lock stops reporting,** everything stays as it is; daylight still ends the protection. A restart changes nothing.
+
 ## Emergency open
 
 A smoke detector goes off and the shutters have to be open, whatever the schedule, shading or window contact says. Emergency open drives them up and keeps the automation from closing them again.

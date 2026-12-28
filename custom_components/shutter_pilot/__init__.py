@@ -73,6 +73,7 @@ from .close_hold import setup_close_hold
 from .advent import advent_status, setup_advent
 from .notifications import async_send_test, async_set_notify_enabled, setup_notifications
 from .insect_guard import setup_insect_guard
+from .burglar import burglar_status, restore_burglar
 from .privacy import setup_privacy
 from .reference_run import setup_reference_run
 from .awning_guard import setup_awning_guard
@@ -232,6 +233,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         store = get_position_store(hass, entry.entry_id)
         await store.async_load()
         apply_covers_driven_from_persisted(hass, entry, shutters, store)
+        await restore_burglar(hass, entry)
         await restore_drive_after_close(hass, entry, hass.data[DOMAIN][entry.entry_id])
         await setup_cover_position_tracker(hass, entry)
         await async_setup_emergency(hass, entry)
@@ -677,6 +679,7 @@ def _ws_get_status(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
         else {},
         "master_enabled": bool(master_enabled),
         "emergency": emergency_status(hass, entry),
+        "burglar": burglar_status(hass, entry),
         "group_runs": group_run_status(hass, entry.entry_id),
         "hand_pause": pause_status(hass, entry),
         "sun_protect_status": sun_protect_status,

@@ -214,6 +214,27 @@ CONF_KEEP_TILT_SUN_PROTECT_LEVELS = tuple(
 ROLE_PRIVACY = "privacy"
 ROLE_PRIVACY_SUN = "privacy_sun"
 ROLE_PRIVACY2 = "privacy2"
+# Einbruchschutz (Olli, simon42 #313): Haustuer abgeschlossen und dunkel - die
+# angehakten Rolllaeden schliessen frueher als der Zeitplan. Hoechste Stufe des
+# Sichtschutzes, die Entscheidung faellt in burglar.py. Schloss, Dunkelheit,
+# Wartezeit und Zusatzbedingungen gelten fuers ganze Haus, je Rollladen steht
+# nur der Haken und die Position.
+ROLE_BURGLAR = "burglar"
+CONF_BURGLAR_LOCK_ENTITY = "burglar_lock_entity"
+CONF_BURGLAR_LOCK_INVERT = "burglar_lock_invert"
+CONF_BURGLAR_ELEVATION = "burglar_elevation"
+DEFAULT_BURGLAR_ELEVATION = 0
+CONF_BURGLAR_DELAY = "burglar_delay"  # Minuten, gilt in beide Richtungen
+DEFAULT_BURGLAR_DELAY = 2
+CONF_BURGLAR_GUARD = "burglar_guard"
+CONF_POSITION_BURGLAR = "position_burglar"
+CONF_TILT_BURGLAR = "tilt_burglar"
+DEFAULT_POSITION_BURGLAR = 0
+DEFAULT_TILT_BURGLAR = 0
+BURGLAR_CONDITION_SLOTS = ("burglar_a", "burglar_b")
+# Neben hass.data[DOMAIN], nicht darin: ein Speichern im Panel laedt den Entry
+# neu, und die Wartezeit soll dabei nicht von vorn beginnen.
+BURGLAR_DATA_KEY = "shutter_pilot_burglar"
 ROLE_OPEN_STAGE2 = "open_stage2"
 CONF_OPEN_STAGE2 = "open_stage2"
 CONF_OPEN_STAGE2_TIME = "open_stage2_time"
@@ -918,6 +939,9 @@ AWNING_UNUSED_KEYS = (
     CONF_TILT_PRIVACY2,
     CONF_KEEP_POSITION_PRIVACY2,
     CONF_KEEP_TILT_PRIVACY2,
+    CONF_BURGLAR_GUARD,
+    CONF_POSITION_BURGLAR,
+    CONF_TILT_BURGLAR,
     CONF_PRIVACY_SUN,
     CONF_POSITION_PRIVACY_SUN,
     CONF_TILT_PRIVACY_SUN,
@@ -1023,6 +1047,9 @@ WINDOW_UNUSED_KEYS = (
     CONF_TILT_PRIVACY2,
     CONF_KEEP_POSITION_PRIVACY2,
     CONF_KEEP_TILT_PRIVACY2,
+    CONF_BURGLAR_GUARD,
+    CONF_POSITION_BURGLAR,
+    CONF_TILT_BURGLAR,
     CONF_PRIVACY_SUN,
     CONF_POSITION_PRIVACY_SUN,
     CONF_TILT_PRIVACY_SUN,

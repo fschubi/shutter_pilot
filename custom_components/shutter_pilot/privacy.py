@@ -38,11 +38,18 @@ from .const import (
     CONF_COVER_ENTITY_ID,
     CONF_PRIVACY_ENTITY,
     CONF_PRIVACY2_ENTITY,
+    ROLE_BURGLAR,
     ROLE_PRIVACY2,
     CONF_SHUTTERS,
     DOMAIN,
     ROLE_OPEN,
     ROLE_PRIVACY,
+)
+from .burglar import (
+    burglar_shutters,
+    house_entities,
+    refresh_burglar,
+    window_entities,
 )
 from .helpers import (
     automation_allowed,
@@ -59,10 +66,12 @@ from .helpers import (
     role_position,
     set_cover_position,
     find_area,
+    resolve_close_role,
     resolve_open_role,
 )
 
 from .position_store import RECORD_PRIVACY, get_position_store
+from .window_helper import get_effective_close_position
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -71,6 +80,10 @@ _AT_PRIVACY_TOLERANCE_PCT = 8.0
 # Until then "not on" means nothing and a drive would go nowhere; a sensor that
 # stays dead longer ends the privacy as it always did.
 RESTORE_GRACE_SEC = 300.0
+
+
+def _reason(role: str) -> str:
+    return "Burglar protection" if role == ROLE_BURGLAR else "Privacy"
 
 
 def _current_tilt(hass: HomeAssistant, cover: str) -> float | None:
@@ -99,6 +112,7 @@ def _snapshot(data: dict[str, Any], cover: str) -> dict[str, Any] | None:
         "hand": privacy_hand_moved(data, cover, record),
         "superseded": cover in data.get("_privacy_superseded", set()),
         "missed": cover in data.get("_privacy_missed_up", set()),
+        "close_due": cover in data.get("_burglar_close", set()),
         "held": held[0] if held is not None and hand_at <= held[1] else None,
     }
 
@@ -134,6 +148,8 @@ async def _restore_stored(
             data.setdefault("_privacy_superseded", set()).add(cover)
         if rec.get("missed"):
             data.setdefault("_privacy_missed_up", set()).add(cover)
+        if rec.get("close_due"):
+            data.setdefault("_burglar_close", set()).add(cover)
         if rec.get("held") is not None:
             data.setdefault("_privacy_held_tilt", {})[cover] = (float(rec["held"]), now)
         _LOGGER.info("%s: privacy was on before the restart – starting point kept", cover)
@@ -155,10 +171,12 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         keys = (CONF_PRIVACY_ENTITY, CONF_PRIVACY2_ENTITY)
         return {str(shutter.get(k) or "").strip() for k in keys} - {""}
 
+    guarded = burglar_shutters(entry)
+    refresh_burglar(hass, entry, data)
     watched = [
         s
         for s in only_shutters(shutters)
-        if _entities(s) and str(s.get(CONF_COVER_ENTITY_ID) or "").strip()
+        if (_entities(s) or s in guarded) and str(s.get(CONF_COVER_ENTITY_ID) or "").strip()
     ]
     if not watched:
         register_minute_callback(data, "privacy", None)
@@ -171,9 +189,15 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
     state: dict[str, dict[str, Any]] = data.setdefault("_privacy", {})
     stored: dict[str, dict[str, Any]] = await store.async_get_records(RECORD_PRIVACY)
     by_entity: dict[str, list[dict]] = {}
+    shutters_by_cover = {str(s[CONF_COVER_ENTITY_ID]).strip(): s for s in watched}
     for shutter in watched:
         for entity_id in _entities(shutter):
             by_entity.setdefault(entity_id, []).append(shutter)
+    for shutter in guarded:
+        for entity_id in house_entities(entry) | window_entities(shutter):
+            listed = by_entity.setdefault(entity_id, [])
+            if shutter not in listed:
+                listed.append(shutter)
 
     def _role(shutter: dict) -> str:
         areas = entry.options.get(CONF_AREAS, [])
@@ -188,6 +212,18 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         ) if isinstance(areas, list) else None
         return privacy_role(hass, shutter, area)
 
+    def _already_there(cover: str, pos: float | None, tilt: float | None) -> bool:
+        """The burglar protection mostly finds the shutter closed: no command."""
+        current = get_tracked_position(hass, shutters_by_cover[cover], cover)
+        if pos is not None and (
+            current is None or abs(current - pos) > _AT_PRIVACY_TOLERANCE_PCT
+        ):
+            return False
+        if tilt is None:
+            return True
+        now_tilt = _current_tilt(hass, cover)
+        return now_tilt is not None and abs(now_tilt - tilt) <= _AT_PRIVACY_TOLERANCE_PCT
+
     async def _start(shutter: dict, cover: str) -> None:
         if not (is_system_enabled(hass, entry) and automation_allowed(hass, entry, shutter)):
             return
@@ -195,6 +231,7 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         pos = role_position(shutter, role)
         tilt = get_tilt_for_role(shutter, role)
         data.get("_privacy_superseded", set()).discard(cover)
+        data.get("_burglar_close", set()).discard(cover)
         forget_privacy_held_tilt(data, cover)
         state[cover] = {
             "pos": resting_position(hass, data, shutter, cover),
@@ -206,8 +243,10 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         }
         await _persist(cover)
         _LOGGER.info("%s: privacy on -> %s", cover, "height unchanged" if pos is None else f"{pos:.0f}%")
+        if role == ROLE_BURGLAR and _already_there(cover, pos, tilt):
+            return
         await set_cover_position(
-            hass, entry, cover, pos, "Privacy", tilt_position=tilt
+            hass, entry, cover, pos, _reason(role), tilt_position=tilt
         )
 
     async def _switch_role(shutter: dict, cover: str, role: str) -> None:
@@ -220,8 +259,8 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         if not (is_system_enabled(hass, entry) and automation_allowed(hass, entry, shutter)):
             return
         newer = _superseded(cover) or privacy_hand_moved(data, cover, record)
-        if role == ROLE_PRIVACY2:
-            # Switching the second stage on is a fresh request, so it drives even
+        if role in (ROLE_PRIVACY2, ROLE_BURGLAR):
+            # Switching the second stage or the protection on is a fresh request, so it drives even
             # after a close or a hand move - and returns to where that left it.
             if newer:
                 # A close that was held back set no angle yet: its own is the
@@ -254,7 +293,7 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         )
         _LOGGER.info("%s: privacy position -> %s", cover, role)
         await set_cover_position(
-            hass, entry, cover, pos, "Privacy", tilt_position=tilt
+            hass, entry, cover, pos, _reason(role), tilt_position=tilt
         )
 
     def _superseded(cover: str) -> bool:
@@ -271,6 +310,8 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         newer_close = cover in data.get("_privacy_superseded", set())
         data.get("_privacy_superseded", set()).discard(cover)
         held = data.get("_privacy_held_tilt", {}).pop(cover, None)
+        close_due = cover in data.get("_burglar_close", set())
+        data.get("_burglar_close", set()).discard(cover)
         if record is None:
             return
         if not (is_system_enabled(hass, entry) and automation_allowed(hass, entry, shutter)):
@@ -279,6 +320,9 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         # started, or a hand move since the privacy drive.
         hand_at = data.get("_hand_moved_at", {}).get(cover, float("-inf"))
         if superseded and not missed:
+            if close_due and not privacy_hand_moved(data, cover, record):
+                await _planned_close(shutter, cover, record)
+                return
             if held is not None and hand_at <= held[1]:
                 _LOGGER.info("%s: privacy off -> slats of the close", cover)
                 await set_cover_position(
@@ -316,7 +360,38 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
         if pos is None and tilt is None:
             return
         _LOGGER.info("%s: privacy off -> %s", cover, reason)
+        if record["role"] == ROLE_BURGLAR and _already_there(cover, pos, tilt):
+            return
         await set_cover_position(hass, entry, cover, pos, reason, tilt_position=tilt)
+
+    async def _planned_close(shutter: dict, cover: str, record: dict) -> None:
+        """The evening closed further than planned: on to what it had in mind.
+
+        A frost gap, the mild-evening or the Advent position. "Not at all in the
+        evening" has no height of its own, there it is the one from before.
+        """
+        current = get_tracked_position(hass, shutter, cover)
+        if (
+            current is not None
+            and record["sent"] is not None
+            and abs(current - record["sent"]) > _AT_PRIVACY_TOLERANCE_PCT
+        ):
+            return  # a service or the window moved it since
+        role = resolve_close_role(
+            hass, find_area(entry, shutter.get(CONF_AREA_DOWN_ID)), shutter, data
+        )
+        pos, tilt = role_position(shutter, role), get_tilt_for_role(shutter, role)
+        if pos is None and tilt is None:
+            pos, tilt = record["pos"], record["tilt"]
+        if pos is not None:
+            pos = get_effective_close_position(hass, shutter, pos)
+        if (pos is None and tilt is None) or _already_there(cover, pos, tilt):
+            return
+        _LOGGER.info("%s: burglar protection off -> %s", cover, role)
+        await set_cover_position(
+            hass, entry, cover, pos, "Burglar protection end - planned close",
+            tilt_position=tilt,
+        )
 
     async def _persist(cover: str) -> None:
         """Mirror one cover to disk; writes only on a change."""
@@ -368,6 +443,7 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
     @callback
     def _on_change(event) -> None:
         entity = str(event.data.get("entity_id") or "")
+        refresh_burglar(hass, entry, data)
         hass.async_create_task(_sync(by_entity.get(entity, [])))
 
     for entity in by_entity:
@@ -377,6 +453,7 @@ async def setup_privacy(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     @callback
     def _tick(_now) -> None:
+        refresh_burglar(hass, entry, data)
         hass.async_create_task(_sync(watched))
 
     register_minute_callback(data, "privacy", _tick)

@@ -45,9 +45,11 @@ console.log("— Jedes Fragezeichen hat seinen Text und umgekehrt —");
     const a = [...q].filter(x => !t.has(x)), b = [...t].filter(x => !q.has(x));
     ok(n + " (" + q.size + ")", q.size > 0 && !a.length && !b.length, "ohne Text: " + a + " / ohne Knopf: " + b); };
   pair("Einstellungen", () => p._renderSettings(p._data));
+  p._data.settings = { ...p._data.settings, burglar_lock_entity: "lock.haustuer", sun_cond_burglar_a_entity: "sensor.lux", sun_cond_burglar_b_entity: "sensor.lux" };
+  pair("Einstellungen mit Einbruchschutz", () => p._renderSettings(p._data));
   for (const s of shutters) { p._editShutter = { ...s, _isNew: false };
     pair(s.name, () => p._renderShutterForm(p._data)); }
-  p._editShutter = { ...shutters[0], window_tilted_state: "tilted", privacy_entity: "binary_sensor.rain", reference_run: true };
+  p._editShutter = { ...shutters[0], window_tilted_state: "tilted", privacy_entity: "binary_sensor.rain", reference_run: true, burglar_guard: true };
   pair("Rollladen mit allem", () => p._renderShutterForm(p._data));
   for (const a of areas) { p._editArea = { ...a, advent: true }; pair("Bereich " + a.name, () => p._renderAreaForm(a)); }
 }

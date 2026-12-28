@@ -79,6 +79,12 @@ from .const import (
     DEFAULT_POSITION_PRIVACY2,
     DEFAULT_TILT_PRIVACY2,
     ROLE_PRIVACY2,
+    BURGLAR_DATA_KEY,
+    CONF_POSITION_BURGLAR,
+    CONF_TILT_BURGLAR,
+    DEFAULT_POSITION_BURGLAR,
+    DEFAULT_TILT_BURGLAR,
+    ROLE_BURGLAR,
     CONF_POSITION_PRIVACY,
     CONF_TILT_PRIVACY,
     CONF_KEEP_POSITION_PRIVACY,
@@ -350,11 +356,20 @@ def privacy2_active(hass: HomeAssistant, shutter: dict[str, Any]) -> bool:
     return _privacy_entity_on(hass, shutter, CONF_PRIVACY2_ENTITY, CONF_PRIVACY2_INVERT)
 
 
+def burglar_active(hass: HomeAssistant, shutter: dict[str, Any]) -> bool:
+    """True while the burglar protection holds this shutter, see burglar.py."""
+    state = hass.data.get(BURGLAR_DATA_KEY)
+    cover = str(shutter.get(CONF_COVER_ENTITY_ID) or "").strip()
+    return isinstance(state, dict) and bool(cover) and cover in state["covers"]
+
+
 def privacy_active(hass: HomeAssistant, shutter: dict[str, Any]) -> bool:
-    """True while either privacy stage holds this shutter."""
-    return _privacy_entity_on(
-        hass, shutter, CONF_PRIVACY_ENTITY, CONF_PRIVACY_INVERT
-    ) or privacy2_active(hass, shutter)
+    """True while either privacy stage or the burglar protection holds this shutter."""
+    return (
+        _privacy_entity_on(hass, shutter, CONF_PRIVACY_ENTITY, CONF_PRIVACY_INVERT)
+        or privacy2_active(hass, shutter)
+        or burglar_active(hass, shutter)
+    )
 
 
 def privacy_role(
@@ -364,13 +379,15 @@ def privacy_role(
 ) -> str:
     """Which privacy position applies now: second stage, plain, or "sun in front".
 
-    The second stage outranks both others.
+    The burglar protection outranks everything, the second stage both others.
 
     The second stands for a glare problem (TV on, sun on the screen): same
     privacy, other slat angle. Only the sun's geometry is asked – height and
     compass direction of the shading config – not the shading conditions, the
     season or the clock window, which describe the household and not the sun.
     """
+    if burglar_active(hass, shutter):
+        return ROLE_BURGLAR
     if privacy2_active(hass, shutter):
         return ROLE_PRIVACY2
     if not shutter.get(CONF_PRIVACY_SUN, False) or area is None:
@@ -1547,6 +1564,7 @@ _ROLE_POSITION_KEYS = {
     ROLE_PRIVACY: (CONF_POSITION_PRIVACY, DEFAULT_POSITION_PRIVACY),
     ROLE_PRIVACY_SUN: (CONF_POSITION_PRIVACY_SUN, DEFAULT_POSITION_PRIVACY),
     ROLE_PRIVACY2: (CONF_POSITION_PRIVACY2, DEFAULT_POSITION_PRIVACY2),
+    ROLE_BURGLAR: (CONF_POSITION_BURGLAR, DEFAULT_POSITION_BURGLAR),
     **{
         role: (key, 50)
         for role, key in zip(ROLE_SUN_PROTECT_LEVELS, CONF_POSITION_SUN_PROTECT_LEVELS)
@@ -1641,6 +1659,14 @@ def resolve_close_role(
     Shared by the scheduler and the brightness mode so both close the same way.
     Frost wins over the mild-evening position: protection beats comfort.
     """
+    if burglar_active(hass, shutter):
+        # "Closed" may be a frost, mild-evening or Advent position with a gap -
+        # not while the house is locked. What the evening wanted is caught up
+        # when the protection ends (privacy.py).
+        data.setdefault("_burglar_close", set()).add(
+            str(shutter.get(CONF_COVER_ENTITY_ID) or "").strip()
+        )
+        return ROLE_BURGLAR
     if area is None:
         return ROLE_CLOSED
     if has_frost_close_position(shutter) and frost_condition_met(hass, area, data):
@@ -1877,6 +1903,7 @@ _ROLE_TILT_KEYS = {
     ROLE_PRIVACY: (CONF_TILT_PRIVACY, DEFAULT_TILT_PRIVACY),
     ROLE_PRIVACY_SUN: (CONF_TILT_PRIVACY_SUN, DEFAULT_TILT_PRIVACY_SUN),
     ROLE_PRIVACY2: (CONF_TILT_PRIVACY2, DEFAULT_TILT_PRIVACY2),
+    ROLE_BURGLAR: (CONF_TILT_BURGLAR, DEFAULT_TILT_BURGLAR),
     # Eine Stufe ohne eigenen Winkel faehrt den der normalen Beschattung; siehe
     # get_tilt_for_role().
     **{

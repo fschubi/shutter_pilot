@@ -1046,6 +1046,27 @@ Solange gesperrt ist, fährt der Rollladen **keine automatische Fahrt**: weder Z
 
 Mit **Nach dem Frost nachholen** (Vorgabe an) fährt der Rollladen nach der Freigabe dorthin, wo der Zeitplan ihn jetzt haben will, etwa morgens offen. Wurde er in der Zwischenzeit von Hand gefahren, bleibt er stehen; bei offenem Fenster oder ausgeschalteter Automatik wird ebenfalls nichts nachgeholt. Die Frostposition wird nicht auf ein offenes Fenster gefahren, nicht über den Sichtschutz und nicht gegen den Windschutz; die Sperre gilt trotzdem. Die Frostfahrt selbst respektiert den Hauptschalter und die Automatik-Schalter: ist die Automatik aus, hält die Sperre nur still und fährt nicht. Die Sperre übersteht einen Neustart und ein Neuladen der Integration, es wird also nichts doppelt gefahren. Fällt der Sensor mitten im Frost aus, beendet das eine laufende Sperre nicht.
 
+## Einbruchschutz
+
+Ist die **Haustür abgeschlossen** und draußen **dunkel**, schließen ausgewählte Rollläden schon vor der normalen Schließzeit – gedacht für Terrassentür, bodentiefe Fenster und alles, was man vom Garten aus erreicht.
+
+**Fürs ganze Haus** (Einstellungen → Einbruchschutz):
+
+| Einstellung | Bedeutung |
+| --- | --- |
+| Türschloss | `lock`, Alarmanlage („scharf" zählt als abgeschlossen), Schalter oder Binärsensor. Ohne Eintrag ist die Funktion aus |
+| Gilt ab Sonnenhöhe unter | Vorgabe 0° (Sonnenuntergang), −6° ist das Ende der Dämmerung |
+| Wartezeit | Vorgabe 2 Minuten, in beide Richtungen: Kurzes Ab- und Aufschließen löst nichts aus, Heimkommen und wieder Abschließen auch nicht |
+| Zusatzbedingung 1 und 2 | optional, zum Beispiel Anwesenheit oder Licht. Alle müssen erfüllt sein |
+
+**Je Rollladen** (Abschnitt Einbruchschutz): der Haken **Beim Einbruchschutz schließen**, dazu Position und Lamellen (Vorgabe 0 %).
+
+- **Offenes oder gekipptes Fenster:** Der Rollladen wartet, bis es zu ist und die Wartezeit lang zu bleibt. Dafür braucht er einen Fensterkontakt. **Ohne Kontakt schließt er auch, wenn jemand draußen steht** – das Formular warnt davor. Ein geschlossener Kontakt sagt allerdings nicht, ob noch jemand auf der Terrasse ist.
+- **Solange der Schutz gilt,** warten Hochfahrt, Sonnenschutz und Lüften. Die Abendfahrt läuft, bleibt aber auf der Einbruchschutz-Position: Ein Frost-, Lauabend- oder Adventsspalt kommt erst danach.
+- **Endet er** (aufgeschlossen oder Sonne über der eingestellten Höhe), wird eine verpasste Hochfahrt nachgeholt, sonst geht es zurück auf die vorherige Position. Nach der Abendfahrt bleibt der Rollladen unten. Wer morgens im Dunkeln hochfahren lässt, muss dafür aufschließen – sonst fährt der Rollladen erst bei Tageslicht.
+- **Vorrang:** Einbruchschutz vor Sichtschutz. Notfallöffnung, Windschutz, Frostsperre, Sperr-Entität und ausgeschaltete Automatik halten auch ihn an. Eine Handfahrt bleibt stehen.
+- **Meldet sich das Schloss nicht,** bleibt alles, wie es ist; das Tageslicht beendet den Schutz trotzdem. Ein Neustart ändert nichts.
+
 ## Notfallöffnung
 
 Ein Rauchmelder schlägt an, und die Rollläden müssen offen sein – egal, was Zeitplan, Beschattung oder Fensterkontakt sagen. Die Notfallöffnung fährt sie auf und verhindert, dass die Automatik sie wieder zufährt.

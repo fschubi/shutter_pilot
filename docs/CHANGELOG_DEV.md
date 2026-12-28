@@ -4,6 +4,25 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-12-08 – 2.51.0: Assistenten für Bereich, Rollladen, Einstellungen
+
+Panel-only. `_gOpen()` öffnet einen von drei Assistenten über eine Kopie (`g.o`/`g.orig`); Kapitel
+aus `_gChapters(g)` mit `ty` yn/ch/info, `get`/`set` auf denselben Schlüsseln wie die Formulare,
+`keys` für Zusammenfassung und „Eigene Einstellung“ (`get` → null, `__custom` stellt `keys` aus dem
+Original wieder her). Dieselbe Antwort wie im Original schreibt keine Vorgabe (`_gAnswer`).
+Vorlagen `GUIDE_TPL` je Art, `_gCoverPick` für neue Bereiche (quick_setup in einem Zug, danach
+Fertig-Seite). Einstellungen: `save_settings` nur bei sonstigen Änderungen, Ansicht und
+Benachrichtigung über ihre eigenen Befehle. ✨ je Listenzeile, `_gSecBtn()` je Abschnitt über
+`GUIDE_SEC` (Schlüssel in Anführungszeichen, sonst zählt `test_storm_and_lock_fields…` falsch),
+`__gInline` rendert mitbenutzte Abschnitte ohne Klappkopf. Erster Start = Bereich-Assistent.
+Nachgezogen: Sonnenhöhe/Zeitklammern (`SUN_BRACKET_KEYS`), WE-Fenster, Zeitraum (`_gSeason`),
+`a_sun_lvl`/`r_sun_lvl` (`SHADE_VARIANT_SLOTS`, Bedingung am Bereich, Höhe am Rollladen),
+`position_sun_protect_entity`, `privacy2_*`, `a_members` (`_gToMember` fragt bei Ungespeichertem).
+i18n: 271 neue Schlüssel (je 961). **Verifiziert:** `tests/panel/guide.mjs` (127: rendert jedes
+Kapitel in jeder Antwort mit echtem Deutsch, jeder Schlüssel gegen `const.py`, Rundprobe
+schreiben→lesen je Antwort), `wizard_again.mjs`/`ui_mode.mjs` umgeschrieben, 30 Gegenproben je
+≥1 rot. Nicht im echten HA geprüft.
+
 ### 2026-12-07 – 2.50.0: Noch nicht schließen (Tristan, Forum #197)
 
 `close_hold.py`: Slot `no_down` am Bereich (Polarität wie `no_up`: leer/tot hält nicht) plus
