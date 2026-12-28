@@ -125,6 +125,19 @@ const pctFallback = (obj,k) => {
   if (/^tilt_sun_protect_l\d$/.test(k)) return pctFallback(obj,"tilt_sun_protect");
   return 0;
 };
+/* Welche Uhrzeit gilt, wenn das Feld nie gespeichert wurde – dieselben Werte
+   wie im Backend (_latest_deadline(), _area_window(), get_time_mode_triggers()).
+   Das Formular zeigte ueberall 07:00: Christian (simon42 #312) las "spaetestens
+   07:00", gefahren waere um 09:00. */
+const AREA_TIME_FALLBACK = {time_up:"07:00",time_down:"19:00",b_latest_up:"09:00",b_latest_down:"18:00"};
+const areaTime = (a,k) => {
+  if (a[k]) return a[k];
+  if (k === "time_we_up") return areaTime(a,"time_up");
+  if (k === "time_we_down") return areaTime(a,"time_down");
+  if (/^we?_(up|down)_from$/.test(k)) return "00:00";
+  if (/^we?_(up|down)_to$/.test(k)) return "23:59";
+  return AREA_TIME_FALLBACK[k];
+};
 /* Hoch unter Runter ("hoch ab 50, runter schon bei 100") ist nur dann ein
    Problem, wenn beide Fenster zur selben Uhrzeit offen sind: dazwischen gilt
    dann beides, und der Rollladen pendelt. Getrennte Fenster - morgens hoch,
@@ -138,9 +151,7 @@ const luxWindowsOverlap = a => {
     if (a1 > a2 || b1 > b2) return true;
     return a1 < b2 && b1 < a2;
   };
-  /* Wie _area_window() in brightness.py: ein fehlendes Feld heisst dort
-     00:00 bzw. 23:59, also den ganzen Tag. */
-  const g = k => a[k] || (k.endsWith("_from") ? "00:00" : "23:59");
+  const g = k => areaTime(a,k);
   return pair(g("w_up_from"),g("w_up_to"),g("w_down_from"),g("w_down_to"))
       || pair(g("we_up_from"),g("we_up_to"),g("we_down_from"),g("we_down_to"));
 };
@@ -5714,7 +5725,7 @@ class ShutterPilotPanel extends PanelBase {
       ${zeroMarked(min,max,html`<input type="range" min="${min}" max="${max}" step="${step}" .value=${o[k]??dflt} @input=${e=>{o[k]=Number(e.target.value);up();}}>`)}
       <span class="slider-val">${o[k]??dflt}${suffix}</span></div></div>`;
     F.ep=(k,lbl,domains,hint=null,opts={})=>html`${this._entityField(o,k,lbl,domains,hint,opts)}${o[k]?this._gNow(o[k]):""}`;
-    F.tm=(k,lbl,fb)=>this._timeField(o,k,lbl,fb);
+    F.tm=(k,lbl,fb)=>this._timeField(o,k,lbl,fb||areaTime(o,k));
     F.bd=(k,lbl,fb)=>this._timeField(o,k,lbl,fb,true);
     F.txt=(k,lbl)=>html`<div class="field"><label>${lbl}</label><input type="text" .value=${o[k]??""} @input=${e=>{o[k]=e.target.value;}}></div>`;
     F.num=(k,lbl)=>this._numOpt(o,k,lbl);
@@ -6122,8 +6133,8 @@ class ShutterPilotPanel extends PanelBase {
   }
   _gAreaTimes(a,F){
     const T=k=>this.t(k);const m=a.mode||"time";
-    if(m==="time")return html`${F.tm("time_up",T("f_time_up"),"07:00")}${F.tm("time_down",T("f_time_down"),"19:00")}
-      ${F.tm("time_we_up",T("f_time_we_up"),"08:00")}${F.tm("time_we_down",T("f_time_we_down"),"20:00")}`;
+    if(m==="time")return html`${F.tm("time_up",T("f_time_up"))}${F.tm("time_down",T("f_time_down"))}
+      ${F.tm("time_we_up",T("f_time_we_up"))}${F.tm("time_we_down",T("f_time_we_down"))}`;
     /* Sonnenmodus: Offset oder feste Sonnenhoehe, dazu die Zeitklammern –
        dieselben Felder wie im Formular, dort hinter der Experten-Ansicht. */
     if(m==="sun")return html`${a.sun_by_elevation
@@ -6141,8 +6152,8 @@ class ShutterPilotPanel extends PanelBase {
     return html`${F.ep("brightness_sensor",T("f_brightness_sensor"),["sensor"],HINTS.illuminance)}
       ${F.num("lux_up",T("f_lux_up"))}${F.num("lux_down",T("f_lux_down"))}${F.hint("f_lux_hint")}
       ${Number(a.lux_up??500)<=Number(a.lux_down??400)&&luxWindowsOverlap(a)?F.warn("f_lux_wrong_way"):""}
-      ${F.tm("w_up_from",T("f_w_up_from"),"05:00")}${F.tm("w_up_to",T("f_w_up_to"),"09:00")}
-      ${F.tm("w_down_from",T("f_w_down_from"),"16:00")}${F.tm("w_down_to",T("f_w_down_to"),"23:59")}
+      ${F.tm("w_up_from",T("f_w_up_from"))}${F.tm("w_up_to",T("f_w_up_to"))}
+      ${F.tm("w_down_from",T("f_w_down_from"))}${F.tm("w_down_to",T("f_w_down_to"))}
       ${F.tm("we_up_from",T("f_we_up_from"))}${F.tm("we_up_to",T("f_we_up_to"))}${F.tm("we_down_from",T("f_we_down_from"))}${F.tm("we_down_to",T("f_we_down_to"))}`;
   }
   _gSeason(o){
@@ -6731,6 +6742,13 @@ class ShutterPilotPanel extends PanelBase {
           this.requestUpdate();}}>
       ${bad!=null?html`<div class="hint warn">⚠️ ${this.t("f_md_invalid")}</div>`:""}</div>`;
   }
+  /* Was nach dem Einschalten im Feld steht, wird auch gespeichert: der native
+     Picker meldet nichts, wenn man die angezeigte Uhrzeit einfach uebernimmt. */
+  _blatestToggle(a,key,on){
+    a[key+"_enabled"]=on;
+    if(on)a[key]=areaTime(a,key);
+    this.requestUpdate();
+  }
   _renderBrightnessInfo(area){
     const luxDown=Number.isFinite(Number(area.lux_down))?Number(area.lux_down):400;
     const luxUp=Number.isFinite(Number(area.lux_up))?Number(area.lux_up):500;
@@ -6739,14 +6757,14 @@ class ShutterPilotPanel extends PanelBase {
     const luxNow=this._readLux(this.hass,sensorId);
     const st=sensorId&&this.hass?.states?.[sensorId];
     const sensorLabel=rawRef?(st?.attributes?.friendly_name||sensorId||rawRef):"";
-    const wUpFrom=area.w_up_from||"05:00";
-    const wUpTo=area.w_up_to||"09:00";
-    const wDownFrom=area.w_down_from||"16:00";
-    const wDownTo=area.w_down_to||"23:59";
-    const weUpFrom=area.we_up_from||"07:00";
-    const weUpTo=area.we_up_to||"10:00";
-    const weDownFrom=area.we_down_from||"16:00";
-    const weDownTo=area.we_down_to||"23:59";
+    const wUpFrom=areaTime(area,"w_up_from");
+    const wUpTo=areaTime(area,"w_up_to");
+    const wDownFrom=areaTime(area,"w_down_from");
+    const wDownTo=areaTime(area,"w_down_to");
+    const weUpFrom=areaTime(area,"we_up_from");
+    const weUpTo=areaTime(area,"we_up_to");
+    const weDownFrom=areaTime(area,"we_down_from");
+    const weDownTo=areaTime(area,"we_down_to");
     const luxDisp=luxNow!=null&&!Number.isNaN(luxNow)?`${Number(luxNow).toFixed(1)} lx`:"–";
     return html`<div class="brightness-info">
       <div class="sun-row"><ha-icon icon="mdi:brightness-6"></ha-icon>
@@ -6860,7 +6878,7 @@ class ShutterPilotPanel extends PanelBase {
     const numOpt=(k,lbl)=>html`<div class="field"><label>${lbl}</label><input type="number" .value=${a[k]??""}
       @input=${e=>{const v=e.target.value.trim();a[k]=v===""?"":Number(v);}}
       @change=${()=>this.requestUpdate()}></div>`;
-    const tm=(k,lbl)=>this._timeField(a,k,lbl);
+    const tm=(k,lbl)=>this._timeField(a,k,lbl,areaTime(a,k));
     // Klammern dürfen leer bleiben, deshalb allowEmpty.
     const bd=(k,lbl,dflt)=>this._timeField(a,k,lbl,dflt,true);
     const rng=(k,lbl,min,max,step=1,suffix="")=>html`<div class="field"><label>${lbl}</label><div class="slider-row">
@@ -6958,11 +6976,11 @@ class ShutterPilotPanel extends PanelBase {
                Anlage anfinge, Rollläden zu bewegen. */""}
           ${this._adv(!!a.b_latest_up_enabled||!!a.b_latest_down_enabled,html`<div class="help-title">${this._hl(T("f_blatest_title"),"f_blatest_hint")}</div>${this._ht("f_blatest_hint")}
           <div class="field"><label><input type="checkbox" .checked=${!!a.b_latest_up_enabled}
-            @change=${e=>{a.b_latest_up_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_blatest_up_enabled")}</label></div>
+            @change=${e=>{this._blatestToggle(a,"b_latest_up",e.target.checked);}}> ${T("f_blatest_up_enabled")}</label></div>
           ${a.b_latest_up_enabled?html`${tm("b_latest_up",T("f_latest_up"))}
             ${bd("b_we_latest_up",T("f_we_latest_up"),"09:00")}`:""}
           <div class="field"><label><input type="checkbox" .checked=${!!a.b_latest_down_enabled}
-            @change=${e=>{a.b_latest_down_enabled=e.target.checked;this.requestUpdate();}}> ${T("f_blatest_down_enabled")}</label></div>
+            @change=${e=>{this._blatestToggle(a,"b_latest_down",e.target.checked);}}> ${T("f_blatest_down_enabled")}</label></div>
           ${a.b_latest_down_enabled?html`${tm("b_latest_down",T("f_latest_down"))}
             ${bd("b_we_latest_down",T("f_we_latest_down"),"18:00")}`:""}`)}`}
 

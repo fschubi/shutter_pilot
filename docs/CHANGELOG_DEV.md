@@ -4,6 +4,20 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-12-07 – 2.50.0: Noch nicht schließen (Tristan, Forum #197)
+
+`close_hold.py`: Slot `no_down` am Bereich (Polarität wie `no_up`: leer/tot hält nicht) plus
+`no_down_delay` (Vorgabe 5 min) und `no_down_latest` (optional, ab Mittag gezählt: danach hält nichts
+mehr, `latest_reached()`). `close_hold_active()` sitzt in `scheduler._run_down_async` und
+oben in `brightness._run_down` (deckt Lux und Frist), merkt per `note_close_held()` den Abend je
+Bereich (`EveningMemory` „no_down“, übersteht Neustart). Eigener Minutentakt „close_hold“: fragt
+jede Minute (Nachlauf zählt ab dem ersten „aus“), holt nach über `register_down_runner()` – nicht
+mehr, wenn `scheduled_role_now(area, area)` schon OPEN sagt, nicht bei Auto aus. Immer nachgeholt,
+kein Haken wie `no_up_catch_up`. Panel: Abschnitt `sec_nodown` (Experte), 8 Schlüssel (je 687).
+**Verifiziert:** `tests/test_close_hold.py` (28), `tests/panel/no_down.mjs` (11), zwölf Gegenproben
+je ≥1 rot. Dazu: Assistent erneut startbar (`_wizStart()`, `tests/panel/wizard_again.mjs`, zwei Gegenproben rot).
+Nicht im echten HA geprüft.
+
 ### 2026-12-07 – 2.49.0: Usability-Paket (Tristan, Forum #197)
 
 Backend: `_privacy_entity_on()` zählt bei `media_player.*` auch `playing/paused/idle/buffering`

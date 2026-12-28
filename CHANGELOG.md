@@ -4,6 +4,21 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.53.1]
+
+### Behoben
+- **Das Bereichsformular zeigt die Uhrzeit, die wirklich gilt** (Christian, simon42 #312). War eine
+  Uhrzeit nie gespeichert worden, stand im Formular immer 07:00, auch wenn Shutter Pilot mit einem
+  anderen Wert arbeitete. Bei „Spätestens hochfahren um" waren das 09:00: Der Bereich fuhr um 7 Uhr
+  nicht hoch, obwohl 07:00 im Feld stand. Betroffen waren auch „Spätestens runterfahren um" (gilt:
+  18:00), die Zeitfenster im Helligkeitsmodus (gilt: ganztägig) und die Uhrzeiten im Zeitmodus.
+  Formular, Assistent und Übersichtskarte zeigen jetzt denselben Wert, nach dem gefahren wird.
+- Wer „Spätestens hochfahren" oder „Spätestens runterfahren" einschaltet, bekommt die angezeigte
+  Uhrzeit jetzt auch gespeichert.
+
+An den Fahrten selbst ändert sich nichts. Wer dort bisher 07:00 gelesen, aber nie eingestellt hat,
+sieht jetzt 09:00 und stellt die gewünschte Zeit einmal ein.
+
 ## [2.53.0]
 
 ### Neu

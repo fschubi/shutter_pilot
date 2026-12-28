@@ -14,9 +14,11 @@ erst ab dem zweiten gerendert, und genau darin sass der Fehler.
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -27,9 +29,9 @@ NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node nicht installiert")
 
 
-def _run(script: str) -> subprocess.CompletedProcess:
+def _run(script: str, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [NODE, str(PANEL_DIR / script)],
+        [NODE, str(PANEL_DIR / script), *args],
         capture_output=True,
         text=True,
         timeout=120,
@@ -455,5 +457,40 @@ def test_help_buttons_panel():
     """Hilfe hinter dem Fragezeichen, Versatz-Hinweis, Fenstertexte (Tristan,
     Forum #206): jedes Fragezeichen hat seinen Text, Warnungen bleiben sichtbar."""
     result = _run("help_buttons.mjs")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "FAIL" not in result.stdout
+
+
+def test_area_times_match_the_backend():
+    """Nie gespeicherte Uhrzeiten (Christian, simon42 #312): das Formular zeigt,
+    was das Backend daraus macht. Die Sollwerte kommen aus den echten Helfern,
+    nicht aus einer zweiten Liste."""
+    from custom_components.shutter_pilot.brightness import (
+        _area_window,
+        _latest_deadline,
+    )
+    from custom_components.shutter_pilot.schedule_times import get_time_mode_triggers
+
+    week, weekend = datetime(2026, 12, 18), datetime(2026, 12, 19)
+    want: dict[str, str] = {}
+    for prefix, day in (("time_", week), ("time_we_", weekend)):
+        up, down = get_time_mode_triggers(None, {}, day)
+        want[f"{prefix}up"], want[f"{prefix}down"] = f"{up:%H:%M}", f"{down:%H:%M}"
+    for prefix, day in (("w_", week), ("we_", weekend)):
+        for direction in ("up", "down"):
+            open_at = [
+                t
+                for t in (day + timedelta(minutes=m) for m in range(1440))
+                if _area_window({}, t, direction)
+            ]
+            want[f"{prefix}{direction}_from"] = f"{open_at[0]:%H:%M}"
+            want[f"{prefix}{direction}_to"] = f"{open_at[-1]:%H:%M}"
+    for direction in ("up", "down"):
+        deadline = _latest_deadline(
+            None, {f"b_latest_{direction}_enabled": True}, week, direction
+        )
+        want[f"b_latest_{direction}"] = f"{deadline:%H:%M}"
+
+    result = _run("area_times.mjs", json.dumps(want))
     assert result.returncode == 0, result.stdout + result.stderr
     assert "FAIL" not in result.stdout

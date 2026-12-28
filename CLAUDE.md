@@ -59,7 +59,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~8000 Z., ein File)
-tests/               pytest-Suite (1452 Tests)
+tests/               pytest-Suite (1453 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -337,7 +337,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1452 Tests, ~90 s
+.venv/bin/pytest            # 1453 Tests, ~90 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -366,12 +366,21 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.53.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.53.1**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-28 – 2.53.1: Angezeigte Uhrzeit = geltende Uhrzeit (Christian, simon42 #312)
+
+Panel-only. `_timeField` zeigte für jedes nie gespeicherte Feld 07:00; `b_latest_up` gilt im Backend
+aber mit 09:00. Neu: `areaTime(a,k)` als einzige Quelle für Formular, Assistent (`F.tm`),
+Übersichtskarte und `luxWindowsOverlap`; fehlende Fenster 00:00/23:59, Wochenende erbt die Wochenzeit.
+`_blatestToggle()` speichert beim Einschalten die gezeigte Zeit. Bestehende Einträge bleiben, wie sie
+sind. **Verifiziert:** `tests/panel/area_times.mjs`, Sollwerte aus den echten Backend-Helfern
+(`test_area_times_match_the_backend`), sieben Gegenproben rot. Nicht im echten HA geprüft.
 
 ### 2026-12-28 – 2.53.0: Hilfe hinter dem Fragezeichen (Tristan, smarthome #206)
 
@@ -434,20 +443,6 @@ i18n: 271 neue Schlüssel (je 961). **Verifiziert:** `tests/panel/guide.mjs` (12
 Kapitel in jeder Antwort mit echtem Deutsch, jeder Schlüssel gegen `const.py`, Rundprobe
 schreiben→lesen je Antwort), `wizard_again.mjs`/`ui_mode.mjs` umgeschrieben, 30 Gegenproben je
 ≥1 rot. Nicht im echten HA geprüft.
-
-### 2026-12-07 – 2.50.0: Noch nicht schließen (Tristan, Forum #197)
-
-`close_hold.py`: Slot `no_down` am Bereich (Polarität wie `no_up`: leer/tot hält nicht) plus
-`no_down_delay` (Vorgabe 5 min) und `no_down_latest` (optional, ab Mittag gezählt: danach hält nichts
-mehr, `latest_reached()`). `close_hold_active()` sitzt in `scheduler._run_down_async` und
-oben in `brightness._run_down` (deckt Lux und Frist), merkt per `note_close_held()` den Abend je
-Bereich (`EveningMemory` „no_down“, übersteht Neustart). Eigener Minutentakt „close_hold“: fragt
-jede Minute (Nachlauf zählt ab dem ersten „aus“), holt nach über `register_down_runner()` – nicht
-mehr, wenn `scheduled_role_now(area, area)` schon OPEN sagt, nicht bei Auto aus. Immer nachgeholt,
-kein Haken wie `no_up_catch_up`. Panel: Abschnitt `sec_nodown` (Experte), 8 Schlüssel (je 687).
-**Verifiziert:** `tests/test_close_hold.py` (28), `tests/panel/no_down.mjs` (11), zwölf Gegenproben
-je ≥1 rot. Dazu: Assistent erneut startbar (`_wizStart()`, `tests/panel/wizard_again.mjs`, zwei Gegenproben rot).
-Nicht im echten HA geprüft.
 
 ## graphify
 
