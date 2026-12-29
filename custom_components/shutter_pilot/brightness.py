@@ -165,7 +165,7 @@ def _latest_deadline(
         return None
 
     raw = ""
-    if is_weekend_schedule(hass, area, now):
+    if is_weekend_schedule(hass, area, now, direction):
         raw = str(area.get(we_key) or "").strip()
     if not raw:
         raw = str(area.get(week_key) or "").strip()
@@ -180,7 +180,7 @@ def _area_window(
     """True if `now` lies inside the allowed window. direction: 'up' or 'down'."""
     if not _sun_bound_ok(hass, area, now, direction):
         return False
-    is_we = is_weekend_schedule(hass, area, now)
+    is_we = is_weekend_schedule(hass, area, now, direction)
     if direction == "up":
         f_key = CONF_AREA_WE_UP_FROM if is_we else CONF_AREA_W_UP_FROM
         t_key = CONF_AREA_WE_UP_TO if is_we else CONF_AREA_W_UP_TO

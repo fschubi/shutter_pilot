@@ -46,6 +46,7 @@ from .const import (
     CONF_AREA_WE_DOWN_FROM,
     CONF_AREA_WE_UP_FROM,
     CONF_AREA_WORKDAY_SENSOR,
+    CONF_AREA_WORKDAY_SENSOR_DOWN,
     DEFAULT_AREA_RANDOM_OFFSET,
     ROLE_CLOSED,
     ROLE_OPEN,
@@ -70,21 +71,34 @@ def parse_time(tstr: str, fallback: time | None = None) -> time:
     return fallback if fallback is not None else time(6, 0)
 
 
-def is_weekend_schedule(hass: HomeAssistant | None, area: dict, now: datetime) -> bool:
+def is_weekend_schedule(
+    hass: HomeAssistant | None,
+    area: dict,
+    now: datetime,
+    direction: str = DIRECTION_UP,
+) -> bool:
     """True if the weekend schedule applies.
 
     When a workday sensor is configured it wins over the calendar: "off" means
     no workday, so the weekend schedule is used. This covers public holidays,
     vacation and shift work. If the sensor is missing or unavailable we fall
     back to Saturday/Sunday.
+
+    The evening may have a sensor of its own ("is tomorrow a workday?"). When
+    that one is silent the evening follows the morning's answer.
     """
-    sensor_id = str(area.get(CONF_AREA_WORKDAY_SENSOR) or "").strip()
-    if sensor_id and hass is not None:
+    keys = [CONF_AREA_WORKDAY_SENSOR]
+    if direction == DIRECTION_DOWN:
+        keys.insert(0, CONF_AREA_WORKDAY_SENSOR_DOWN)
+    for key in keys:
+        sensor_id = str(area.get(key) or "").strip()
+        if not sensor_id or hass is None:
+            continue
         state = hass.states.get(sensor_id)
         if state is not None and state.state not in ("unknown", "unavailable"):
             return str(state.state).lower() not in ("on", "true", "1")
         _LOGGER.debug(
-            "Workday sensor %s unavailable – falling back to calendar weekend",
+            "Workday sensor %s unavailable – falling back",
             sensor_id,
         )
     return now.weekday() >= 5
@@ -133,9 +147,11 @@ def get_time_mode_triggers(
     """Return (up, down) times for a time-mode area, jitter included."""
     if is_weekend_schedule(hass, area, now):
         up_raw = area.get(CONF_AREA_TIME_WE_UP) or area.get(CONF_AREA_TIME_UP, "07:00")
-        down_raw = area.get(CONF_AREA_TIME_WE_DOWN) or area.get(CONF_AREA_TIME_DOWN, "19:00")
     else:
         up_raw = area.get(CONF_AREA_TIME_UP, "07:00")
+    if is_weekend_schedule(hass, area, now, DIRECTION_DOWN):
+        down_raw = area.get(CONF_AREA_TIME_WE_DOWN) or area.get(CONF_AREA_TIME_DOWN, "19:00")
+    else:
         down_raw = area.get(CONF_AREA_TIME_DOWN, "19:00")
 
     up_t = parse_time(up_raw, time(7, 0))
@@ -157,11 +173,16 @@ def _shift_time(base: time, minutes: int) -> time:
 
 
 def _bound(
-    hass: HomeAssistant | None, area: dict, now: datetime, weekday_key: str, we_key: str
+    hass: HomeAssistant | None,
+    area: dict,
+    now: datetime,
+    weekday_key: str,
+    we_key: str,
+    direction: str = DIRECTION_UP,
 ) -> time | None:
     """Read a clock bound, weekend value falling back to the weekday one."""
     raw = None
-    if is_weekend_schedule(hass, area, now):
+    if is_weekend_schedule(hass, area, now, direction):
         raw = area.get(we_key)
     if raw is None or str(raw).strip() == "":
         raw = area.get(weekday_key)
@@ -169,6 +190,16 @@ def _bound(
         return None
     parsed = parse_time(raw, None)
     return parsed if str(raw).strip() else None
+
+
+def sun_latest_down(
+    hass: HomeAssistant | None, area: dict, now: datetime
+) -> time | None:
+    """The sun mode's "down at the latest" for this evening, None if unset."""
+    return _bound(
+        hass, area, now,
+        CONF_AREA_SUN_LATEST_DOWN, CONF_AREA_SUN_WE_LATEST_DOWN, DIRECTION_DOWN,
+    )
 
 
 def _clamp_with_reason(
@@ -312,8 +343,8 @@ def get_sun_mode_trigger_details(
     )
     trigger_down, bound_down, bound_down_time = _clamp_with_reason(
         base_down,
-        _bound(hass, area, now_local, CONF_AREA_SUN_EARLIEST_DOWN, CONF_AREA_SUN_WE_EARLIEST_DOWN),
-        _bound(hass, area, now_local, CONF_AREA_SUN_LATEST_DOWN, CONF_AREA_SUN_WE_LATEST_DOWN),
+        _bound(hass, area, now_local, CONF_AREA_SUN_EARLIEST_DOWN, CONF_AREA_SUN_WE_EARLIEST_DOWN, DIRECTION_DOWN),
+        sun_latest_down(hass, area, now_local),
     )
     return {
         "up": trigger_up,
@@ -372,9 +403,10 @@ def get_next_action(
         return None, None
 
     if mode == AREA_MODE_BRIGHTNESS:
-        weekend = is_weekend_schedule(hass, area, now_local)
-        up_key = CONF_AREA_WE_UP_FROM if weekend else CONF_AREA_W_UP_FROM
-        down_key = CONF_AREA_WE_DOWN_FROM if weekend else CONF_AREA_W_DOWN_FROM
+        we_up = is_weekend_schedule(hass, area, now_local)
+        we_down = is_weekend_schedule(hass, area, now_local, DIRECTION_DOWN)
+        up_key = CONF_AREA_WE_UP_FROM if we_up else CONF_AREA_W_UP_FROM
+        down_key = CONF_AREA_WE_DOWN_FROM if we_down else CONF_AREA_W_DOWN_FROM
         up_t = parse_time(area.get(up_key), time(5, 0))
         down_t = parse_time(area.get(down_key), time(16, 0))
     else:

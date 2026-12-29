@@ -88,7 +88,34 @@
         "name": "Shutter Pilot Vorhersage Wetterlage"
       },
       "status": {
-        "name": "Shutter Pilot Status"
+        "name": "Shutter Pilot Status",
+        "state": {
+          "open": "Geöffnet",
+          "closed": "Geschlossen",
+          "partial": "Teilweise geöffnet"
+        },
+        "state_attributes": {
+          "mostly": {
+            "name": "Überwiegend",
+            "state": {
+              "open": "Geöffnet",
+              "closed": "Geschlossen",
+              "partial": "Teilweise geöffnet"
+            }
+          }
+        }
+      },
+      "notice": {
+        "name": "Shutter Pilot Hinweis",
+        "state": {
+          "emergency": "Notfallöffnung",
+          "fault": "Störung",
+          "moving": "Fährt",
+          "burglar": "Einbruchschutz",
+          "shading": "Beschattung",
+          "partial": "Teilöffnung",
+          "normal": "Normal"
+        }
       }
     }
   }

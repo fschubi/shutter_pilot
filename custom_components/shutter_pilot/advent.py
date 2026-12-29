@@ -43,7 +43,7 @@ from .const import (
     ROLE_ADVENT,
     ROLE_ADVENT_STAY,
 )
-from .schedule_times import is_weekend_schedule
+from .schedule_times import DIRECTION_DOWN, is_weekend_schedule
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -122,7 +122,7 @@ def _parse(raw: Any) -> tuple[int, int] | None:
 def late_time(hass: HomeAssistant | None, area: dict[str, Any], now: datetime) -> tuple[int, int] | None:
     """The full close time for tonight; the weekend falls back to the week."""
     weekday = _parse(area.get(CONF_AREA_ADVENT_TIME))
-    if is_weekend_schedule(hass, area, now):
+    if is_weekend_schedule(hass, area, now, DIRECTION_DOWN):
         return _parse(area.get(CONF_AREA_ADVENT_TIME_WE)) or weekday
     return weekday
 

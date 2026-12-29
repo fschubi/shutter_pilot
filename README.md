@@ -217,13 +217,44 @@ Besides the panel, Shutter Pilot creates entities you can use on regular dashboa
 | `switch.shutter_pilot_rollladen_<name>` | Automation per shutter (named after the **Name** field) |
 | `sensor.shutter_pilot_<area>_next_action` | Timestamp of the next scheduled movement, attribute `direction` = `up`/`down` |
 | `binary_sensor.shutter_pilot_<area>_sun_protection` | `on` while shading is active |
-| `sensor.shutter_pilot_status` | The house at a glance: state `open` / `closed` / `partial`, attributes `open`, `closed`, `partial`, `awnings_extended`, `awnings_retracted`, `windows_open`, `windows_closed`, `shading_active`, `shading_areas`, `shading_covers`. Awnings and roof windows are counted apart – a retracted awning is at rest, not "the house is shut", and a tilted roof window does not make the house open |
+| `sensor.shutter_pilot_status` | The house at a glance: state `open` / `closed` / `partial`, attributes `open`, `closed`, `partial`, `mostly`, `awnings_extended`, `awnings_retracted`, `windows_open`, `windows_closed`, `shading_active`, `shading_areas`, `shading_covers`. Awnings and roof windows are counted apart – a retracted awning is at rest, not "the house is shut", and a tilted roof window does not make the house open |
+| `sensor.shutter_pilot_notice` | The most important notice: emergency open, fault, movement, burglar protection, shading or a partly open shutter, see [Status and notice](#status-and-notice-on-the-dashboard) |
 | `switch.shutter_pilot_benachrichtigungen` | Notifications on/off – the same value as the tick under Settings |
 | `switch.shutter_pilot_notfalloffnung_ausgelost` | **Emergency open triggered** – `on` while it is latched. Turn it off to acknowledge, turn it on to trigger. Attributes: `since`, `triggered_by`, `triggers`, `triggers_active` |
 | `button.shutter_pilot_notfalloffnung_quittieren` | Acknowledges the emergency open – for a dashboard where a toggle is one tap too many |
 | `switch.shutter_pilot_markise_<name>` | Automation per awning (wind and rain protection still applies) |
 | `switch.shutter_pilot_dachfenster_<name>` | Automation per roof window (rain, wind and frost protection still applies) |
 | `binary_sensor.shutter_pilot_<name>_sperre` | `on` while the awning must not extend or the roof window must not open. Attributes: `reasons`, `release_in_seconds` |
+
+### Status and notice on the dashboard
+
+Two entities answer two questions: **how does the house stand?** and **is there anything to know?** Home Assistant shows both in English or German; automations keep using the values from the table.
+
+`sensor.shutter_pilot_status` says `partial` as soon as a single shutter stands differently. The attribute `mostly` tells how the majority stands (`open` / `closed`, `partial` on a tie), so a card can say "Closed + partly open".
+
+`sensor.shutter_pilot_notice` always shows the most important notice, in this order:
+
+| State | Shown as | `detail` names |
+| --- | --- | --- |
+| `emergency` | Emergency open | – |
+| `fault` | Fault: a shutter did not reach its target. Needs **drive verification** in the settings. Clears once the shutter moves again, and on a restart | the shutters |
+| `moving` | Moving. Only for drives that report their movement | the shutters |
+| `burglar` | Burglar protection | the protected shutters |
+| `shading` | Shading | the areas |
+| `partial` | Partly open, without the shutters being shaded | the shutters |
+| `normal` | Nothing to report | – |
+
+If several apply, the attribute `active` lists them all, and attributes of the same name hold the names for each. A card without a template:
+
+```yaml
+type: tile
+entity: sensor.shutter_pilot_notice
+state_content:
+  - state
+  - detail
+```
+
+The entity's name follows the language of Home Assistant; in German it is `sensor.shutter_pilot_hinweis`.
 
 ## Switching automation off
 
@@ -693,6 +724,7 @@ the living room, so you can still look out into the garden.
 | Do not close while | presence sensor, TV switch, schedule helper, a number – the same options as every condition |
 | Grace period | how long the condition must be over, default **5 minutes**. If somebody comes back it starts again |
 | Close at the latest at | optional: the area closes anyway, even with somebody still there – against a presence sensor that hangs or falling asleep on the sofa. After midnight is possible (00:30), empty = no limit |
+| Same as "Down latest" in the schedule | in sun and brightness mode: the time from the area's schedule applies instead, separately for weekdays and weekends. If there is none, the own time counts |
 
 - Applies to time, sun and brightness mode, including "close at the latest at".
 - The evening drive is **always made up** once the room has been empty long
@@ -718,6 +750,8 @@ recipe for holidays:
 
 The shutter then stays down until nine during the holidays and closes in the
 evening exactly as before.
+
+**Let the evening follow the next day:** the field **Special-days sensor for the evening** takes a second sensor, for example "workday tomorrow". The weekend times then apply on the evening before a day off and the weekday times on Sunday evening, while the morning keeps following the first sensor. If the field is empty or the sensor unreadable, the evening follows the same day as the morning.
 
 If this should apply to **one room only**: give that shutter its own **up
 area** and keep the shared down area. Up and down areas may differ. Shading is
@@ -1046,7 +1080,8 @@ When the **front door is locked** and it is **dark** outside, selected shutters 
 
 - **Open or tilted window:** the shutter waits until it is closed and has stayed closed for the waiting time. That needs a window contact. **Without one it also closes while somebody is outside** – the form warns about it. Mind that a closed contact does not tell whether somebody is still on the patio.
 - **While the protection holds,** opening, sun protection and ventilation wait. The evening drive runs but stays at the burglar position: a frost, mild-evening or Advent gap only comes afterwards.
-- **When it ends** (unlocked, or the sun above the set height), a missed opening is caught up, otherwise the shutter returns to its previous position. After the evening drive it stays down. If your shutters open in the dark in the morning, unlock the door for that – otherwise they open at daylight.
+- **It ends by itself every morning** once the sun is above the set height, even if the door is still locked, and starts again in the evening. The shutters do not stay down for days.
+- **When it ends** (unlocked or daylight), a missed opening is caught up, otherwise the shutter returns to its previous position. After the evening drive it stays down. If your shutters open in the dark in the morning, unlock the door for that – otherwise they open at daylight.
 - **Priority:** burglar protection before privacy. Emergency open, wind protection, frost lock, the lock entity and a switched-off automation hold it as well. A manual drive is left alone.
 - **If the lock stops reporting,** everything stays as it is; daylight still ends the protection. A restart changes nothing.
 

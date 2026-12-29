@@ -4,6 +4,25 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.55.0]
+
+### Neu
+- **Hinweis-Sensor** (Linos, simon42 #318): zeigt fürs Dashboard das Wichtigste neben offen und
+  geschlossen – Notfallöffnung, Störung, Fahrt, Einbruchschutz, Beschattung oder Teilöffnung – und
+  nennt in `detail` die Bereiche oder Rollläden.
+- **Statussensor übersetzt**: „Geöffnet“, „Geschlossen“, „Teilweise geöffnet“. Die Werte für
+  Automationen bleiben `open` / `closed` / `partial`. Neues Attribut `mostly` für die Mehrheit. Er
+  reagiert jetzt sofort auf Fahrten statt einmal pro Minute.
+- **„Noch nicht schließen“ bis zur Uhrzeit aus dem Zeitplan** (CDSystem1283, simon42 #319): im
+  Sonnen- und Helligkeitsmodus gilt auf Wunsch „Runter spätestens“, getrennt für Woche und Wochenende.
+- **Eigener Sondertage-Sensor für den Abend** (CDSystem1283), etwa „Arbeitstag morgen“.
+
+### Behoben
+- Der Statussensor gibt `windows_open` und `windows_closed` jetzt aus; die Anleitung nannte sie schon.
+
+### Geändert
+- Der Text zum Einbruchschutz sagt gleich vorn, dass der Schutz jeden Morgen bei Tageslicht endet.
+
 ## [2.54.0]
 
 ### Neu

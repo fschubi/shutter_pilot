@@ -453,6 +453,11 @@ DEFAULT_AREA_NO_DOWN_DELAY = 5
 # keep the house open until morning. Empty = no limit. Counted from noon, so
 # 00:30 is later than 23:30.
 CONF_AREA_NO_DOWN_LATEST = "no_down_latest"
+# Take that time from the area's own "down at the latest" (CDSystem1283,
+# simon42 #319), which already knows weekdays and weekends. Sun and brightness
+# mode only, the time mode has no such field. Without a time there, the one
+# above still counts.
+CONF_AREA_NO_DOWN_LATEST_PLAN = "no_down_latest_plan"
 # A shading condition whose sensor delivers nothing keeps the shading from
 # *starting* (GitHub #22). Off = ignored, as before. Never releases a shading
 # that is already running: a sensor blinking must not raise the shutters.
@@ -755,6 +760,11 @@ EMERGENCY_STORAGE_VERSION = 1
 EMERGENCY_POSITION = 100.0
 EMERGENCY_REASON = "Notfallöffnung"
 EVENT_EMERGENCY = "shutter_pilot_emergency"
+
+# Covers that missed their target, {entity_id: position they got stuck at}.
+# In hass.data next to the entry: saving in the panel reloads the entry, and a
+# stuck shutter is not repaired by that.
+FAILED_DATA_KEY = "shutter_pilot_failed"
 # Wie oft und in welchem Abstand die Notfallöffnung nachprüft, ob ein Rollladen
 # angekommen ist. Die allgemeine Fahrtkontrolle ist standardmäßig aus – hier
 # darf das nicht vom Haken abhängen.
@@ -819,6 +829,11 @@ CONF_POSITION_OPEN_FROST = "position_open_frost"
 # Per-area workday sensor. When set, "on" = weekday schedule, "off" = weekend
 # schedule. Replaces the hard-coded Saturday/Sunday check (holidays, shift work).
 CONF_AREA_WORKDAY_SENSOR = "workday_sensor"
+# The same question asked separately for the evening (CDSystem1283, simon42
+# #319): the evening before a day off may run late, so closing wants "is
+# tomorrow a workday?" while opening wants "is today one?". Empty or dead =
+# whatever decides the morning decides the evening too, as before.
+CONF_AREA_WORKDAY_SENSOR_DOWN = "workday_sensor_down"
 
 # Per-area presence simulation: random jitter in minutes applied to scheduled
 # up/down times. 0 disables it. The offset is stable for a given day.

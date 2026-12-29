@@ -60,7 +60,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~8000 Z., ein File)
-tests/               pytest-Suite (1503 Tests)
+tests/               pytest-Suite (1543 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -89,7 +89,7 @@ hält die **Abendfahrt** (`close_hold.py`), mit Nachlaufzeit, und holt sie immer
 
 Wochenendwerte fallen immer auf die Wochentagswerte zurück, wenn sie leer
 bleiben. Statt Samstag/Sonntag kann ein **Workday-Sensor** entscheiden
-(Feiertage, Schichtdienst). Eine **Präsenzsimulation** streut die Zeiten um bis
+(Feiertage, Schichtdienst), abends auf Wunsch ein eigener (`workday_sensor_down`, 2.55.0): `is_weekend_schedule()` immer mit `direction` fragen, wenn es ums Schließen geht. Eine **Präsenzsimulation** streut die Zeiten um bis
 zu N Minuten; der Wert ist pro Tag stabil, nicht pro Fahrt.
 
 ### Rollläden
@@ -252,7 +252,7 @@ Wiederholungen.
 | Art | Entität |
 | --- | --- |
 | Schalter | `switch.shutter_pilot_system` (Hauptschalter), je Bereich und je Rollladen ein Auto-Schalter, je Bereich mit Beschattung ein Sonnenschutz-Schalter |
-| Sensor | je Bereich „nächste Fahrt"; **einer fürs ganze Haus** (`shutter_pilot_status`: offen/geschlossen/teilweise, dazu Zahlen je Gruppe und die beschatteten Bereiche); Vorhersage Höchst-/Tiefsttemperatur und Wetterlage nur, wenn eine Wetter-Entität hinterlegt ist |
+| Sensor | je Bereich „nächste Fahrt"; **einer fürs ganze Haus** (`shutter_pilot_status`: offen/geschlossen/teilweise, dazu Zahlen je Gruppe, `mostly` und die beschatteten Bereiche) und `shutter_pilot_hinweis` (wichtigster Hinweis, 2.55.0); Vorhersage Höchst-/Tiefsttemperatur und Wetterlage nur, wenn eine Wetter-Entität hinterlegt ist |
 | Notfall | `switch.shutter_pilot_notfalloffnung_ausgelost`, `button.shutter_pilot_notfalloffnung_quittieren` |
 | Benachrichtigungen | `switch.shutter_pilot_benachrichtigungen` – zeigt und schreibt `notify_enabled`, kein eigener Zustand |
 | Binärsensor | je Bereich „Sonnenschutz aktiv"; je Markise „Sperre" mit Grund und Restzeit |
@@ -305,7 +305,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.54.0: je 999 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.55.0: je 1004 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -338,7 +338,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1503 Tests, ~90 s
+.venv/bin/pytest            # 1543 Tests, ~90 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -367,12 +367,24 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.54.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.55.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-29 – 2.55.0: Hinweis-Sensor, Abend nach dem nächsten Tag (Linos #318, CDSystem1283 #319)
+
+`ShutterPilotNoticeSensor` erbt von `ShutterPilotStatusSensor` (`_collect()` für beide); Reihenfolge in
+`NOTICES`. Beide hören jetzt auf die Cover und das Notfallsignal, nicht nur auf den Minutentakt. Störung:
+`EVENT_COVER_FAILED` merkt die Position in `hass.data[FAILED_DATA_KEY]` neben dem Entry, eine spätere
+Bewegung löscht sie. Zustände von `status` bewusst unverändert (Automationen), dafür Attribut `mostly`.
+`is_weekend_schedule(…, direction)` nimmt abends zuerst `workday_sensor_down`, stumm = Morgensensor.
+`close_hold.latest_time()` liest mit `no_down_latest_plan` „Runter spätestens“ (Sonne/Helligkeit), ohne
+Wert dort die eigene Zeit. Assistent: `req` darf eine Liste sein (eine davon genügt). i18n: 5 neue
+Schlüssel (je 1004). **Verifiziert:** `tests/test_notice_and_evening.py` (40), `no_down.mjs` erweitert,
+24 Gegenproben rot, Ansicht im Browser mit Lit-Ersatz (390 px). Nicht im echten HA geprüft.
 
 ### 2026-12-28 – 2.54.0: Einbruchschutz (Olli/octek0815, simon42 #313)
 
@@ -421,24 +433,6 @@ Wiederholung nur bei nicht erreichbar oder `set_cover_position` = False (vorher 
 gleiche Befehle, weil KNX erst nach dem Fahren meldet). **Verifiziert:**
 `tests/test_same_height_restart.py` (12, darunter der ganze Abend von Claus), sieben Gegenproben
 je ≥1 rot. Nicht im echten HA geprüft.
-
-### 2026-12-10 – 2.52.0: Pause nach Handfahrt, Gruppenfahrt im Backend, Sichtschutz-Neustart
-
-**Sichtschutz** (Claus #300): `data["_privacy"]` liegt gespiegelt im Positionsspeicher
-(`RECORD_PRIVACY`); `_persist()` nach jedem `_sync`, `_restore_stored()` nur bei frischem `data`,
-`_not_back_yet()` wartet bis 5 min auf Entität und Cover. `cover_tracker`: erste Meldung nach dem
-Start nahe der gespeicherten Position – oder ohne jede gespeicherte – ist keine Handfahrt (fand erst
-die CI mit HA 2026.2.3; lokal lief 2026.8). Echter Minutentakt jetzt zentral in `conftest.py` aus. **Gruppenfahrt** (GitHub #38):
-`group_drive.py`, Register in `hass.data` außerhalb des Entrys (übersteht Speichern); neuere Anfrage
-nimmt ihre Cover aus älteren Läufen, `drop` vom Zeilenknopf; Fahrten über `cover`-Dienste im
-Benutzerkontext (Rechte, zählt als Handfahrt). Browser-Staffelung im Panel entfernt. **Pause**
-(octek0815 #289): vierter Modus `pause` + `manual_pause_minutes`, Ende aus `source`/`updated` des
-Positionsspeichers (kein eigener Merker), `hand_pause.py` holt nur *verpasste* Fahrten über den
-Bereichs-Fahrweg mit `only` nach. Wer einen neuen automatischen Fahrweg baut, fragt auch
-`hand_pause_until()`. i18n: 6 neue Schlüssel (je 967). **Verifiziert:** `test_privacy_restart.py`
-(13), `test_group_drive.py` (24), `test_hand_pause.py` (22), `drive_delay.mjs`/`shade_button.mjs`
-umgeschrieben, 32 Gegenproben (eine überlebt: doppelte Pausenprüfung, der Fahrweg fragt selbst).
-Nicht im echten HA geprüft.
 
 ## graphify
 

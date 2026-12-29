@@ -21,7 +21,7 @@ drives of the area.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from typing import Any, Callable
 
 from homeassistant.config_entries import ConfigEntry
@@ -30,9 +30,13 @@ from homeassistant.util import dt as dt_util
 
 from .advent import evening_date
 from .const import (
+    AREA_MODE_BRIGHTNESS,
+    AREA_MODE_SUN,
     CONF_AREA_ID,
     CONF_AREA_NO_DOWN_DELAY,
     CONF_AREA_NO_DOWN_LATEST,
+    CONF_AREA_NO_DOWN_LATEST_PLAN,
+    CONF_AREA_MODE,
     CONF_AREAS,
     DEFAULT_AREA_NO_DOWN_DELAY,
     DOMAIN,
@@ -42,7 +46,7 @@ from .const import (
 )
 from .helpers import _own_slot_met, is_auto_enabled, register_minute_callback
 from .position_store import EveningMemory
-from .schedule_times import scheduled_role_now
+from .schedule_times import DIRECTION_DOWN, scheduled_role_now, sun_latest_down
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -77,16 +81,39 @@ def _night_minutes(hour: int, minute: int) -> int:
     return (hour * 60 + minute - _NOON) % (24 * 60)
 
 
-def latest_reached(area: dict[str, Any], now: datetime | None = None) -> bool:
-    """True once the area's "close at the latest" time has come tonight."""
+def latest_time(
+    hass: HomeAssistant | None, area: dict[str, Any], now: datetime
+) -> time | None:
+    """When the area closes whatever the condition says; None = no limit."""
+    if area.get(CONF_AREA_NO_DOWN_LATEST_PLAN):
+        # Imported here: the brightness mode imports this module.
+        from .brightness import _latest_deadline
+
+        mode = str(area.get(CONF_AREA_MODE) or "")
+        planned = None
+        if mode == AREA_MODE_SUN:
+            planned = sun_latest_down(hass, area, now)
+        elif mode == AREA_MODE_BRIGHTNESS:
+            planned = _latest_deadline(hass, area, now, DIRECTION_DOWN)
+        if planned is not None:
+            return planned
     raw = str(area.get(CONF_AREA_NO_DOWN_LATEST) or "").strip()
-    if not raw:
-        return False
     try:
-        at = datetime.strptime(raw[:5], "%H:%M")
+        return datetime.strptime(raw[:5], "%H:%M").time() if raw else None
     except ValueError:
-        return False
+        return None
+
+
+def latest_reached(
+    area: dict[str, Any],
+    now: datetime | None = None,
+    hass: HomeAssistant | None = None,
+) -> bool:
+    """True once the area's "close at the latest" time has come tonight."""
     local = dt_util.as_local(now or dt_util.now())
+    at = latest_time(hass, area, local)
+    if at is None:
+        return False
     return _night_minutes(local.hour, local.minute) >= _night_minutes(at.hour, at.minute)
 
 
@@ -100,7 +127,7 @@ def close_hold_active(
     The grace period counts from the first time the condition is seen off –
     here or by the minute tick, which asks every minute for this reason.
     """
-    if not configured(area) or latest_reached(area):
+    if not configured(area) or latest_reached(area, hass=hass):
         return False
     area_id = str(area.get(CONF_AREA_ID) or "")
     off_since: dict[str, datetime | None] = _state(data)["off_since"]
@@ -185,7 +212,7 @@ async def setup_close_hold(hass: HomeAssistant, entry: ConfigEntry) -> None:
             _forget(area_id)
             _LOGGER.info(
                 "[close-hold] area=%s: %s – making up the evening drive",
-                area_id, "latest time reached" if latest_reached(area, now) else "condition over",
+                area_id, "latest time reached" if latest_reached(area, now, hass) else "condition over",
             )
             runner(area)
 

@@ -220,13 +220,44 @@ Zusätzlich zum Panel legt Shutter Pilot Entitäten an, die du auf normalen Dash
 | `switch.shutter_pilot_rollladen_<name>` | Automatik pro Rollladen (Name aus dem Feld **Name**) |
 | `sensor.shutter_pilot_<bereich>_nächste_fahrt` | Zeitstempel der nächsten geplanten Fahrt, Attribut `direction` = `up`/`down` |
 | `binary_sensor.shutter_pilot_<bereich>_sonnenschutz` | `on`, solange die Beschattung aktiv ist |
-| `sensor.shutter_pilot_status` | Das Haus auf einen Blick: Zustand `open` / `closed` / `partial`, Attribute `open`, `closed`, `partial`, `awnings_extended`, `awnings_retracted`, `windows_open`, `windows_closed`, `shading_active`, `shading_areas`, `shading_covers`. Markisen und Dachfenster zählen getrennt – eine eingefahrene Markise ist in Ruhe, nicht „das Haus ist zu", und ein gekipptes Dachfenster macht das Haus nicht offen |
+| `sensor.shutter_pilot_status` | Das Haus auf einen Blick: Zustand `open` / `closed` / `partial`, Attribute `open`, `closed`, `partial`, `mostly`, `awnings_extended`, `awnings_retracted`, `windows_open`, `windows_closed`, `shading_active`, `shading_areas`, `shading_covers`. Markisen und Dachfenster zählen getrennt – eine eingefahrene Markise ist in Ruhe, nicht „das Haus ist zu", und ein gekipptes Dachfenster macht das Haus nicht offen |
+| `sensor.shutter_pilot_hinweis` | Der wichtigste Hinweis: Notfallöffnung, Störung, Fahrt, Einbruchschutz, Beschattung oder Teilöffnung, siehe [Status und Hinweis](#status-und-hinweis-auf-dem-dashboard) |
 | `switch.shutter_pilot_notfalloffnung_ausgelost` | **Notfallöffnung ausgelöst** – `on`, solange sie steht. Ausschalten quittiert, Einschalten löst aus. Attribute: `since`, `triggered_by`, `triggers`, `triggers_active` |
 | `switch.shutter_pilot_benachrichtigungen` | Benachrichtigungen an/aus – derselbe Wert wie der Haken unter Einstellungen |
 | `button.shutter_pilot_notfalloffnung_quittieren` | Quittiert die Notfallöffnung – für ein Dashboard, auf dem ein Schalter einen Tipp zu nah am Auslösen ist |
 | `switch.shutter_pilot_markise_<name>` | Automatik pro Markise (der Wind- und Regenschutz gilt trotzdem) |
 | `switch.shutter_pilot_dachfenster_<name>` | Automatik pro Dachfenster (der Regen-, Wind- und Frostschutz gilt trotzdem) |
 | `binary_sensor.shutter_pilot_<name>_sperre` | `on`, solange die Markise nicht ausfahren bzw. das Dachfenster nicht öffnen darf. Attribute: `reasons`, `release_in_seconds` |
+
+### Status und Hinweis auf dem Dashboard
+
+Zwei Entitäten beantworten zwei Fragen: **Wie steht das Haus?** und **Gibt es etwas zu wissen?** Home Assistant zeigt beide auf Deutsch an; in Automationen bleiben die englischen Werte aus der Tabelle.
+
+`sensor.shutter_pilot_status` meldet `partial`, sobald ein einziger Rollladen anders steht. Das Attribut `mostly` nennt, wie die Mehrheit steht (`open` / `closed`, bei Gleichstand `partial`). So lässt sich „Geschlossen + Teilöffnung" anzeigen.
+
+`sensor.shutter_pilot_hinweis` zeigt immer den wichtigsten Hinweis, in dieser Reihenfolge:
+
+| Zustand | Anzeige | `detail` nennt |
+| --- | --- | --- |
+| `emergency` | Notfallöffnung | – |
+| `fault` | Störung: Ein Rollladen hat sein Ziel nicht erreicht. Braucht **Fahrten überprüfen** in den Einstellungen. Verschwindet, sobald er sich wieder bewegt, und bei einem Neustart | die Rollläden |
+| `moving` | Fährt. Nur bei Antrieben, die ihre Bewegung melden | die Rollläden |
+| `burglar` | Einbruchschutz | die geschützten Rollläden |
+| `shading` | Beschattung | die Bereiche |
+| `partial` | Teilöffnung, ohne die gerade beschatteten Rollläden | die Rollläden |
+| `normal` | Nichts zu melden | – |
+
+Gilt mehreres zugleich, stehen alle Hinweise im Attribut `active` und die Namen je Hinweis in gleichnamigen Attributen. Für eine Karte ohne Template:
+
+```yaml
+type: tile
+entity: sensor.shutter_pilot_hinweis
+state_content:
+  - state
+  - detail
+```
+
+Der Name der Entität richtet sich nach der Sprache von Home Assistant, auf Englisch heißt sie `sensor.shutter_pilot_notice`.
 
 ## Automatik abschalten
 
@@ -708,6 +739,7 @@ Präsenzmelder im Wohnzimmer, damit man noch in den Garten schauen kann.
 | Nicht schließen, solange | Präsenzmelder, Fernseher-Schalter, Zeitplan-Helfer, Zahlenwert – dieselben Möglichkeiten wie bei jeder Bedingung |
 | Nachlaufzeit | so lange muss die Bedingung vorbei sein, Vorgabe **5 Minuten**. Kommt jemand zurück, beginnt sie von vorn |
 | Spätestens schließen um | optional: dann schließt der Bereich trotzdem, auch wenn noch jemand da ist – gegen einen hängenden Präsenzmelder oder das Einschlafen auf dem Sofa. Nach Mitternacht möglich (00:30), leer = keine Grenze |
+| Wie „Runter spätestens" im Zeitplan | im Sonnen- und Helligkeitsmodus: statt einer eigenen Uhrzeit gilt die aus dem Zeitplan des Bereichs, getrennt für Wochentage und Wochenende. Steht dort keine, gilt die eigene |
 
 - Gilt für Zeit-, Sonnen- und Helligkeitsmodus, auch für „spätestens schließen um".
 - Die Abendfahrt wird **immer nachgeholt**, sobald der Raum lange genug leer ist –
@@ -733,6 +765,8 @@ abbilden. Das Rezept für Ferien:
 
 Dann bleibt der Rollladen in den Ferien bis neun unten und fährt abends
 unverändert zu.
+
+**Abends nach dem nächsten Tag richten:** Im Feld **Sondertage-Sensor für den Abend** kann ein zweiter Sensor stehen, etwa „Arbeitstag morgen". Dann gelten vor einem freien Tag abends die Wochenendzeiten und am Sonntagabend die Wochentagszeiten, während der Morgen weiter nach dem ersten Sensor geht. Ist das Feld leer oder der Sensor nicht lesbar, richtet sich der Abend nach demselben Tag wie der Morgen.
 
 Soll das nur für **ein einzelnes Zimmer** gelten: dem Rollladen einen eigenen
 **Hoch-Bereich** geben und den gemeinsamen Runter-Bereich behalten. Hoch- und
@@ -1063,7 +1097,8 @@ Ist die **Haustür abgeschlossen** und draußen **dunkel**, schließen ausgewäh
 
 - **Offenes oder gekipptes Fenster:** Der Rollladen wartet, bis es zu ist und die Wartezeit lang zu bleibt. Dafür braucht er einen Fensterkontakt. **Ohne Kontakt schließt er auch, wenn jemand draußen steht** – das Formular warnt davor. Ein geschlossener Kontakt sagt allerdings nicht, ob noch jemand auf der Terrasse ist.
 - **Solange der Schutz gilt,** warten Hochfahrt, Sonnenschutz und Lüften. Die Abendfahrt läuft, bleibt aber auf der Einbruchschutz-Position: Ein Frost-, Lauabend- oder Adventsspalt kommt erst danach.
-- **Endet er** (aufgeschlossen oder Sonne über der eingestellten Höhe), wird eine verpasste Hochfahrt nachgeholt, sonst geht es zurück auf die vorherige Position. Nach der Abendfahrt bleibt der Rollladen unten. Wer morgens im Dunkeln hochfahren lässt, muss dafür aufschließen – sonst fährt der Rollladen erst bei Tageslicht.
+- **Er endet jeden Morgen von selbst,** sobald die Sonne über der eingestellten Höhe steht – auch wenn noch abgeschlossen ist – und beginnt am Abend neu. Die Rollläden bleiben also nicht tagelang unten.
+- **Endet er** (aufgeschlossen oder Tageslicht), wird eine verpasste Hochfahrt nachgeholt, sonst geht es zurück auf die vorherige Position. Nach der Abendfahrt bleibt der Rollladen unten. Wer morgens im Dunkeln hochfahren lässt, muss dafür aufschließen – sonst fährt der Rollladen erst bei Tageslicht.
 - **Vorrang:** Einbruchschutz vor Sichtschutz. Notfallöffnung, Windschutz, Frostsperre, Sperr-Entität und ausgeschaltete Automatik halten auch ihn an. Eine Handfahrt bleibt stehen.
 - **Meldet sich das Schloss nicht,** bleibt alles, wie es ist; das Tageslicht beendet den Schutz trotzdem. Ein Neustart ändert nichts.
 

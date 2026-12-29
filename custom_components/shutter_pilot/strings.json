@@ -66,6 +66,36 @@
       },
       "forecast_condition": {
         "name": "Shutter Pilot forecast condition"
+      },
+      "status": {
+        "name": "Shutter Pilot status",
+        "state": {
+          "open": "Open",
+          "closed": "Closed",
+          "partial": "Partially open"
+        },
+        "state_attributes": {
+          "mostly": {
+            "name": "Mostly",
+            "state": {
+              "open": "Open",
+              "closed": "Closed",
+              "partial": "Partially open"
+            }
+          }
+        }
+      },
+      "notice": {
+        "name": "Shutter Pilot notice",
+        "state": {
+          "emergency": "Emergency open",
+          "fault": "Fault",
+          "moving": "Moving",
+          "burglar": "Burglar protection",
+          "shading": "Shading",
+          "partial": "Partly open",
+          "normal": "Normal"
+        }
       }
     }
   }

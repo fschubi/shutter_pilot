@@ -7,9 +7,13 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.event import (
+    async_track_state_change_event,
+    async_track_time_interval,
+)
 from homeassistant.util import dt as dt_util
 
 from datetime import timedelta
@@ -17,19 +21,26 @@ from datetime import timedelta
 from homeassistant.const import UnitOfTemperature
 
 from .const import (
+    BURGLAR_DATA_KEY,
     CONF_AREA_DOWN_ID,
     CONF_AREA_ID,
     CONF_AREA_MODE,
     CONF_AREA_NAME,
     CONF_AREAS,
     CONF_COVER_ENTITY_ID,
+    CONF_NAME,
     CONF_SHUTTERS,
     CONF_WEATHER_ENTITY,
     DOMAIN,
+    EVENT_COVER_FAILED,
+    FAILED_DATA_KEY,
     ROLE_CLOSED,
     ROLE_OPEN,
 )
+from .emergency import emergency_signal
 from .helpers import (
+    emergency_active,
+    get_cover_current_position,
     is_window,
     POSITION_TOLERANCE_PCT,
     get_position_for_role,
@@ -63,6 +74,7 @@ async def async_setup_entry(
         entities.append(ShutterPilotNextActionSensor(entry, area_id))
 
     entities.append(ShutterPilotStatusSensor(entry))
+    entities.append(ShutterPilotNoticeSensor(entry))
 
     # Only when a weather entity is configured – otherwise these would sit
     # around as permanently unknown entities.
@@ -277,6 +289,8 @@ class ShutterPilotStatusSensor(SensorEntity):
     _attr_should_poll = False
     _attr_icon = "mdi:window-shutter"
     _attr_translation_key = "status"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["open", "closed", "partial"]
 
     def __init__(self, entry: ConfigEntry) -> None:
         self._entry = entry
@@ -287,6 +301,20 @@ class ShutterPilotStatusSensor(SensorEntity):
         await super().async_added_to_hass()
         self._unsub = async_track_time_interval(self.hass, self._on_tick, SCAN_INTERVAL)
         self.async_on_remove(self._cancel)
+        # The minute tick alone would miss most drives entirely: a shutter is
+        # through in twenty seconds.
+        covers = {
+            str(s.get(CONF_COVER_ENTITY_ID) or "").strip() for s in self._shutters()
+        } - {""}
+        if covers:
+            self.async_on_remove(
+                async_track_state_change_event(self.hass, covers, self._on_event)
+            )
+        self.async_on_remove(
+            async_dispatcher_connect(
+                self.hass, emergency_signal(self._entry.entry_id), self._refresh
+            )
+        )
 
     @callback
     def _cancel(self) -> None:
@@ -296,6 +324,14 @@ class ShutterPilotStatusSensor(SensorEntity):
 
     @callback
     def _on_tick(self, _now: datetime) -> None:
+        self._refresh()
+
+    @callback
+    def _on_event(self, _event: Event) -> None:
+        self._refresh()
+
+    @callback
+    def _refresh(self) -> None:
         self.async_write_ha_state()
 
     def _shutters(self) -> list[dict]:
@@ -326,18 +362,29 @@ class ShutterPilotStatusSensor(SensorEntity):
         win_open = win_closed = win_unknown = 0
         shaded_covers: list[str] = []
         shaded_areas: list[str] = []
+        shaded_labels: list[str] = []
+        partial_names: list[str] = []
+        moving_names: list[str] = []
 
         for shutter in self._shutters():
             cover = str(shutter.get(CONF_COVER_ENTITY_ID) or "").strip()
             if not cover:
                 continue
-            if is_cover_sun_protected(data, cover):
+            name = str(shutter.get(CONF_NAME) or "").strip() or cover
+            state = self.hass.states.get(cover)
+            if state is not None and state.state in ("opening", "closing"):
+                moving_names.append(name)
+            shaded = is_cover_sun_protected(data, cover)
+            if shaded:
                 shaded_covers.append(cover)
                 area_name = names.get(
                     str(shutter.get(CONF_AREA_DOWN_ID) or "").strip()
                 )
                 if area_name and area_name not in shaded_areas:
                     shaded_areas.append(area_name)
+                # An awning need not belong to an area; then it speaks for itself.
+                if (area_name or name) not in shaded_labels:
+                    shaded_labels.append(area_name or name)
             pos = get_tracked_position(self.hass, shutter, cover)
             awning = is_awning(shutter)
             window = is_window(shutter)
@@ -374,6 +421,8 @@ class ShutterPilotStatusSensor(SensorEntity):
                 counts["closed"] += 1
             else:
                 counts["partial"] += 1
+                if not shaded:
+                    partial_names.append(name)
 
         return {
             "counts": counts,
@@ -385,6 +434,9 @@ class ShutterPilotStatusSensor(SensorEntity):
             "windows_unknown": win_unknown,
             "shaded_covers": shaded_covers,
             "shaded_areas": shaded_areas,
+            "shaded_labels": shaded_labels,
+            "partial_names": partial_names,
+            "moving_names": moving_names,
         }
 
     @property
@@ -409,9 +461,105 @@ class ShutterPilotStatusSensor(SensorEntity):
             "closed": c["closed"],
             "partial": c["partial"],
             "unknown": c["unknown"],
+            # "Closed, one of them ajar" is what a card wants to say; the state
+            # keeps calling that "partial", automations rely on it.
+            "mostly": (
+                "open" if c["open"] > c["closed"]
+                else "closed" if c["closed"] > c["open"]
+                else "partial"
+            ) if c["open"] + c["closed"] + c["partial"] else None,
             "awnings_extended": info["awnings_extended"],
             "awnings_retracted": info["awnings_retracted"],
+            "windows_open": info["windows_open"],
+            "windows_closed": info["windows_closed"],
             "shading_active": bool(info["shaded_covers"]),
             "shading_areas": info["shaded_areas"],
             "shading_covers": info["shaded_covers"],
+        }
+
+
+class ShutterPilotNoticeSensor(ShutterPilotStatusSensor):
+    """What is worth knowing beyond open and closed (Linos, simon42 #318).
+
+    A second entity instead of more states on the first one: automations
+    compare that against open / closed / partial. The state is the most
+    important notice, `active` lists all of them, and every kind names the
+    shutters or areas it is about. `detail` is the list belonging to the state
+    as plain text, so a card needs no template for it.
+    """
+
+    # Most important first. "normal" means there is nothing to report.
+    NOTICES = ("emergency", "fault", "moving", "burglar", "shading", "partial")
+
+    _attr_icon = "mdi:information-outline"
+    _attr_translation_key = "notice"
+    _attr_options = [*NOTICES, "normal"]
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        super().__init__(entry)
+        self._attr_unique_id = f"{entry.entry_id}_notice"
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            self.hass.bus.async_listen(EVENT_COVER_FAILED, self._on_failed)
+        )
+
+    @callback
+    def _on_failed(self, event: Event) -> None:
+        cover = str(event.data.get("entity_id") or "")
+        actual = event.data.get("actual")
+        if cover and actual is not None:
+            self.hass.data.setdefault(FAILED_DATA_KEY, {})[cover] = float(actual)
+        self._refresh()
+
+    @callback
+    def _refresh(self) -> None:
+        """A shutter that moves again is no longer stuck, whoever moved it."""
+        failed: dict[str, float] = self.hass.data.get(FAILED_DATA_KEY, {})
+        for cover, stuck_at in list(failed.items()):
+            pos = get_cover_current_position(self.hass, cover)
+            if pos is not None and abs(pos - stuck_at) > POSITION_TOLERANCE_PCT:
+                failed.pop(cover)
+        super()._refresh()
+
+    def _names(self, covers: Any) -> list[str]:
+        """Configured names, in the order of the shutters. Strangers drop out."""
+        return [
+            str(s.get(CONF_NAME) or "").strip() or cover
+            for s in self._shutters()
+            if (cover := str(s.get(CONF_COVER_ENTITY_ID) or "").strip()) in covers
+        ]
+
+    def _notices(self) -> dict[str, list[str]]:
+        info = self._collect()
+        burglar = (self.hass.data.get(BURGLAR_DATA_KEY) or {}).get("covers") or ()
+        return {
+            "fault": self._names(self.hass.data.get(FAILED_DATA_KEY, {})),
+            "moving": info["moving_names"],
+            "burglar": self._names(burglar),
+            "shading": info["shaded_labels"],
+            "partial": info["partial_names"],
+        }
+
+    def _active(self, notices: dict[str, list[str]]) -> list[str]:
+        emergency = emergency_active(self.hass, self._entry)
+        return [
+            n for n in self.NOTICES
+            if (emergency if n == "emergency" else notices[n])
+        ]
+
+    @property
+    def native_value(self) -> str | None:
+        return next(iter(self._active(self._notices())), "normal")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        notices = self._notices()
+        active = self._active(notices)
+        top = active[0] if active else ""
+        return {
+            "detail": ", ".join(notices.get(top, [])),
+            "active": active,
+            **notices,
         }

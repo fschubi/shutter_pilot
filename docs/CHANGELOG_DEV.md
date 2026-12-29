@@ -4,6 +4,24 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-12-10 – 2.52.0: Pause nach Handfahrt, Gruppenfahrt im Backend, Sichtschutz-Neustart
+
+**Sichtschutz** (Claus #300): `data["_privacy"]` liegt gespiegelt im Positionsspeicher
+(`RECORD_PRIVACY`); `_persist()` nach jedem `_sync`, `_restore_stored()` nur bei frischem `data`,
+`_not_back_yet()` wartet bis 5 min auf Entität und Cover. `cover_tracker`: erste Meldung nach dem
+Start nahe der gespeicherten Position – oder ohne jede gespeicherte – ist keine Handfahrt (fand erst
+die CI mit HA 2026.2.3; lokal lief 2026.8). Echter Minutentakt jetzt zentral in `conftest.py` aus. **Gruppenfahrt** (GitHub #38):
+`group_drive.py`, Register in `hass.data` außerhalb des Entrys (übersteht Speichern); neuere Anfrage
+nimmt ihre Cover aus älteren Läufen, `drop` vom Zeilenknopf; Fahrten über `cover`-Dienste im
+Benutzerkontext (Rechte, zählt als Handfahrt). Browser-Staffelung im Panel entfernt. **Pause**
+(octek0815 #289): vierter Modus `pause` + `manual_pause_minutes`, Ende aus `source`/`updated` des
+Positionsspeichers (kein eigener Merker), `hand_pause.py` holt nur *verpasste* Fahrten über den
+Bereichs-Fahrweg mit `only` nach. Wer einen neuen automatischen Fahrweg baut, fragt auch
+`hand_pause_until()`. i18n: 6 neue Schlüssel (je 967). **Verifiziert:** `test_privacy_restart.py`
+(13), `test_group_drive.py` (24), `test_hand_pause.py` (22), `drive_delay.mjs`/`shade_button.mjs`
+umgeschrieben, 32 Gegenproben (eine überlebt: doppelte Pausenprüfung, der Fahrweg fragt selbst).
+Nicht im echten HA geprüft.
+
 ### 2026-12-08 – 2.51.0: Assistenten für Bereich, Rollladen, Einstellungen
 
 Panel-only. `_gOpen()` öffnet einen von drei Assistenten über eine Kopie (`g.o`/`g.orig`); Kapitel

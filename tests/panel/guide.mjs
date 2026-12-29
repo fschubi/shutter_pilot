@@ -408,7 +408,7 @@ console.log("— Rundprobe je Frage —");
     for (const v of c.ty === "yn" ? [false, true] : c.opts) {
       const o = JSON.parse(JSON.stringify(g.o));
       c.set(o, v);
-      if (v && v !== "none") { if (c.req && !o[c.req]) o[c.req] = "x.y"; if (fill[c.id] && c.get(o) !== v) fill[c.id](o); }
+      if (v && v !== "none") { { const r = c.req && [].concat(c.req); if (r && !r.some(k => o[k])) o[r[0]] = "x.y"; } if (fill[c.id] && c.get(o) !== v) fill[c.id](o); }
       const back = c.get(o);
       if (back !== v) bad.push(`${g.kind}/${c.id}=${v} -> ${back}`);
       /* Und noch einmal geschrieben: nichts aendert sich mehr. */
