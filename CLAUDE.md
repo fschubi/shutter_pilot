@@ -60,7 +60,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~8000 Z., ein File)
-tests/               pytest-Suite (1570 Tests)
+tests/               pytest-Suite (1584 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -305,7 +305,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.56.0: je 1016 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.57.0: je 1019 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -338,7 +338,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1570 Tests, ~90 s
+.venv/bin/pytest            # 1584 Tests, ~90 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -367,12 +367,24 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.56.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.57.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-29 – 2.57.0: Einbruchschutz endet mit der Hochfahrt, Sonnenhöhe ±90° (CDSystem1283 #326)
+
+`note_burglar_morning()` steht in beiden Hochfahrwegen (Scheduler, Helligkeit) **vor** `privacy_active()`
+und merkt je Cover den Tag (`hass.data[BURGLAR_MORNING_KEY]`, auf Platte als Evening-Art
+`burglar_morning`). `refresh_burglar()` gibt den Rollladen damit bis 12 Uhr frei, die Fahrt holt
+`privacy._end()` über „missed“ nach (höchstens eine Minute später). Vergleich über die Entität, nicht
+über das Dict: Scheduler und Entry halten verschiedene Kopien. `_sun_stays_short()`: Höhe morgens zu
+hoch / abends zu tief → „spätestens“, falls gesetzt. Panel `_sunElev()`: Schieber, Zahlenfeld,
+Begriffe; Warnung `f_elev_never` nach Breitengrad. i18n: 3 neue Schlüssel (je 1019).
+**Verifiziert:** `tests/test_wishes_2_57.py`, `advent.mjs` erweitert, 14 Gegenproben rot, Ansicht im
+Browser mit Lit-Ersatz (390 px). Nicht im echten HA geprüft.
 
 ### 2026-12-29 – 2.56.0: EnOcean `tilt`, Dämmerung mit Namen, Advents-Entität (wendy2702 #324, elektrikpe2 #323)
 
@@ -419,18 +431,6 @@ aber mit 09:00. Neu: `areaTime(a,k)` als einzige Quelle für Formular, Assistent
 `_blatestToggle()` speichert beim Einschalten die gezeigte Zeit. Bestehende Einträge bleiben, wie sie
 sind. **Verifiziert:** `tests/panel/area_times.mjs`, Sollwerte aus den echten Backend-Helfern
 (`test_area_times_match_the_backend`), sieben Gegenproben rot. Nicht im echten HA geprüft.
-
-### 2026-12-28 – 2.53.0: Hilfe hinter dem Fragezeichen (Tristan, smarthome #206)
-
-Panel-only. `_hl(label,id)` hängt das Fragezeichen an die Beschriftung, `_ht(id)` steht, wo der Text
-aufklappt; `id` = Textschlüssel, mehrere mit `+`, `#slot` bei mehrfach verwendeten Bausteinen. Im
-Assistenten (`__gInline`) offen und ohne Knopf. Sichtbar bleiben `.hint.warn`, gemeldete Werte,
-Abschnitts-Einleitungen. `_renderSunInfo`: kein Versatz, wenn `up_bound`/`down_bound` gesetzt ist.
-`knowsTilt()`/`winHelp()`: `…_2state`-Texte ohne Kippzustand – die Verzögerungen selbst bleiben, sie
-wirken auch dort. `pctRange` hat jetzt eine Vorgabe (Entprellung zeigte 0 statt 5 s). i18n: 3 neue
-Schlüssel (je 970). **Verifiziert:** `tests/panel/help_buttons.mjs` (Paarung Knopf/Text je
-Formular), elf Gegenproben je ≥1 rot, Ansicht im Browser mit Lit-Ersatz (390/720 px). Nicht im
-echten HA geprüft.
 
 ## graphify
 

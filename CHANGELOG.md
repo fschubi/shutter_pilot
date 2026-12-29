@@ -4,6 +4,19 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.57.0]
+
+### Neu
+- **Einbruchschutz endet mit der Hochfahrt** (CDSystem1283, simon42 #326): optionaler Haken. Der
+  Rollladen öffnet dann zur geplanten Zeit, auch „Hoch spätestens“, selbst wenn es noch dunkel und
+  abgeschlossen ist. Am Abend gilt der Schutz wieder.
+- **Sonnenhöhe von −90° bis +90°** (CDSystem1283), per Schieber, als Zahl oder über die Begriffe.
+
+### Geändert
+- Steigt die Sonne nicht so hoch wie eingestellt (abends: sinkt sie nicht so tief), gilt „spätestens“
+  statt Sonnenauf-/-untergang. 90° beim Hochfahren heißt damit „nur nach Uhrzeit“. Ohne „spätestens“
+  bleibt es wie bisher. Betrifft auch −18° an Sommerabenden, wenn „Runter spätestens“ gesetzt ist.
+
 ## [2.56.0]
 
 ### Neu

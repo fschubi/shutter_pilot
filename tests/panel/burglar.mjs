@@ -23,7 +23,7 @@ console.log("— Einstellungen —");
   ok("ohne Schloss: nur Einleitung und Auswahl", h.out().includes("f_burg_intro") && !h.out().includes("f_burg_delay"));
   h = house({ burglar_lock_entity: LOCK }, { active:false, locked:true, dark:null });
   let o = h.out();
-  ok("mit Schloss: Hoehe, Wartezeit, Bedingung", ["f_burg_elev","f_burg_delay","f_burg_cond"].every(k => o.includes(k)));
+  ok("mit Schloss: Hoehe, Wartezeit, Bedingung", ["f_burg_elev","f_burg_delay","f_burg_up_end","f_burg_cond"].every(k => o.includes(k)));
   ok("Vorgaben wie im Backend", o.includes(">0°<") && o.includes(">2 min<"), o.slice(0, 400));
   ok("eine 0 bleibt eine 0", house({ burglar_lock_entity: LOCK, burglar_delay: 0 }).out().includes(">0 min<"));
   ok("Warnung: kein Rollladen macht mit", o.includes("f_burg_none"));

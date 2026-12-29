@@ -29,12 +29,15 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 
 from .const import (
     BURGLAR_CONDITION_SLOTS,
     BURGLAR_DATA_KEY,
+    BURGLAR_MORNING_KEY,
     CONF_BURGLAR_DELAY,
     CONF_BURGLAR_ELEVATION,
+    CONF_BURGLAR_END_WITH_UP,
     CONF_BURGLAR_GUARD,
     CONF_BURGLAR_LOCK_ENTITY,
     CONF_BURGLAR_LOCK_INVERT,
@@ -136,6 +139,39 @@ def _wanted(hass: HomeAssistant, entry: ConfigEntry, data: dict[str, Any]) -> bo
     return None if None in readings else True
 
 
+def note_burglar_morning(hass: HomeAssistant, entry: ConfigEntry, shutter: dict[str, Any]) -> None:
+    """The automatic opening is due: with the option set, the night is over.
+
+    Called by the schedule and by the brightness mode before they ask whether
+    something holds the shutter. A protected one is not opened there: it is
+    noted as missed, the next tick lets go of it and privacy.py catches up.
+    Also noted when nothing held it - locking the door behind you at 7:10 must
+    not close the shutters again.
+    """
+    now = dt_util.now()
+    cover, today = str(shutter.get(CONF_COVER_ENTITY_ID) or "").strip(), now.date().isoformat()
+    if now.hour >= 12 or not entry.options.get(CONF_BURGLAR_END_WITH_UP, False):
+        return
+    # By entity, not by dict: the caller may hold an older copy of the entry.
+    if cover not in {str(s[CONF_COVER_ENTITY_ID]).strip() for s in burglar_shutters(entry)}:
+        return
+    morning = hass.data.setdefault(BURGLAR_MORNING_KEY, {})
+    if morning.get(cover) != today:
+        morning[cover] = today
+        store = get_position_store(hass, entry.entry_id)
+        hass.async_create_task(store.async_set_evening("burglar_morning", cover, today))
+
+
+def _morning_over(hass: HomeAssistant, entry: ConfigEntry, cover: str) -> bool:
+    """Opened (or due) this morning. The same day's evening counts anew."""
+    now = dt_util.now()
+    return (
+        now.hour < 12
+        and bool(entry.options.get(CONF_BURGLAR_END_WITH_UP, False))
+        and hass.data.get(BURGLAR_MORNING_KEY, {}).get(cover) == now.date().isoformat()
+    )
+
+
 async def restore_burglar(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """After a restart: what was protected still is, until somebody says otherwise.
 
@@ -144,6 +180,9 @@ async def restore_burglar(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """
     if BURGLAR_DATA_KEY in hass.data or not burglar_shutters(entry):
         return
+    hass.data[BURGLAR_MORNING_KEY] = dict(
+        await get_position_store(hass, entry.entry_id).async_get_evenings("burglar_morning")
+    )
     records = await get_position_store(hass, entry.entry_id).async_get_records(RECORD_PRIVACY)
     covers = {c for c, rec in records.items() if rec.get("role") == ROLE_BURGLAR}
     if covers:
@@ -180,8 +219,13 @@ def refresh_burglar(hass: HomeAssistant, entry: ConfigEntry, data: dict[str, Any
         covers.clear()
     for shutter in shutters:
         cover = str(shutter[CONF_COVER_ENTITY_ID]).strip()
-        if is_window_open_or_tilted(hass, shutter):
+        window_open = is_window_open_or_tilted(hass, shutter)
+        if window_open:
             state["opened"][cover] = now
+        if _morning_over(hass, entry, cover):
+            covers.discard(cover)
+        elif window_open:
+            continue
         elif state["active"] and now - state["opened"].get(cover, float("-inf")) >= delay:
             covers.add(cover)
 

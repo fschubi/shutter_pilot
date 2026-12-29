@@ -821,7 +821,9 @@ All times are local time — the timezone from your Home Assistant settings. The
 
 ### By sun elevation instead of offset
 
-The offset reaches ±60 minutes. With **“Drive by sun elevation instead of offset”** (area in sun mode, expert view) the area drives when the sun reaches a set elevation, separately for up and down (−18° to +30°). About 0° is sunrise or sunset, −6° the end of civil twilight. Time bounds and the random offset still apply. On a day the elevation is never reached (for example −18° in summer), sunrise/sunset plus the stored offset is used.
+The offset reaches ±60 minutes. With **“Drive by sun elevation instead of offset”** (area in sun mode, expert view) the area drives when the sun reaches a set elevation, separately for up and down (−90° to +90°, by slider or as a number). About 0° is sunrise or sunset, −6° the end of civil twilight. Time bounds and the random offset still apply. If the sun does not climb that high in the morning or does not sink that low in the evening (for example −18° in summer), **“Up latest”** or **“Down latest”** applies; without that time, sunrise/sunset plus the stored offset.
+
+**By the clock in the morning, by dusk in the evening:** set “Open at sun elevation” to 90°, “Up latest” to the time you want and “Close at sun elevation” to −6°.
 
 Below each slider the usual terms are available as buttons: golden hour (6°), sun on the horizon (0°), civil (−6°), nautical (−12°) and astronomical twilight (−18°). They only set the slider; any other value still works.
 
@@ -1078,13 +1080,14 @@ When the **front door is locked** and it is **dark** outside, selected shutters 
 | Applies below sun height | default 0° (sunset), −6° is the end of dusk |
 | Waiting time | default 2 minutes, both ways: locking and unlocking briefly triggers nothing, and neither does coming home and locking again |
 | Extra condition 1 and 2 | optional, for example presence or a light. All of them must be met |
+| End in the morning with the opening | default off. On: the shutter opens at its area's planned opening (including “Up latest”), even if it is still dark and locked. The protection does not start again for it before noon, but does in the evening |
 
 **Per shutter** (section Burglar protection): tick **Close for burglar protection** and set position and slats (default 0 %).
 
 - **Open or tilted window:** the shutter waits until it is closed and has stayed closed for the waiting time. That needs a window contact. **Without one it also closes while somebody is outside** – the form warns about it. Mind that a closed contact does not tell whether somebody is still on the patio.
 - **While the protection holds,** opening, sun protection and ventilation wait. The evening drive runs but stays at the burglar position: a frost, mild-evening or Advent gap only comes afterwards.
 - **It ends by itself every morning** once the sun is above the set height, even if the door is still locked, and starts again in the evening. The shutters do not stay down for days.
-- **When it ends** (unlocked or daylight), a missed opening is caught up, otherwise the shutter returns to its previous position. After the evening drive it stays down. If your shutters open in the dark in the morning, unlock the door for that – otherwise they open at daylight.
+- **When it ends** (unlocked or daylight), a missed opening is caught up, otherwise the shutter returns to its previous position. After the evening drive it stays down. If your shutters open in the dark in the morning, tick **End in the morning with the opening** or unlock the door for that – otherwise they open at daylight.
 - **Priority:** burglar protection before privacy. Emergency open, wind protection, frost lock, the lock entity and a switched-off automation hold it as well. A manual drive is left alone.
 - **If the lock stops reporting,** everything stays as it is; daylight still ends the protection. A restart changes nothing.
 

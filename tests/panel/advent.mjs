@@ -58,6 +58,22 @@ ok("mit Entitaet: Umkehren angeboten, keine Warnung", out.includes("f_advent_inv
   ok("geltende markiert, eigener Wert keine, leer = Vorgabe", act(a) === 1 && act({ sun_down_elevation: -4 }) === 0 && act({}) === 1);
   ok("mit Versatz: keine Auswahl", !areaForm({ ...a, sun_by_elevation: false }).includes("tw_nautical"));
 }
+/* Sonnenhoehe -90 bis 90 mit Zahlenfeld (CDSystem1283, simon42 #326) */
+{
+  const deep = t => Array.isArray(t) ? t.flatMap(deep) : typeof t === "function" ? [t] : t && t._v ? deep(t._v) : [];
+  p.hass.config = { latitude: 51 };
+  const a = { mode: "sun", sun_by_elevation: true };
+  const show = o => render(p._sunElev(o, "up"));
+  ok("Bereich -90 bis 90", show(a).split('min="-90" max="90"').length === 3);
+  const [slide, num] = deep(p._sunElev(a, "up"));
+  slide({ target: { value: "4.5" } }); ok("Schieber", a.sun_up_elevation === 4.5);
+  const el = { value: "120" }; num({ target: el }); ok("Zahlenfeld begrenzt auf 90", a.sun_up_elevation === 90 && el.value === 90, el.value);
+  const leer = { value: "" }; num({ target: leer }); ok("leer aendert nichts", a.sun_up_elevation === 90 && leer.value === 90);
+  ok("90 ohne Uhrzeit: Warnung", show(a).includes("f_elev_never"));
+  ok("90 mit Uhrzeit: keine", !show({ ...a, sun_latest_up: "08:00" }).includes("f_elev_never"));
+  ok("62 ist bei 51 Grad Nord erreichbar, 63 nicht", !show({ sun_up_elevation: 62 }).includes("f_elev_never") && show({ sun_up_elevation: 63 }).includes("f_elev_never"));
+  ok("abends andersherum", render(p._sunElev({ sun_down_elevation: -90 }, "down")).includes("f_elev_never") && !render(p._sunElev({ sun_down_elevation: 90 }, "down")).includes("f_elev_never"));
+}
 {
   p.hass.states["sensor.griff"] = { state: "tilt", attributes: {} };
   ok("EnOcean tilt = Fenster offen", p._windowOpen({ window_entity_id: "sensor.griff" }) === true);

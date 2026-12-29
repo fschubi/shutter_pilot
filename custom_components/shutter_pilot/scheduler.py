@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
+from .burglar import note_burglar_morning
 from .const import (
     DOMAIN,
     CONF_AREAS,
@@ -131,6 +132,8 @@ async def setup_schedulers(hass: HomeAssistant, entry: ConfigEntry) -> None:
                 continue
             # Sichtschutz haelt nur das Hochfahren zurueck; das Zufahren laeuft
             # weiter. Die Hochfahrt wird vorgemerkt und nach dem Ende nachgeholt.
+            if direction_up:
+                note_burglar_morning(hass, entry, shutter)
             if direction_up and privacy_active(hass, shutter):
                 note_privacy_missed_up(data, cover)
                 _LOGGER.info("%s: %s uebersprungen (Sichtschutz aktiv)", direction, cover)

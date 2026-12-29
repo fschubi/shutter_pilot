@@ -262,8 +262,8 @@ def _elevation_time(
 
     Computed ahead rather than watched: bounds, jitter and the "next action"
     sensor all want a clock time. None covers the angles a season never
-    reaches (-18 degrees in a northern June) - the caller falls back to
-    sunrise/sunset, so the shutter is driven either way.
+    reaches (-18 degrees in a northern June) - the caller falls back to the
+    latest time or to sunrise/sunset, so the shutter is driven either way.
     """
     from astral import SunDirection
 
@@ -290,6 +290,27 @@ def _elevation_time(
     if when.date() != day or (not rising and when.hour < 12):
         return None
     return when
+
+
+def _sun_stays_short(hass: HomeAssistant, area: dict, day: date, rising: bool) -> bool:
+    """The sun does not climb that high (evening: does not sink that low).
+
+    Then the moment is still to come when the day ends, so "at the latest"
+    decides. 90 degrees in the morning is how you say "by the clock only"
+    (CDSystem1283, simon42 #326). The other way round - always above -18 in a
+    northern June - there is nothing to wait for: sunrise and sunset apply.
+    """
+    from homeassistant.helpers.sun import get_astral_location
+
+    try:
+        raw = area.get(CONF_AREA_SUN_UP_ELEVATION if rising else CONF_AREA_SUN_DOWN_ELEVATION)
+        fallback = DEFAULT_AREA_SUN_UP_ELEVATION if rising else DEFAULT_AREA_SUN_DOWN_ELEVATION
+        elevation = float(fallback if raw is None or raw == "" else raw)
+        location, _ = get_astral_location(hass)
+        noon = location.solar_elevation(location.noon(day))
+    except (TypeError, ValueError):
+        return False
+    return elevation >= noon if rising else elevation < noon
 
 
 def get_sun_mode_trigger_details(
@@ -327,6 +348,8 @@ def get_sun_mode_trigger_details(
     off_down += jitter_down
     base_up = today_sr + timedelta(minutes=off_up)
     base_down = today_ss + timedelta(minutes=off_down)
+    latest_up = _bound(hass, area, now_local, CONF_AREA_SUN_LATEST_UP, CONF_AREA_SUN_WE_LATEST_UP)
+    latest_down = sun_latest_down(hass, area, now_local)
     if area.get(CONF_AREA_SUN_BY_ELEVATION):
         # The offsets belong to the other way of asking; only the jitter stays.
         at_up = _elevation_time(hass, area, day, True)
@@ -336,15 +359,21 @@ def get_sun_mode_trigger_details(
         if at_down is not None:
             base_down = at_down + timedelta(minutes=jitter_down)
 
+        end_of_day = now_local.replace(hour=23, minute=59, second=0, microsecond=0)
+        if at_up is None and latest_up is not None and _sun_stays_short(hass, area, day, True):
+            base_up = end_of_day
+        if at_down is None and latest_down is not None and _sun_stays_short(hass, area, day, False):
+            base_down = end_of_day
+
     trigger_up, bound_up, bound_up_time = _clamp_with_reason(
         base_up,
         _bound(hass, area, now_local, CONF_AREA_SUN_EARLIEST_UP, CONF_AREA_SUN_WE_EARLIEST_UP),
-        _bound(hass, area, now_local, CONF_AREA_SUN_LATEST_UP, CONF_AREA_SUN_WE_LATEST_UP),
+        latest_up,
     )
     trigger_down, bound_down, bound_down_time = _clamp_with_reason(
         base_down,
         _bound(hass, area, now_local, CONF_AREA_SUN_EARLIEST_DOWN, CONF_AREA_SUN_WE_EARLIEST_DOWN, DIRECTION_DOWN),
-        sun_latest_down(hass, area, now_local),
+        latest_down,
     )
     return {
         "up": trigger_up,

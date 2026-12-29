@@ -838,7 +838,9 @@ Alle Uhrzeiten sind Ortszeit – die Zeitzone aus den Home-Assistant-Einstellung
 
 ### Nach Sonnenhöhe statt Versatz
 
-Der Versatz reicht bis ±60 Minuten. Mit **„Nach Sonnenhöhe statt Versatz fahren“** (Bereich im Sonnenmodus, Experten-Ansicht) fährt der Bereich stattdessen, wenn die Sonne eine eingestellte Höhe erreicht, getrennt für Hoch und Runter (−18° bis +30°). Etwa 0° ist Sonnenauf- bzw. -untergang, −6° das Ende der bürgerlichen Dämmerung. Zeitgrenzen und Zufallsversatz gelten weiter. Wird die Höhe an einem Tag nie erreicht (z. B. −18° im Sommer), gilt Sonnenauf-/-untergang mit dem gespeicherten Versatz.
+Der Versatz reicht bis ±60 Minuten. Mit **„Nach Sonnenhöhe statt Versatz fahren“** (Bereich im Sonnenmodus, Experten-Ansicht) fährt der Bereich stattdessen, wenn die Sonne eine eingestellte Höhe erreicht, getrennt für Hoch und Runter (−90° bis +90°, per Schieber oder als Zahl). Etwa 0° ist Sonnenauf- bzw. -untergang, −6° das Ende der bürgerlichen Dämmerung. Zeitgrenzen und Zufallsversatz gelten weiter. Steigt die Sonne morgens nicht so hoch oder sinkt sie abends nicht so tief (z. B. −18° im Sommer), gilt **„Hoch spätestens“** bzw. **„Runter spätestens“**; ohne diese Zeit Sonnenauf-/-untergang mit dem gespeicherten Versatz.
+
+**Morgens nur nach Uhrzeit, abends nach Dämmerung:** „Hochfahren bei Sonnenhöhe“ auf 90° stellen, „Hoch spätestens“ auf die gewünschte Zeit und „Runterfahren bei Sonnenhöhe“ auf −6°.
 
 Unter jedem Schieber stehen die gängigen Begriffe als Knöpfe: Goldene Stunde (6°), Sonne am Horizont (0°), bürgerliche (−6°), nautische (−12°) und astronomische Dämmerung (−18°). Sie setzen nur den Schieber; jeder andere Wert geht weiterhin.
 
@@ -1095,13 +1097,14 @@ Ist die **Haustür abgeschlossen** und draußen **dunkel**, schließen ausgewäh
 | Gilt ab Sonnenhöhe unter | Vorgabe 0° (Sonnenuntergang), −6° ist das Ende der Dämmerung |
 | Wartezeit | Vorgabe 2 Minuten, in beide Richtungen: Kurzes Ab- und Aufschließen löst nichts aus, Heimkommen und wieder Abschließen auch nicht |
 | Zusatzbedingung 1 und 2 | optional, zum Beispiel Anwesenheit oder Licht. Alle müssen erfüllt sein |
+| Morgens mit der Hochfahrt enden | Vorgabe aus. An: Der Rollladen öffnet zur geplanten Hochfahrt seines Bereichs (auch „Hoch spätestens“), selbst wenn es noch dunkel und abgeschlossen ist. Bis mittags beginnt der Schutz für ihn nicht neu, am Abend wieder |
 
 **Je Rollladen** (Abschnitt Einbruchschutz): der Haken **Beim Einbruchschutz schließen**, dazu Position und Lamellen (Vorgabe 0 %).
 
 - **Offenes oder gekipptes Fenster:** Der Rollladen wartet, bis es zu ist und die Wartezeit lang zu bleibt. Dafür braucht er einen Fensterkontakt. **Ohne Kontakt schließt er auch, wenn jemand draußen steht** – das Formular warnt davor. Ein geschlossener Kontakt sagt allerdings nicht, ob noch jemand auf der Terrasse ist.
 - **Solange der Schutz gilt,** warten Hochfahrt, Sonnenschutz und Lüften. Die Abendfahrt läuft, bleibt aber auf der Einbruchschutz-Position: Ein Frost-, Lauabend- oder Adventsspalt kommt erst danach.
 - **Er endet jeden Morgen von selbst,** sobald die Sonne über der eingestellten Höhe steht – auch wenn noch abgeschlossen ist – und beginnt am Abend neu. Die Rollläden bleiben also nicht tagelang unten.
-- **Endet er** (aufgeschlossen oder Tageslicht), wird eine verpasste Hochfahrt nachgeholt, sonst geht es zurück auf die vorherige Position. Nach der Abendfahrt bleibt der Rollladen unten. Wer morgens im Dunkeln hochfahren lässt, muss dafür aufschließen – sonst fährt der Rollladen erst bei Tageslicht.
+- **Endet er** (aufgeschlossen oder Tageslicht), wird eine verpasste Hochfahrt nachgeholt, sonst geht es zurück auf die vorherige Position. Nach der Abendfahrt bleibt der Rollladen unten. Wer morgens im Dunkeln hochfahren lässt, setzt den Haken **Morgens mit der Hochfahrt enden** oder schließt dafür auf – sonst fährt der Rollladen erst bei Tageslicht.
 - **Vorrang:** Einbruchschutz vor Sichtschutz. Notfallöffnung, Windschutz, Frostsperre, Sperr-Entität und ausgeschaltete Automatik halten auch ihn an. Eine Handfahrt bleibt stehen.
 - **Meldet sich das Schloss nicht,** bleibt alles, wie es ist; das Tageslicht beendet den Schutz trotzdem. Ein Neustart ändert nichts.
 

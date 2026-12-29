@@ -4,6 +4,18 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-12-28 – 2.53.0: Hilfe hinter dem Fragezeichen (Tristan, smarthome #206)
+
+Panel-only. `_hl(label,id)` hängt das Fragezeichen an die Beschriftung, `_ht(id)` steht, wo der Text
+aufklappt; `id` = Textschlüssel, mehrere mit `+`, `#slot` bei mehrfach verwendeten Bausteinen. Im
+Assistenten (`__gInline`) offen und ohne Knopf. Sichtbar bleiben `.hint.warn`, gemeldete Werte,
+Abschnitts-Einleitungen. `_renderSunInfo`: kein Versatz, wenn `up_bound`/`down_bound` gesetzt ist.
+`knowsTilt()`/`winHelp()`: `…_2state`-Texte ohne Kippzustand – die Verzögerungen selbst bleiben, sie
+wirken auch dort. `pctRange` hat jetzt eine Vorgabe (Entprellung zeigte 0 statt 5 s). i18n: 3 neue
+Schlüssel (je 970). **Verifiziert:** `tests/panel/help_buttons.mjs` (Paarung Knopf/Text je
+Formular), elf Gegenproben je ≥1 rot, Ansicht im Browser mit Lit-Ersatz (390/720 px). Nicht im
+echten HA geprüft.
+
 ### 2026-12-15 – 2.52.1: Gleiche Höhe offen/zu, Stufe 2 nach Neustart (Claus #309)
 
 Raff mit offen = zu = 0 % (nur Lamellen 40/60): `note_manual_position()` fragte zuerst „offen?“

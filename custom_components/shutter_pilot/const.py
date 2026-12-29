@@ -226,6 +226,11 @@ CONF_BURGLAR_ELEVATION = "burglar_elevation"
 DEFAULT_BURGLAR_ELEVATION = 0
 CONF_BURGLAR_DELAY = "burglar_delay"  # Minuten, gilt in beide Richtungen
 DEFAULT_BURGLAR_DELAY = 2
+# Morgens mit der Hochfahrt enden statt erst bei Tageslicht (CDSystem1283,
+# simon42 #326).
+CONF_BURGLAR_END_WITH_UP = "burglar_end_with_up"
+# {cover: Tag} der letzten Hochfahrt am Vormittag, neben dem Entry.
+BURGLAR_MORNING_KEY = "shutter_pilot_burglar_morning"
 CONF_BURGLAR_GUARD = "burglar_guard"
 CONF_POSITION_BURGLAR = "position_burglar"
 CONF_TILT_BURGLAR = "tilt_burglar"

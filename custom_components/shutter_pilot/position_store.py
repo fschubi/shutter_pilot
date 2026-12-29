@@ -21,7 +21,7 @@ PositionSource = Literal["manual", "automation"]
 # Modules that keep "driven down on this evening" on disk; each under its own
 # key, "advent" as written by 2.48.2. "open2" keeps a day, not an evening: the
 # second opening stage runs once a day, and that has to survive a restart too.
-EVENING_KINDS = ("advent", "close2", "no_down", "open2")
+EVENING_KINDS = ("advent", "close2", "no_down", "open2", "burglar_morning")
 # Modules that keep one small record per cover on disk.
 RECORD_PRIVACY = "privacy"
 RECORD_PAUSE_MISSED = "pause_missed"

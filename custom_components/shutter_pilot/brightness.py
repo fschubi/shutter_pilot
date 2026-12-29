@@ -13,6 +13,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
+from .burglar import note_burglar_morning
 from .const import (
     DOMAIN,
     CONF_AREAS,
@@ -485,6 +486,7 @@ async def setup_brightness_listener(hass: HomeAssistant, entry: ConfigEntry) -> 
             if hand_pause_until(hass, entry, area, cover_entity):
                 note_pause_missed(hass, entry, data, cover_entity, UP)
                 continue
+            note_burglar_morning(hass, entry, shutter)
             if privacy_active(hass, shutter):
                 note_privacy_missed_up(data, cover_entity)
                 continue
