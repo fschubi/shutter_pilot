@@ -60,7 +60,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~8000 Z., ein File)
-tests/               pytest-Suite (1543 Tests)
+tests/               pytest-Suite (1570 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -212,7 +212,7 @@ würden Markisen ohne echten Bereich in denselben Hysterese-Topf fallen.
 ### Adventszeit (2.48.0)
 
 Bereich sagt *wann* (Saison, späte Uhrzeit Woche/Wochenende, Auslöser-Entität), Rollladen *ob* und
-*wie weit* (`advent`, `position_advent`/`tilt_advent`). Kein eigener Abendweg: `advent_role()`
+*wie weit* (`advent`, `position_advent`/`tilt_advent`). Saison per Datum oder Entität (2.56.0, `in_season()`). Kein eigener Abendweg: `advent_role()`
 sitzt in `resolve_close_role()` nach Frost. Abends `closed_advent` oder `closed_advent_stay` (keine
 Fahrt), später einmal je Nacht ganz zu über den Minutentakt. Handfahrt danach = Schluss für die Nacht.
 
@@ -305,7 +305,7 @@ Rollläden · Markisen · Dachfenster · Einstellungen. Besonderheiten, die man 
 - **i18n**: 11 Sprachen (de, en, fr, es, it, nl, da, sv, pl, pt, nb) im Objekt
   `I18N`. Jeder neue sichtbare Text braucht einen Schlüssel in **allen** elf;
   `t()` fällt sonst auf Englisch zurück. Seit 2.7.1 sind alle elf **vollständig**
-  (Stand 2.55.0: je 1004 Schlüssel) – das gilt es zu halten. Prüfskript: alle
+  (Stand 2.56.0: je 1016 Schlüssel) – das gilt es zu halten. Prüfskript: alle
   Sprachmengen gegen `de` halten, ist in zwanzig Zeilen geschrieben.
 
 ### WebSocket-API
@@ -338,7 +338,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1543 Tests, ~90 s
+.venv/bin/pytest            # 1570 Tests, ~90 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -367,12 +367,23 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.55.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.56.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-29 – 2.56.0: EnOcean `tilt`, Dämmerung mit Namen, Advents-Entität (wendy2702 #324, elektrikpe2 #323)
+
+`_single_window_state()` kannte `tilt` (HA-EnOcean-Griff) nicht und las „gekippt“ als geschlossen; Panel
+`_windowOpen` ebenso. `advent.in_season()` fragt zuerst `advent_season_entity` (`season_entity_on()`:
+an/aus, Text mit Advent/Weihnachten, oder genau `advent_season_states`; `None` = nicht lesbar → Datum;
+leerer Text ist eine Antwort). Springt sie um Mitternacht um, hält `hass.data[ADVENT_DATA_KEY]` den
+begonnenen Abend (nach Neustart aus `EveningMemory`). `advent_season()` rechnet weiter nur mit Datum.
+Panel: `_twilight()` (`TWILIGHT_PRESETS`), `_adventSeason()`, `adventEntityOn` = Spiegel des Backends.
+i18n: 12 neue Schlüssel (je 1016). **Verifiziert:** `tests/test_wishes_2_56.py`, `advent.mjs` erweitert,
+14 Gegenproben rot, Ansicht im Browser mit Lit-Ersatz (390 px). Nicht im echten HA geprüft.
 
 ### 2026-12-29 – 2.55.0: Hinweis-Sensor, Abend nach dem nächsten Tag (Linos #318, CDSystem1283 #319)
 
@@ -420,19 +431,6 @@ wirken auch dort. `pctRange` hat jetzt eine Vorgabe (Entprellung zeigte 0 statt 
 Schlüssel (je 970). **Verifiziert:** `tests/panel/help_buttons.mjs` (Paarung Knopf/Text je
 Formular), elf Gegenproben je ≥1 rot, Ansicht im Browser mit Lit-Ersatz (390/720 px). Nicht im
 echten HA geprüft.
-
-### 2026-12-15 – 2.52.1: Gleiche Höhe offen/zu, Stufe 2 nach Neustart (Claus #309)
-
-Raff mit offen = zu = 0 % (nur Lamellen 40/60): `note_manual_position()` fragte zuerst „offen?“
-und buchte die Startwiederherstellung auf 0 % als „oben“. Jetzt `_same_height_side()`: bei
-gleicher Höhe entscheiden die Lamellen (`tilt` als neuer optionaler Parameter, Tracker und
-Wiederherstellung reichen `current_tilt_position` durch), ohne lesbaren/unterscheidbaren Winkel
-bleiben die Merker unverändert. `open_stage2`: „heute gefahren“ als `EveningMemory` „open2“ (Tag
-statt Abend). Startwiederherstellung: `done`-Menge, jeder Rollladen höchstens ein Befehl,
-Wiederholung nur bei nicht erreichbar oder `set_cover_position` = False (vorher bis zu vier
-gleiche Befehle, weil KNX erst nach dem Fahren meldet). **Verifiziert:**
-`tests/test_same_height_restart.py` (12, darunter der ganze Abend von Claus), sieben Gegenproben
-je ≥1 rot. Nicht im echten HA geprüft.
 
 ## graphify
 

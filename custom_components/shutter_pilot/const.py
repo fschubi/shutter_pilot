@@ -282,6 +282,14 @@ CONF_AREA_ADVENT_TIME = "advent_close_time"
 CONF_AREA_ADVENT_TIME_WE = "advent_close_time_we"
 CONF_AREA_ADVENT_ENTITY = "advent_close_entity"
 CONF_AREA_ADVENT_INVERT = "advent_close_invert"
+# Entitaet, die statt des Datums sagt, ob Adventszeit ist (elektrikpe2,
+# simon42 #323). Schalter/Kalender: an. Text: die Woerter unten, sonst die
+# ueblichen. Nicht lesbar = es gilt das Datum.
+CONF_AREA_ADVENT_SEASON_ENTITY = "advent_season_entity"
+CONF_AREA_ADVENT_SEASON_STATES = "advent_season_states"
+# Je Bereich der Abend, der als Adventsabend begonnen hat. Neben dem Entry,
+# damit er ein Speichern im Panel uebersteht.
+ADVENT_DATA_KEY = f"{DOMAIN}_advent_evening"
 CONF_ADVENT = "advent"
 CONF_POSITION_ADVENT = "position_advent"
 CONF_TILT_ADVENT = "tilt_advent"

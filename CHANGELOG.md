@@ -4,6 +4,20 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.56.0]
+
+### Neu
+- **Dämmerung mit Namen** (elektrikpe2, simon42 #323): beim Fahren nach Sonnenhöhe setzen Knöpfe die
+  gängigen Werte – Goldene Stunde, Sonne am Horizont, bürgerliche, nautische, astronomische Dämmerung.
+- **Entität bestimmt die Adventszeit** (elektrikpe2): optional statt Beginn und Ende. Schalter, Sensor
+  oder Kalender, oder ein Textsensor, der Advent oder Weihnachten meldet. Ist sie nicht lesbar, gilt
+  das Datum. Ohne Entität bleibt alles wie bisher.
+
+### Behoben
+- **EnOcean-Fenstergriffe** (wendy2702, simon42 #324): Home Assistant meldet „gekippt“ dort als `tilt`.
+  Das galt als geschlossen – der Rollladen fuhr beim Kippen hoch und gleich wieder zurück, und eine
+  Abendfahrt nahm keine Rücksicht auf das gekippte Fenster.
+
 ## [2.55.0]
 
 ### Neu

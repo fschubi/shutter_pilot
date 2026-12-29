@@ -14,6 +14,7 @@ only does the second step, once a night, like the second closing stage.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -23,6 +24,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    ADVENT_DATA_KEY,
     ADVENT_EVENING_STAY,
     CONF_ADVENT,
     CONF_AREA_ADVENT,
@@ -30,6 +32,8 @@ from .const import (
     CONF_AREA_ADVENT_EVENING,
     CONF_AREA_ADVENT_FROM,
     CONF_AREA_ADVENT_INVERT,
+    CONF_AREA_ADVENT_SEASON_ENTITY,
+    CONF_AREA_ADVENT_SEASON_STATES,
     CONF_AREA_ADVENT_TIME,
     CONF_AREA_ADVENT_TIME_WE,
     CONF_AREA_ADVENT_TO,
@@ -50,6 +54,11 @@ _LOGGER = logging.getLogger(__name__)
 _NOON = 12 * 60
 _ON = ("on", "true", "1", "home", "open")
 _DEAD = ("unknown", "unavailable", "")
+# A text sensor without words of its own: one word has to start like this.
+# "kein Advent" must not count, hence the negations. Mirrored in the panel
+# (adventEntityOn).
+_SEASON_WORDS = ("advent", "adwent", "weihnacht", "christmas", "xmas")
+_SEASON_NOT = ("kein", "keine", "nicht", "no", "not", "non")
 
 
 def first_advent(year: int) -> date:
@@ -101,6 +110,43 @@ def advent_season(area: dict[str, Any] | None, today: date) -> bool:
     if start <= end:
         return start <= today <= end
     return today >= start or today <= end
+
+
+def season_entity_on(hass: HomeAssistant, area: dict[str, Any]) -> bool | None:
+    """What the area's season entity says; None = none set or not readable.
+
+    An empty text is an answer ("nothing on today"), not a dead sensor.
+    """
+    entity_id = _text(area, CONF_AREA_ADVENT_SEASON_ENTITY)
+    state = hass.states.get(entity_id) if entity_id else None
+    if state is None:
+        return None
+    value = str(state.state).strip().lower()
+    if value in ("unknown", "unavailable"):
+        return None
+    own = [w.strip().lower() for w in _text(area, CONF_AREA_ADVENT_SEASON_STATES).split(",") if w.strip()]
+    if own:
+        return value in own
+    if value in _ON:
+        return True
+    words = re.findall(r"\w+", value)
+    return any(w.startswith(_SEASON_WORDS) for w in words) and not any(w in _SEASON_NOT for w in words)
+
+
+def in_season(hass: HomeAssistant, area: dict[str, Any] | None, now: datetime) -> bool:
+    """Is tonight an Advent evening? The entity decides, else the dates.
+
+    An entity switches at midnight, the evening does not end there: with a late
+    close at 00:30 the shutters would otherwise stand part way all night. So an
+    evening that began as Advent stays one.
+    """
+    if not area or not area.get(CONF_AREA_ADVENT):
+        return False
+    evening = evening_date(now)
+    by_entity = season_entity_on(hass, area)
+    if by_entity is None:
+        return advent_season(area, evening)
+    return by_entity or hass.data.get(ADVENT_DATA_KEY, {}).get(_text(area, CONF_AREA_ID)) == evening
 
 
 def _night_minutes(hour: int, minute: int) -> int:
@@ -167,7 +213,7 @@ def advent_role(
     if not area or not shutter.get(CONF_ADVENT):
         return None
     now = now or dt_util.now()
-    if not advent_season(area, evening_date(now)) or late_reached(hass, area, now):
+    if not in_season(hass, area, now) or late_reached(hass, area, now):
         return None
     if area.get(CONF_AREA_ADVENT_EVENING) == ADVENT_EVENING_STAY:
         return ROLE_ADVENT_STAY
@@ -179,7 +225,7 @@ def advent_status(hass: HomeAssistant, areas: list[Any], now: datetime | None = 
     now = now or dt_util.now()
     out: dict[str, dict[str, Any]] = {}
     for area in areas:
-        if not isinstance(area, dict) or not advent_season(area, evening_date(now)):
+        if not isinstance(area, dict) or not in_season(hass, area, now):
             continue
         at = late_time(hass, area, now)
         out[_text(area, CONF_AREA_ID)] = {
@@ -243,10 +289,12 @@ async def setup_advent(hass: HomeAssistant, entry: ConfigEntry) -> None:
     # Survives a restart or reload (MartyBr #291), see EveningMemory.
     memory = await EveningMemory.async_load(hass, entry.entry_id, "advent", evening_date(dt_util.now()).isoformat())
     down: set[str] = data.setdefault("covers_driven_down", set())
+    begun: dict[str, date] = hass.data.setdefault(ADVENT_DATA_KEY, {})
     for shutter in flagged:
         cover = _text(shutter, CONF_COVER_ENTITY_ID)
         if cover in memory.covers() and cover not in done:
             down.add(cover)
+            begun[_text(shutter, CONF_AREA_DOWN_ID)] = evening_date(dt_util.now())
             _LOGGER.info("%s: Advent evening taken back after restart", cover)
     _remember = memory.remember
 
@@ -279,9 +327,11 @@ async def setup_advent(hass: HomeAssistant, entry: ConfigEntry) -> None:
             done.add(cover)
             _remember(cover, None)
             return False
-        if advent_season(area, evening_date(now)):
-            _remember(cover, evening_date(now).isoformat())
-        if not advent_season(area, evening_date(now)) or not late_reached(hass, area, now):
+        if not in_season(hass, area, now):
+            return False
+        begun[_text(area, CONF_AREA_ID)] = evening_date(now)
+        _remember(cover, evening_date(now).isoformat())
+        if not late_reached(hass, area, now):
             return False
         if not (is_system_enabled(hass, entry) and automation_allowed(hass, entry, shutter)):
             return False

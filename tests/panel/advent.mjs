@@ -30,6 +30,39 @@ ok("ohne Uhrzeit und Entitaet: Warnung", out.includes("f_advent_no_trigger"));
 out = areaForm({ ...p._newArea(), mode: "time", advent: true, advent_close_entity: "light.lichterkette" });
 ok("mit Entitaet: Umkehren angeboten, keine Warnung", out.includes("f_advent_invert") && !out.includes("f_advent_no_trigger"));
 
+/* Entitaet statt Datum (elektrikpe2, simon42 #323); Woerter wie season_entity_on() */
+{
+  const form = (state, extra = {}, id = "sensor.saison") => {
+    p.hass.states[id] = state == null ? undefined : { state, attributes: {} };
+    return areaForm({ ...p._newArea(), mode: "time", advent: true, advent_close_time: "22:00", advent_season_entity: id, ...extra });
+  };
+  const verdict = o => ["adv_now_yes", "adv_now_no", "adv_now_dead"].filter(k => o.includes(k)).join();
+  for (const [raw, want] of [["2. Advent","yes"],["Weihnachten","yes"],["on","yes"],["Sommer","no"],["","no"],["kein Advent","no"],["unavailable","dead"],[null,"dead"]])
+    ok(`Saison "${raw}" -> ${want}`, verdict(form(raw)) === "adv_now_" + want, verdict(form(raw)));
+  ok("eigene Zustaende", verdict(form("Kerzen", { advent_season_states: "deko, kerzen" })) === "adv_now_yes"
+    && verdict(form("Advent", { advent_season_states: "deko" })) === "adv_now_no");
+  ok("Textsensor: Feld fuer Zustaende", form("x").includes("f_advent_season_states"));
+  ok("Schalter: kein Feld fuer Zustaende", !form("on", {}, "input_boolean.advent").includes("f_advent_season_states"));
+  ok("ohne Entitaet kein Urteil", verdict(areaForm({ ...p._newArea(), mode: "time", advent: true })) === "");
+}
+
+/* Daemmerungs-Auswahl: setzt die Hoehe, markiert die geltende */
+{
+  const a = { ...p._newArea(), mode: "sun", sun_by_elevation: true, sun_up_elevation: 0, sun_down_elevation: -6 };
+  out = areaForm(a);
+  ok("Auswahl fuer hoch und runter", out.split("tw_nautical").length === 3);
+  const deep = t => Array.isArray(t) ? t.flatMap(deep) : typeof t === "function" ? [t] : t && t._v ? deep(t._v) : [];
+  const btn = deep(p._twilight(a, "sun_down_elevation", -6)); btn[3]();
+  ok("Nautisch setzt -12", a.sun_down_elevation === -12 && a.sun_up_elevation === 0, a.sun_down_elevation);
+  const act = o => render(p._twilight(o, "sun_down_elevation", -6)).split("preset active").length - 1;
+  ok("geltende markiert, eigener Wert keine, leer = Vorgabe", act(a) === 1 && act({ sun_down_elevation: -4 }) === 0 && act({}) === 1);
+  ok("mit Versatz: keine Auswahl", !areaForm({ ...a, sun_by_elevation: false }).includes("tw_nautical"));
+}
+{
+  p.hass.states["sensor.griff"] = { state: "tilt", attributes: {} };
+  ok("EnOcean tilt = Fenster offen", p._windowOpen({ window_entity_id: "sensor.griff" }) === true);
+}
+
 /* Datumsfeld: Eingabe TT.MM. -> MM-DD, Unsinn bleibt stehen und warnt. */
 const obj = {};
 const change = v => fns(p._mdField(obj, "advent_from", "x", "y")).forEach(f => f({ target: { value: v } }));

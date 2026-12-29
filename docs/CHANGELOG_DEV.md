@@ -4,6 +4,19 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-12-15 – 2.52.1: Gleiche Höhe offen/zu, Stufe 2 nach Neustart (Claus #309)
+
+Raff mit offen = zu = 0 % (nur Lamellen 40/60): `note_manual_position()` fragte zuerst „offen?“
+und buchte die Startwiederherstellung auf 0 % als „oben“. Jetzt `_same_height_side()`: bei
+gleicher Höhe entscheiden die Lamellen (`tilt` als neuer optionaler Parameter, Tracker und
+Wiederherstellung reichen `current_tilt_position` durch), ohne lesbaren/unterscheidbaren Winkel
+bleiben die Merker unverändert. `open_stage2`: „heute gefahren“ als `EveningMemory` „open2“ (Tag
+statt Abend). Startwiederherstellung: `done`-Menge, jeder Rollladen höchstens ein Befehl,
+Wiederholung nur bei nicht erreichbar oder `set_cover_position` = False (vorher bis zu vier
+gleiche Befehle, weil KNX erst nach dem Fahren meldet). **Verifiziert:**
+`tests/test_same_height_restart.py` (12, darunter der ganze Abend von Claus), sieben Gegenproben
+je ≥1 rot. Nicht im echten HA geprüft.
+
 ### 2026-12-10 – 2.52.0: Pause nach Handfahrt, Gruppenfahrt im Backend, Sichtschutz-Neustart
 
 **Sichtschutz** (Claus #300): `data["_privacy"]` liegt gespiegelt im Positionsspeicher

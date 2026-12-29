@@ -158,7 +158,7 @@ Click **"Add shutter"** to assign a cover entity to an area:
 - **Window sensor** – optional `binary_sensor.*` for window open/tilt detection
 - **Second window contact** – for double-casement windows with one contact per leaf. Both are read together: the window counts as open as soon as either reports it, so lock protection, the ventilation position and the catch-up drive stay in force while only the second leaf is open. The same states as for the first contact apply – two leaves of one window are the same hardware twice
 - **Extra sensor for "tilted"** – only needed if your window exposes two separate entities, one for open and one for tilted. Leave empty for a single 3-state contact
-- **Window state "open"** – which state of the entity means "the window is open". A `binary_sensor` only ever reports `on` or `off`, and which of the two means open depends on the contact, so the state it currently reports is shown below the field. The usual spellings (`on`/`open`/`true`) count as the same, as do `off`/`closed`. A 3-state `sensor` is read directly
+- **Window state "open"** – which state of the entity means "the window is open". A `binary_sensor` only ever reports `on` or `off`, and which of the two means open depends on the contact, so the state it currently reports is shown below the field. The usual spellings (`on`/`open`/`true`) count as the same, as do `off`/`closed`. A 3-state `sensor` is read directly; `tilted`, `tilt` (EnOcean window handle), `gekippt` and `kipp` count as tilted
 - **Area Up / Area Down** – which area controls this shutter for up/down movements
 - **Position sliders** – open, closed, and sun protection positions (0-100%)
 - **Lock protection** – minimum position when a door is open (prevents lockout)
@@ -823,6 +823,8 @@ All times are local time — the timezone from your Home Assistant settings. The
 
 The offset reaches ±60 minutes. With **“Drive by sun elevation instead of offset”** (area in sun mode, expert view) the area drives when the sun reaches a set elevation, separately for up and down (−18° to +30°). About 0° is sunrise or sunset, −6° the end of civil twilight. Time bounds and the random offset still apply. On a day the elevation is never reached (for example −18° in summer), sunrise/sunset plus the stored offset is used.
 
+Below each slider the usual terms are available as buttons: golden hour (6°), sun on the horizon (0°), civil (−6°), nautical (−12°) and astronomical twilight (−18°). They only set the slider; any other value still works.
+
 ## Order of the shutters
 
 The shutters of an area drive one after another in the order of the stored list, with the area's **delay between shutters** in between. That order used to be the order you created them in, with no way to change it. On the **Dashboard**, each area card has a button with a sort icon (administrators only, from two shutters up). Tick it and every shutter gets an arrow up and an arrow down; the order is saved a few seconds after the last click. The list on the **Shutters** tab stays alphabetical, the dashboard shows the real drive order.
@@ -911,6 +913,7 @@ From the first Sunday of Advent to Epiphany the shutters behind the window decor
 | --- | --- |
 | Advent season for this area | Main switch, default off |
 | Start / End (DD.MM.) | empty = first Sunday of Advent (computed every year) to 06.01.; may span the new year |
+| Entity decides the Advent season | optional, replaces start and end. Switch, sensor or calendar: while on. Text sensor: when it reports Advent or Christmas, or exactly the states you enter. Not readable = start and end apply. An evening that began as Advent stays one until the close, even if the entity switches at midnight |
 | In the evening | move the shutters to their Advent position – or don't move at all |
 | Close fully at | time, with its own for weekends (empty = as on weekdays); times after midnight work |
 | Or at once when this entity is on | e.g. a "bedtime" switch; with **Invert** it closes when the fairy lights go off |

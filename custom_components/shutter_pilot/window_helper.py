@@ -164,7 +164,10 @@ def _single_window_state(hass: HomeAssistant, shutter: dict, window_id: str) -> 
     if domain == "sensor":
         if current in ("open", "offen", "geöffnet"):
             return "open"
-        if current in ("tilted", "gekippt", "kipp"):
+        # "tilt" is what Home Assistant's own EnOcean handle reports. Missing
+        # here, a tilted window read as closed: the shutter went up while the
+        # handle passed "open" and straight back down (wendy2702, simon42 #324).
+        if current in ("tilted", "tilt", "gekippt", "kipp"):
             return "tilted"
         # closed, closed, geschlossen, zu, etc.
         return "closed"

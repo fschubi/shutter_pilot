@@ -159,7 +159,7 @@ Klicke auf **"Rollladen hinzufügen"** um eine Cover-Entity einem Bereich zuzuwe
 - **Fenstersensor** – optionaler `binary_sensor.*` für Fenster-Offen/Kipp-Erkennung
 - **Zweiter Fensterkontakt** – für Doppelflügelfenster mit einem Kontakt pro Flügel. Beide werden zusammen gelesen: das Fenster gilt als offen, sobald einer der beiden es meldet. Damit greifen Aussperrschutz, Lüftungsposition und die Nachholfunktion auch dann, wenn nur der zweite Flügel offen steht. Es gelten dieselben Zustände wie beim ersten Kontakt – zwei Flügel eines Fensters sind dieselbe Hardware zweimal
 - **Zusätzlicher Sensor für „gekippt"** – nur nötig, wenn dein Fenster zwei getrennte Entitäten meldet, eine für offen und eine für gekippt. Bei einem Kontakt mit drei Zuständen bleibt das Feld leer
-- **Fenster-Status „offen"** – welcher Zustand der Entität „Fenster ist offen" bedeutet. Ein `binary_sensor` kennt nur `on` und `off`; welcher davon offen heißt, hängt vom Kontakt ab, deshalb steht der gerade gemeldete Zustand unter dem Feld. Die gängigen Schreibweisen (`on`/`open`/`offen`/`true`) gelten als gleichbedeutend, ebenso `off`/`closed`/`geschlossen`. Ein `sensor` mit drei Zuständen wird direkt gelesen
+- **Fenster-Status „offen"** – welcher Zustand der Entität „Fenster ist offen" bedeutet. Ein `binary_sensor` kennt nur `on` und `off`; welcher davon offen heißt, hängt vom Kontakt ab, deshalb steht der gerade gemeldete Zustand unter dem Feld. Die gängigen Schreibweisen (`on`/`open`/`offen`/`true`) gelten als gleichbedeutend, ebenso `off`/`closed`/`geschlossen`. Ein `sensor` mit drei Zuständen wird direkt gelesen; als gekippt zählen `tilted`, `tilt` (EnOcean-Fenstergriff), `gekippt` und `kipp`
 - **Bereich Hoch / Bereich Runter** – welcher Bereich diesen Rollladen für Hoch-/Runter-Fahrten steuert
 - **Positions-Slider** – Offen-, Geschlossen- und Sonnenschutz-Positionen (0-100%)
 - **Aussperrschutz** – Mindest-Position bei offener Tür (verhindert Aussperren)
@@ -840,6 +840,8 @@ Alle Uhrzeiten sind Ortszeit – die Zeitzone aus den Home-Assistant-Einstellung
 
 Der Versatz reicht bis ±60 Minuten. Mit **„Nach Sonnenhöhe statt Versatz fahren“** (Bereich im Sonnenmodus, Experten-Ansicht) fährt der Bereich stattdessen, wenn die Sonne eine eingestellte Höhe erreicht, getrennt für Hoch und Runter (−18° bis +30°). Etwa 0° ist Sonnenauf- bzw. -untergang, −6° das Ende der bürgerlichen Dämmerung. Zeitgrenzen und Zufallsversatz gelten weiter. Wird die Höhe an einem Tag nie erreicht (z. B. −18° im Sommer), gilt Sonnenauf-/-untergang mit dem gespeicherten Versatz.
 
+Unter jedem Schieber stehen die gängigen Begriffe als Knöpfe: Goldene Stunde (6°), Sonne am Horizont (0°), bürgerliche (−6°), nautische (−12°) und astronomische Dämmerung (−18°). Sie setzen nur den Schieber; jeder andere Wert geht weiterhin.
+
 ## Reihenfolge der Rollläden
 
 Die Rollläden eines Bereichs fahren nacheinander in der Reihenfolge der gespeicherten Liste, mit der **Verzögerung zwischen Rollläden** des Bereichs dazwischen. Diese Reihenfolge war bisher die, in der du sie angelegt hast, und ließ sich nicht ändern. Im **Dashboard** hat jede Bereichskarte einen Knopf mit Sortier-Symbol (nur für Administratoren, ab zwei Rollläden). Anklicken, und jeder Rollladen bekommt einen Pfeil nach oben und einen nach unten; die Reihenfolge wird ein paar Sekunden nach dem letzten Klick gespeichert. Die Liste im Tab **Rollläden** bleibt alphabetisch, das Dashboard zeigt die tatsächliche Fahrreihenfolge.
@@ -928,6 +930,7 @@ Vom 1. Advent bis Heilige Drei Könige sollen die Rollläden hinter der Fensterd
 | --- | --- |
 | Adventszeit für diesen Bereich | Hauptschalter, Vorgabe aus |
 | Beginn / Ende (TT.MM.) | leer = 1. Advent (jedes Jahr neu berechnet) bis 06.01.; über den Jahreswechsel möglich |
+| Entität bestimmt die Adventszeit | optional, ersetzt Beginn und Ende. Schalter, Sensor oder Kalender: solange an. Textsensor: wenn er Advent oder Weihnachten meldet, oder genau die Zustände, die du einträgst. Nicht lesbar = Beginn und Ende gelten. Ein Abend, der als Adventsabend begonnen hat, bleibt es bis zum Schließen, auch wenn die Entität um Mitternacht umspringt |
 | Abends | auf die Adventsstellung der Rollläden fahren – oder gar nicht fahren |
 | Ganz schließen um | Uhrzeit, für das Wochenende eine eigene (leer = wie unter der Woche); Zeiten nach Mitternacht gehen |
 | Oder sofort, wenn diese Entität an ist | z. B. ein Schalter „Schlafenszeit“; mit **Umkehren** schließt es, wenn die Lichterkette ausgeht |
