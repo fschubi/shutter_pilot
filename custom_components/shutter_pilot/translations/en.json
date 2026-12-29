@@ -102,6 +102,15 @@
               "closed": "Closed",
               "partial": "Partially open"
             }
+          },
+          "display": {
+            "name": "Display",
+            "state": {
+              "moving": "Moving",
+              "open": "Open",
+              "closed": "Closed",
+              "partial": "Partially open"
+            }
           }
         }
       },
@@ -115,6 +124,19 @@
           "shading": "Shading",
           "partial": "Partly open",
           "normal": "Normal"
+        },
+        "state_attributes": {
+          "context": {
+            "name": "Context",
+            "state": {
+              "emergency": "Emergency open",
+              "fault": "Fault",
+              "burglar": "Burglar protection",
+              "shading": "Shading",
+              "partial": "Partly open",
+              "normal": "Normal"
+            }
+          }
         }
       }
     }

@@ -220,7 +220,7 @@ Zusätzlich zum Panel legt Shutter Pilot Entitäten an, die du auf normalen Dash
 | `switch.shutter_pilot_rollladen_<name>` | Automatik pro Rollladen (Name aus dem Feld **Name**) |
 | `sensor.shutter_pilot_<bereich>_nächste_fahrt` | Zeitstempel der nächsten geplanten Fahrt, Attribut `direction` = `up`/`down` |
 | `binary_sensor.shutter_pilot_<bereich>_sonnenschutz` | `on`, solange die Beschattung aktiv ist |
-| `sensor.shutter_pilot_status` | Das Haus auf einen Blick: Zustand `open` / `closed` / `partial`, Attribute `open`, `closed`, `partial`, `mostly`, `awnings_extended`, `awnings_retracted`, `windows_open`, `windows_closed`, `shading_active`, `shading_areas`, `shading_covers`. Markisen und Dachfenster zählen getrennt – eine eingefahrene Markise ist in Ruhe, nicht „das Haus ist zu", und ein gekipptes Dachfenster macht das Haus nicht offen |
+| `sensor.shutter_pilot_status` | Das Haus auf einen Blick: Zustand `open` / `closed` / `partial`, Attribute `open`, `closed`, `partial`, `mostly`, `display`, `awnings_extended`, `awnings_retracted`, `windows_open`, `windows_closed`, `shading_active`, `shading_areas`, `shading_covers`. Markisen und Dachfenster zählen getrennt – eine eingefahrene Markise ist in Ruhe, nicht „das Haus ist zu", und ein gekipptes Dachfenster macht das Haus nicht offen |
 | `sensor.shutter_pilot_hinweis` | Der wichtigste Hinweis: Notfallöffnung, Störung, Fahrt, Einbruchschutz, Beschattung oder Teilöffnung, siehe [Status und Hinweis](#status-und-hinweis-auf-dem-dashboard) |
 | `switch.shutter_pilot_notfalloffnung_ausgelost` | **Notfallöffnung ausgelöst** – `on`, solange sie steht. Ausschalten quittiert, Einschalten löst aus. Attribute: `since`, `triggered_by`, `triggers`, `triggers_active` |
 | `switch.shutter_pilot_benachrichtigungen` | Benachrichtigungen an/aus – derselbe Wert wie der Haken unter Einstellungen |
@@ -256,6 +256,15 @@ state_content:
   - state
   - detail
 ```
+
+**Fahrt als erstes Wort:** Für „Fährt, Beschattung" statt „Geöffnet, Fährt" gibt es zwei weitere Attribute:
+
+| Attribut | Inhalt |
+| --- | --- |
+| `display` am Status | `moving`, solange etwas fährt (auch Markise oder Dachfenster), sonst derselbe Wert wie `mostly` |
+| `context` am Hinweis | der wichtigste Hinweis ohne die Fahrt selbst, sonst `normal`. Ein fahrender Rollladen zählt hier nicht als Teilöffnung |
+
+`context` nennt, was im Haus gerade gilt, nicht unbedingt den Grund der Fahrt.
 
 Der Name der Entität richtet sich nach der Sprache von Home Assistant, auf Englisch heißt sie `sensor.shutter_pilot_notice`.
 

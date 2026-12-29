@@ -217,7 +217,7 @@ Besides the panel, Shutter Pilot creates entities you can use on regular dashboa
 | `switch.shutter_pilot_rollladen_<name>` | Automation per shutter (named after the **Name** field) |
 | `sensor.shutter_pilot_<area>_next_action` | Timestamp of the next scheduled movement, attribute `direction` = `up`/`down` |
 | `binary_sensor.shutter_pilot_<area>_sun_protection` | `on` while shading is active |
-| `sensor.shutter_pilot_status` | The house at a glance: state `open` / `closed` / `partial`, attributes `open`, `closed`, `partial`, `mostly`, `awnings_extended`, `awnings_retracted`, `windows_open`, `windows_closed`, `shading_active`, `shading_areas`, `shading_covers`. Awnings and roof windows are counted apart – a retracted awning is at rest, not "the house is shut", and a tilted roof window does not make the house open |
+| `sensor.shutter_pilot_status` | The house at a glance: state `open` / `closed` / `partial`, attributes `open`, `closed`, `partial`, `mostly`, `display`, `awnings_extended`, `awnings_retracted`, `windows_open`, `windows_closed`, `shading_active`, `shading_areas`, `shading_covers`. Awnings and roof windows are counted apart – a retracted awning is at rest, not "the house is shut", and a tilted roof window does not make the house open |
 | `sensor.shutter_pilot_notice` | The most important notice: emergency open, fault, movement, burglar protection, shading or a partly open shutter, see [Status and notice](#status-and-notice-on-the-dashboard) |
 | `switch.shutter_pilot_benachrichtigungen` | Notifications on/off – the same value as the tick under Settings |
 | `switch.shutter_pilot_notfalloffnung_ausgelost` | **Emergency open triggered** – `on` while it is latched. Turn it off to acknowledge, turn it on to trigger. Attributes: `since`, `triggered_by`, `triggers`, `triggers_active` |
@@ -253,6 +253,15 @@ state_content:
   - state
   - detail
 ```
+
+**Movement as the first word:** for "Moving, shading" instead of "Open, moving" there are two more attributes:
+
+| Attribute | Content |
+| --- | --- |
+| `display` on the status | `moving` while anything moves (awnings and roof windows included), otherwise the same value as `mostly` |
+| `context` on the notice | the most important notice apart from the movement itself, otherwise `normal`. A moving shutter does not count as partly open here |
+
+`context` names what currently holds in the house, not necessarily the reason for the movement.
 
 The entity's name follows the language of Home Assistant; in German it is `sensor.shutter_pilot_hinweis`.
 

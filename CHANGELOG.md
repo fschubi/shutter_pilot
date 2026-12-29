@@ -4,6 +4,13 @@ Alle wichtigen Änderungen an Shutter Pilot werden in dieser Datei dokumentiert.
 
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [2.58.0]
+
+### Neu
+- **„Fährt“ als erstes Wort einer Karte** (Linos, simon42 #327): Der Status-Sensor hat das Attribut
+  `display` (`moving` während einer Fahrt, sonst wie `mostly`), der Hinweis-Sensor das Attribut
+  `context` (wichtigster Hinweis ohne die Fahrt). Zustände und vorhandene Attribute bleiben unverändert.
+
 ## [2.57.0]
 
 ### Neu

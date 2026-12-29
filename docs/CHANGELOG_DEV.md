@@ -4,6 +4,15 @@ Vollständiges Fortschritts-Log von Shutter Pilot, ausgelagert aus `CLAUDE.md`, 
 
 Bei Fragen zur Historie: hier nachlesen oder `grep`/`graphify` benutzen, bevor eine Vermutung über eine frühere Entscheidung geäußert wird.
 
+### 2026-12-28 – 2.53.1: Angezeigte Uhrzeit = geltende Uhrzeit (Christian, simon42 #312)
+
+Panel-only. `_timeField` zeigte für jedes nie gespeicherte Feld 07:00; `b_latest_up` gilt im Backend
+aber mit 09:00. Neu: `areaTime(a,k)` als einzige Quelle für Formular, Assistent (`F.tm`),
+Übersichtskarte und `luxWindowsOverlap`; fehlende Fenster 00:00/23:59, Wochenende erbt die Wochenzeit.
+`_blatestToggle()` speichert beim Einschalten die gezeigte Zeit. Bestehende Einträge bleiben, wie sie
+sind. **Verifiziert:** `tests/panel/area_times.mjs`, Sollwerte aus den echten Backend-Helfern
+(`test_area_times_match_the_backend`), sieben Gegenproben rot. Nicht im echten HA geprüft.
+
 ### 2026-12-28 – 2.53.0: Hilfe hinter dem Fragezeichen (Tristan, smarthome #206)
 
 Panel-only. `_hl(label,id)` hängt das Fragezeichen an die Beschriftung, `_ht(id)` steht, wo der Text

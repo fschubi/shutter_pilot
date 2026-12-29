@@ -364,6 +364,7 @@ class ShutterPilotStatusSensor(SensorEntity):
         shaded_areas: list[str] = []
         shaded_labels: list[str] = []
         partial_names: list[str] = []
+        resting_partial_names: list[str] = []
         moving_names: list[str] = []
 
         for shutter in self._shutters():
@@ -372,7 +373,8 @@ class ShutterPilotStatusSensor(SensorEntity):
                 continue
             name = str(shutter.get(CONF_NAME) or "").strip() or cover
             state = self.hass.states.get(cover)
-            if state is not None and state.state in ("opening", "closing"):
+            moving = state is not None and state.state in ("opening", "closing")
+            if moving:
                 moving_names.append(name)
             shaded = is_cover_sun_protected(data, cover)
             if shaded:
@@ -423,6 +425,8 @@ class ShutterPilotStatusSensor(SensorEntity):
                 counts["partial"] += 1
                 if not shaded:
                     partial_names.append(name)
+                    if not moving:
+                        resting_partial_names.append(name)
 
         return {
             "counts": counts,
@@ -436,6 +440,7 @@ class ShutterPilotStatusSensor(SensorEntity):
             "shaded_areas": shaded_areas,
             "shaded_labels": shaded_labels,
             "partial_names": partial_names,
+            "resting_partial_names": resting_partial_names,
             "moving_names": moving_names,
         }
 
@@ -456,18 +461,23 @@ class ShutterPilotStatusSensor(SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         info = self._collect()
         c = info["counts"]
+        # "Closed, one of them ajar" is what a card wants to say; the state
+        # keeps calling that "partial", automations rely on it.
+        mostly = (
+            "open" if c["open"] > c["closed"]
+            else "closed" if c["closed"] > c["open"]
+            else "partial"
+        ) if c["open"] + c["closed"] + c["partial"] else None
         return {
             "open": c["open"],
             "closed": c["closed"],
             "partial": c["partial"],
             "unknown": c["unknown"],
-            # "Closed, one of them ajar" is what a card wants to say; the state
-            # keeps calling that "partial", automations rely on it.
-            "mostly": (
-                "open" if c["open"] > c["closed"]
-                else "closed" if c["closed"] > c["open"]
-                else "partial"
-            ) if c["open"] + c["closed"] + c["partial"] else None,
+            "mostly": mostly,
+            # The first word of a card: "moving" while anything drives, then
+            # the majority again (Linos, simon42 #327). `context` of the notice
+            # sensor is the second one.
+            "display": "moving" if info["moving_names"] else mostly,
             "awnings_extended": info["awnings_extended"],
             "awnings_retracted": info["awnings_retracted"],
             "windows_open": info["windows_open"],
@@ -531,8 +541,7 @@ class ShutterPilotNoticeSensor(ShutterPilotStatusSensor):
             if (cover := str(s.get(CONF_COVER_ENTITY_ID) or "").strip()) in covers
         ]
 
-    def _notices(self) -> dict[str, list[str]]:
-        info = self._collect()
+    def _notices(self, info: dict[str, Any]) -> dict[str, list[str]]:
         burglar = (self.hass.data.get(BURGLAR_DATA_KEY) or {}).get("covers") or ()
         return {
             "fault": self._names(self.hass.data.get(FAILED_DATA_KEY, {})),
@@ -551,15 +560,22 @@ class ShutterPilotNoticeSensor(ShutterPilotStatusSensor):
 
     @property
     def native_value(self) -> str | None:
-        return next(iter(self._active(self._notices())), "normal")
+        return next(iter(self._active(self._notices(self._collect()))), "normal")
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        notices = self._notices()
+        info = self._collect()
+        notices = self._notices(info)
         active = self._active(notices)
         top = active[0] if active else ""
+        # What holds besides the drive itself. A shutter on its way is always
+        # part-open for a moment and must not count as such here.
+        context = self._active(
+            {**notices, "moving": [], "partial": info["resting_partial_names"]}
+        )
         return {
             "detail": ", ".join(notices.get(top, [])),
             "active": active,
+            "context": context[0] if context else "normal",
             **notices,
         }

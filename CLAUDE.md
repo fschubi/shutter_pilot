@@ -60,7 +60,7 @@ custom_components/shutter_pilot/
   switch/sensor/binary_sensor/button.py   Entitäten
   services.py        Dienste (Gruppenaktionen)
   frontend/shutter-pilot-panel.js  Das komplette Panel (~8000 Z., ein File)
-tests/               pytest-Suite (1584 Tests)
+tests/               pytest-Suite (1589 Tests)
 tests/panel/         Panel in Node rendern – laeuft in der CI mit
 ```
 
@@ -252,7 +252,7 @@ Wiederholungen.
 | Art | Entität |
 | --- | --- |
 | Schalter | `switch.shutter_pilot_system` (Hauptschalter), je Bereich und je Rollladen ein Auto-Schalter, je Bereich mit Beschattung ein Sonnenschutz-Schalter |
-| Sensor | je Bereich „nächste Fahrt"; **einer fürs ganze Haus** (`shutter_pilot_status`: offen/geschlossen/teilweise, dazu Zahlen je Gruppe, `mostly` und die beschatteten Bereiche) und `shutter_pilot_hinweis` (wichtigster Hinweis, 2.55.0); Vorhersage Höchst-/Tiefsttemperatur und Wetterlage nur, wenn eine Wetter-Entität hinterlegt ist |
+| Sensor | je Bereich „nächste Fahrt"; **einer fürs ganze Haus** (`shutter_pilot_status`: offen/geschlossen/teilweise, dazu Zahlen je Gruppe, `mostly`, `display` und die beschatteten Bereiche) und `shutter_pilot_hinweis` (wichtigster Hinweis, 2.55.0); Vorhersage Höchst-/Tiefsttemperatur und Wetterlage nur, wenn eine Wetter-Entität hinterlegt ist |
 | Notfall | `switch.shutter_pilot_notfalloffnung_ausgelost`, `button.shutter_pilot_notfalloffnung_quittieren` |
 | Benachrichtigungen | `switch.shutter_pilot_benachrichtigungen` – zeigt und schreibt `notify_enabled`, kein eigener Zustand |
 | Binärsensor | je Bereich „Sonnenschutz aktiv"; je Markise „Sperre" mit Grund und Restzeit |
@@ -338,7 +338,7 @@ Befehl dazu: **nicht vergessen**.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt
-.venv/bin/pytest            # 1584 Tests, ~90 s
+.venv/bin/pytest            # 1589 Tests, ~90 s
 ```
 
 `.venv/` ist in `.gitignore`. In `pytest.ini` steht `-q` schon in `addopts` –
@@ -367,12 +367,21 @@ mich"), nicht als Commit-Log.
 
 ## Projektstand
 
-Version **2.57.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
+Version **2.58.0**, im Forum aktiv genutzt. Seit 18.10.2026 im
 **HACS-Default-Store** (PR [hacs/default#9592](https://github.com/hacs/default/pull/9592), von frenck gemergt).
 
 ## Fortschritts-Log
 
 Vollständige Historie (ältere Einträge) steht in `docs/CHANGELOG_DEV.md` – hier nur die letzten fünf, damit diese Datei nicht wieder über das Kontextlimit wächst. Neuer Eintrag kommt hier dazu; wird die Liste hier zu lang, wandert der älteste nach `docs/CHANGELOG_DEV.md`.
+
+### 2026-12-29 – 2.58.0: Karte mit „Fährt“ zuerst (Linos, simon42 #327)
+
+Zwei Attribute, kein Zustand geändert: `display` am Status-Sensor (`moving` oder `mostly`), `context` am
+Hinweis-Sensor (`_active()` ohne „moving“). Ein fahrender Rollladen steht immer kurz halb offen und zählt
+in `context` nicht als Teilöffnung (`resting_partial_names`), im Attribut `partial` wie bisher schon.
+Attributwerte in `strings.json`, `de.json` und `en.json` übersetzt. Panel unberührt.
+**Verifiziert:** `TestCard` in `tests/test_notice_and_evening.py`, 4 Gegenproben rot. Nicht im echten HA
+geprüft.
 
 ### 2026-12-29 – 2.57.0: Einbruchschutz endet mit der Hochfahrt, Sonnenhöhe ±90° (CDSystem1283 #326)
 
@@ -422,15 +431,6 @@ raus. Panel: `_renderBurglarSettings()` (auch im Assistenten), `sec_burglar` in 
 `r_burglar` nur gefragt, wenn das Haus ein Schloss kennt. i18n: 29 neue Schlüssel (je 999).
 **Verifiziert:** `tests/test_burglar.py` (49), `tests/panel/burglar.mjs` (23), 21 Gegenproben rot,
 Ansicht im Browser mit Lit-Ersatz (390/720 px). Nicht im echten HA geprüft.
-
-### 2026-12-28 – 2.53.1: Angezeigte Uhrzeit = geltende Uhrzeit (Christian, simon42 #312)
-
-Panel-only. `_timeField` zeigte für jedes nie gespeicherte Feld 07:00; `b_latest_up` gilt im Backend
-aber mit 09:00. Neu: `areaTime(a,k)` als einzige Quelle für Formular, Assistent (`F.tm`),
-Übersichtskarte und `luxWindowsOverlap`; fehlende Fenster 00:00/23:59, Wochenende erbt die Wochenzeit.
-`_blatestToggle()` speichert beim Einschalten die gezeigte Zeit. Bestehende Einträge bleiben, wie sie
-sind. **Verifiziert:** `tests/panel/area_times.mjs`, Sollwerte aus den echten Backend-Helfern
-(`test_area_times_match_the_backend`), sieben Gegenproben rot. Nicht im echten HA geprüft.
 
 ## graphify
 

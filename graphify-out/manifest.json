@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/manifest.json": {
-    "mtime": 1798546393.4148114,
-    "seen": 1798546492.9471061,
-    "ast_hash": "8175774b238022082bbb9e3619a66f09",
+    "mtime": 1798549090.5511477,
+    "seen": 1798549148.211224,
+    "ast_hash": "8c3808c153d8b217af301cb3bf63d0cd",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/position_store.py": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/sensor.py": {
-    "mtime": 1798529551.2980738,
-    "seen": 1798529912.257733,
-    "ast_hash": "d0cd030c592b8503fb1faf3beb533ef7",
+    "mtime": 1798549058.0989287,
+    "seen": 1798549148.21123,
+    "ast_hash": "6c74e55d73311e4328f454eff2e79da9",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/services.py": {
@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/strings.json": {
-    "mtime": 1798529551.2994745,
-    "seen": 1798529912.257735,
-    "ast_hash": "77a50a6fb126525ce641ef39b904af65",
+    "mtime": 1798549090.523159,
+    "seen": 1798549148.211232,
+    "ast_hash": "3b018ca096bb83f69b398d988be6cc79",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/switch.py": {
@@ -150,15 +150,15 @@
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/translations/de.json": {
-    "mtime": 1798529551.3024,
-    "seen": 1798529912.257736,
-    "ast_hash": "1cde69d91265e13317712d5cc46b33f4",
+    "mtime": 1798549090.5259662,
+    "seen": 1798549148.2112331,
+    "ast_hash": "dd64467eb893e118338cbbfdf5d6f7d2",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/translations/en.json": {
-    "mtime": 1798529551.301672,
-    "seen": 1798529912.257737,
-    "ast_hash": "05a035583339341a1e9322652b69c1ce",
+    "mtime": 1798549090.5251582,
+    "seen": 1798549148.211234,
+    "ast_hash": "7290967774ee04c883554f728af12583",
     "semantic_hash": ""
   },
   "custom_components/shutter_pilot/ventilation.py": {
@@ -564,15 +564,15 @@
     "semantic_hash": "b16cc81da386a69584857cc5676819f3"
   },
   "CHANGELOG.md": {
-    "mtime": 1798546393.4135332,
-    "seen": 1798546492.9472241,
-    "ast_hash": "7239d63434f8672b8d1aefa601b0fb5a",
+    "mtime": 1798549090.5493596,
+    "seen": 1798549148.2113369,
+    "ast_hash": "bdc19a9109c32318bca2be59292b709c",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1798546487.0047438,
-    "seen": 1798546492.9472241,
-    "ast_hash": "78bd23fa66d337ee61742213a8d784d9",
+    "mtime": 1798549142.3308291,
+    "seen": 1798549148.211338,
+    "ast_hash": "9efdf31f9bc3b678e642aca8dc315e32",
     "semantic_hash": ""
   },
   "FORUM_POST.md": {
@@ -582,15 +582,15 @@
     "semantic_hash": ""
   },
   "README.de.md": {
-    "mtime": 1798546393.4085257,
-    "seen": 1798546492.947226,
-    "ast_hash": "1be0f1f70aa92e9a8fa86c6b696457a2",
+    "mtime": 1798549090.5280128,
+    "seen": 1798549148.211339,
+    "ast_hash": "3d55d500d8d574f053e2c751511182bc",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798546393.4102826,
-    "seen": 1798546492.947226,
-    "ast_hash": "4200c9ef6f50bf048f51235c80fdcc41",
+    "mtime": 1798549090.5298831,
+    "seen": 1798549148.21134,
+    "ast_hash": "3be9cf3076d0ddb75e7a6b910f00297a",
     "semantic_hash": ""
   },
   "RELEASE.md": {
@@ -696,9 +696,9 @@
     "semantic_hash": ""
   },
   "docs/CHANGELOG_DEV.md": {
-    "mtime": 1798546393.4176333,
-    "seen": 1798546492.9472299,
-    "ast_hash": "1ce025a5990efc8066a491a9544b546a",
+    "mtime": 1798549090.5602167,
+    "seen": 1798549148.211343,
+    "ast_hash": "af3db86f2f9101097b118141455070f2",
     "semantic_hash": ""
   },
   "tests/test_manual_move_clears_pending_drive.py": {
@@ -1218,9 +1218,9 @@
     "semantic_hash": ""
   },
   "tests/test_notice_and_evening.py": {
-    "mtime": 1798529813.195393,
-    "seen": 1798529912.257805,
-    "ast_hash": "69410e6a69d324da5dd8020217af356d",
+    "mtime": 1798549090.526471,
+    "seen": 1798549148.211298,
+    "ast_hash": "677db8eec2318654dd81c7175f0ffd5f",
     "semantic_hash": ""
   },
   "tests/test_wishes_2_56.py": {

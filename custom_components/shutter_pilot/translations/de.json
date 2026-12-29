@@ -102,6 +102,15 @@
               "closed": "Geschlossen",
               "partial": "Teilweise geöffnet"
             }
+          },
+          "display": {
+            "name": "Anzeige",
+            "state": {
+              "moving": "Fährt",
+              "open": "Geöffnet",
+              "closed": "Geschlossen",
+              "partial": "Teilweise geöffnet"
+            }
           }
         }
       },
@@ -115,6 +124,19 @@
           "shading": "Beschattung",
           "partial": "Teilöffnung",
           "normal": "Normal"
+        },
+        "state_attributes": {
+          "context": {
+            "name": "Zusammenhang",
+            "state": {
+              "emergency": "Notfallöffnung",
+              "fault": "Störung",
+              "burglar": "Einbruchschutz",
+              "shading": "Beschattung",
+              "partial": "Teilöffnung",
+              "normal": "Normal"
+            }
+          }
         }
       }
     }

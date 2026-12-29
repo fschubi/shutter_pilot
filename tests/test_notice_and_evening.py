@@ -368,6 +368,58 @@ class TestStatus:
         assert (attrs["windows_open"], attrs["windows_closed"]) == (1, 1)
 
 
+def _card(hass) -> tuple[str, str]:
+    """Die zwei Woerter der Karte (Linos, simon42 #327)."""
+    return (
+        hass.states.get(STATUS).attributes["display"],
+        hass.states.get(NOTICE).attributes["context"],
+    )
+
+
+class TestCard:
+    async def test_a_drive_comes_first_then_the_majority(self, hass):
+        await _setup(hass, {}, ALL_OPEN)
+        assert _card(hass) == ("open", "normal")
+        _cover(hass, "cover.a", 60, "closing")
+        await hass.async_block_till_done()
+        # Unterwegs steht er halb offen, das ist keine Teiloeffnung.
+        assert _card(hass) == ("moving", "normal")
+        status = hass.states.get(STATUS)
+        assert (status.state, status.attributes["mostly"]) == ("partial", "open")
+        assert hass.states.get(NOTICE).attributes["partial"] == ["Küche"]
+        _cover(hass, "cover.a", 60)
+        await hass.async_block_till_done()
+        assert _card(hass) == ("open", "partial")
+
+    async def test_another_one_ajar_is_named_during_the_drive(self, hass):
+        await _setup(hass, {}, {"cover.a": 0, "cover.b": 30, "cover.c": 0})
+        _cover(hass, "cover.a", 10, "opening")
+        await hass.async_block_till_done()
+        assert _card(hass) == ("moving", "partial")
+
+    async def test_shading_during_the_drive(self, hass):
+        entry = await _setup(hass, {}, ALL_OPEN)
+        set_cover_sun_protected(hass.data[DOMAIN][entry.entry_id], "cover.a", True)
+        _cover(hass, "cover.a", 70, "closing")
+        await hass.async_block_till_done()
+        assert _card(hass) == ("moving", "shading")
+        assert _notice(hass) == ("moving", "Küche"), "der Zustand bleibt, wie er war"
+
+    async def test_an_emergency_still_leads(self, hass):
+        await _setup(hass, {}, ALL_OPEN)
+        with patch("custom_components.shutter_pilot.sensor.emergency_active", return_value=True):
+            _cover(hass, "cover.a", 70, "opening")
+            await hass.async_block_till_done()
+            assert _card(hass) == ("moving", "emergency")
+
+    async def test_no_position_at_all(self, hass):
+        await _setup(hass, {}, {"cover.a": 100})
+        hass.states.async_set("cover.a", "unavailable")
+        await hass.async_block_till_done()
+        attrs = hass.states.get(STATUS).attributes
+        assert attrs["display"] == attrs["mostly"]
+
+
 @pytest.mark.parametrize("path", ["strings.json", "translations/de.json", "translations/en.json"])
 def test_every_state_is_translated(path):
     from custom_components.shutter_pilot.sensor import (
@@ -381,4 +433,7 @@ def test_every_state_is_translated(path):
     status = ShutterPilotStatusSensor(entry).options
     assert set(sensors["status"]["state"]) == set(status)
     assert set(sensors["status"]["state_attributes"]["mostly"]["state"]) == set(status)
-    assert set(sensors["notice"]["state"]) == set(ShutterPilotNoticeSensor(entry).options)
+    assert set(sensors["status"]["state_attributes"]["display"]["state"]) == {"moving", *status}
+    notice = set(ShutterPilotNoticeSensor(entry).options)
+    assert set(sensors["notice"]["state"]) == notice
+    assert set(sensors["notice"]["state_attributes"]["context"]["state"]) == notice - {"moving"}
